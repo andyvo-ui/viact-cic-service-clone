@@ -1,0 +1,60 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsInt,
+  IsOptional,
+  Min,
+  Max,
+  IsString,
+  IsISO8601,
+} from 'class-validator';
+
+export class PaginationQueryDto {
+  @ApiPropertyOptional({
+    description: 'Time range for querying data - Start time',
+    example: '2025-01-01T09:00:00+08:00',
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  @IsISO8601({ strict: false })
+  startTime?: string;
+
+  @ApiPropertyOptional({
+    description: 'Time range for querying data - End time',
+    example: '2025-01-10T09:00:00+08:00',
+    type: String,
+  })
+  @IsOptional()
+  @IsString()
+  @IsISO8601({ strict: false })
+  endTime?: string;
+
+  @ApiPropertyOptional({
+    description: 'Page number (starts from 1)',
+    example: 1,
+    minimum: 1,
+    default: 1,
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  pageNum?: number = 1;
+
+  @ApiPropertyOptional({
+    description: 'Number of items displayed per page',
+    example: 10,
+    minimum: 1,
+    maximum: 100,
+    default: 10,
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100) // Prevent Pagination DoS - limit max pageSize to 100
+  pageSize?: number = 10;
+}
