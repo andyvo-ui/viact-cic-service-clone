@@ -1,12 +1,17 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
+import * as express from 'express';
 import { AppModule } from './app.module';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { setupSwagger } from './config/swagger.config';
+import {
+  configureBodyParserLimits,
+  createPayloadTooLargeErrorHandler,
+  type RequestLimitsConfig,
+} from './common/utils/payload-limit.util';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -21,28 +26,27 @@ async function bootstrap() {
   // Security: Trust proxy (for accurate IP detection behind proxy)
   // This enables Express to trust the X-Forwarded-* headers
   const httpAdapter = app.getHttpAdapter();
+  const expressInstance = httpAdapter.getInstance() as express.Application;
+
   if ('set' in httpAdapter && typeof httpAdapter.set === 'function') {
     (httpAdapter as { set: (key: string, value: unknown) => void }).set(
       'trust proxy',
       true,
     );
-    // Security: Request size limit to prevent DoS attacks
-    const requestLimits = configService.get<{
-      json: string;
-      urlencoded: string;
-    }>('security.requestLimits');
-    if (requestLimits) {
-      // Limit JSON payload
-      (httpAdapter as { set: (key: string, value: unknown) => void }).set(
-        'json limit',
-        requestLimits.json,
-      );
-      // Limit URL-encoded payload
-      (httpAdapter as { set: (key: string, value: unknown) => void }).set(
-        'urlencoded limit',
-        requestLimits.urlencoded,
-      );
-    }
+  }
+
+  // Security: Request size limit to prevent DoS attacks
+  const requestLimits = configService.get<RequestLimitsConfig>(
+    'security.requestLimits',
+  );
+
+  if (requestLimits) {
+    // Configure body parser limits
+    configureBodyParserLimits(expressInstance, requestLimits);
+
+    // Express error handler for payload too large
+    // Must be placed AFTER body parser middleware but BEFORE NestJS global pipes/interceptors
+    expressInstance.use(createPayloadTooLargeErrorHandler(logger));
   }
 
   // Security: CORS Configuration
@@ -69,45 +73,14 @@ async function bootstrap() {
     new TransformInterceptor(),
   );
 
-  // Apply global filters
-  app.useGlobalFilters(new HttpExceptionFilter());
-
-  // Swagger configuration (only in non-production environments)
-  if (process.env.NODE_ENV !== 'production') {
-    const config = new DocumentBuilder()
-      .setTitle('Viact CIC Service API')
-      .setDescription('API documentation for Viact CIC Service')
-      .setVersion('1.0.0')
-      .addTag('Users', 'User management endpoints')
-      .addTag('Application', 'Application endpoints')
-      .addBearerAuth(
-        {
-          type: 'http',
-          scheme: 'bearer',
-          bearerFormat: 'JWT',
-          name: 'JWT',
-          description: 'Enter JWT token',
-          in: 'header',
-        },
-        'JWT-auth',
-      )
-      .build();
-    const document = SwaggerModule.createDocument(app, config);
-    SwaggerModule.setup('api-docs', app, document, {
-      swaggerOptions: {
-        persistAuthorization: true,
-      },
-    });
-  }
-
   const port = (configService.get<string | number>('PORT') as number) || 8383;
+
+  // Setup Swagger documentation (only in non-production environments)
+  setupSwagger(app, port);
+
   await app.listen(port);
 
   logger.log(`Application is running on: http://localhost:${port}`);
-
-  if (process.env.NODE_ENV !== 'production') {
-    logger.log(`Swagger documentation: http://localhost:${port}/api-docs`);
-  }
   logger.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 }
 bootstrap().catch((error) => {

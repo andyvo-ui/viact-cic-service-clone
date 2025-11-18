@@ -28,26 +28,26 @@ export class User extends Model<User> {
     type: DataType.STRING(100),
     allowNull: false,
   })
-  name: string;
+  declare name: string;
 
   @Column({
     type: DataType.STRING(100),
     allowNull: false,
     unique: true,
   })
-  email: string;
+  declare email: string;
 
   @Column({
     type: DataType.STRING(20),
     allowNull: true,
   })
-  phone: string;
+  declare phone: string;
 
   @Column({
     type: DataType.BOOLEAN,
     defaultValue: true,
   })
-  isActive: boolean;
+  declare isActive: boolean;
 
   @CreatedAt
   declare createdAt: Date;

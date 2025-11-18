@@ -9,10 +9,13 @@ import {
 import { Request, Response } from 'express';
 import { ThrottlerException } from '@nestjs/throttler';
 import { mapHttpStatusToResponseCode } from '../constants/response-code.constant';
+import { RateLimitService } from '../services/rate-limit.service';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);
+
+  constructor(private readonly rateLimitService: RateLimitService) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -65,6 +68,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       this.logger.warn(
         `${request.method} ${request.url} - Rate limit exceeded from IP: ${request.ip}`,
       );
+
+      // Headers should already be set by the guard before throwing the exception
+      // This is just a safety check to ensure headers are present
+      if (!response.getHeader('X-RateLimit-Limit')) {
+        this.rateLimitService.setRateLimitFallbackHeaders(response);
+      }
 
       return response.status(HttpStatus.TOO_MANY_REQUESTS).json(errorResponse);
     }

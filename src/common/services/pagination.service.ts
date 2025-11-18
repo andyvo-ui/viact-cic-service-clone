@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Op, FindOptions, WhereOptions, Model } from 'sequelize';
+import { QueryWithPaginationDto } from '../dto/pagination-query.dto';
 
 export interface PaginationResult<T> {
   list: T[];
@@ -15,7 +16,7 @@ export interface PaginationOptions {
   endTime?: string;
   additionalWhere?: WhereOptions;
   orderBy?: [string, 'ASC' | 'DESC'];
-  timeField?: string; // Field name for time filtering (default: 'createdAt')
+  timeField?: string; // Field name for time filtering (default: 'created_at')
 }
 
 /**
@@ -32,7 +33,7 @@ export class PaginationService {
   private buildTimeRangeWhere(
     startTime?: string,
     endTime?: string,
-    timeField: string = 'createdAt',
+    timeField: string = 'created_at',
   ): WhereOptions | undefined {
     if (!startTime && !endTime) {
       return undefined;
@@ -85,6 +86,31 @@ export class PaginationService {
   }
 
   /**
+   * Convert pagination DTO to PaginationOptions
+   * @param dto Pagination DTO (can extend QueryWithPaginationDto or QueryWithTimeAndPaginationDto)
+   * @param additionalWhere Additional where conditions
+   * @param orderBy Order by clause (default: ['created_at', 'DESC'])
+   * @param timeField Field name for time filtering (default: 'created_at')
+   * @returns PaginationOptions
+   */
+  buildPaginationOptions(
+    dto: QueryWithPaginationDto & { startTime?: string; endTime?: string },
+    additionalWhere?: WhereOptions,
+    orderBy: [string, 'ASC' | 'DESC'] = ['created_at', 'DESC'],
+    timeField: string = 'created_at',
+  ): PaginationOptions {
+    return {
+      pageNum: dto.pageNum ?? 1,
+      pageSize: dto.pageSize ?? 10,
+      startTime: dto.startTime,
+      endTime: dto.endTime,
+      additionalWhere,
+      orderBy,
+      timeField,
+    };
+  }
+
+  /**
    * Paginate any Sequelize model with time range filtering
    * @param repository Sequelize model repository
    * @param options Pagination options
@@ -102,7 +128,7 @@ export class PaginationService {
   ): Promise<PaginationResult<T>> {
     const pageNum = options.pageNum ?? 1;
     const pageSize = options.pageSize ?? 10;
-    const orderBy = options.orderBy ?? ['createdAt', 'DESC'];
+    const orderBy = options.orderBy ?? ['created_at', 'DESC'];
 
     this.logger.log(
       `Fetching ${entityName}s with pagination - pageNum: ${pageNum}, pageSize: ${pageSize}, startTime: ${options.startTime}, endTime: ${options.endTime}`,
@@ -131,5 +157,36 @@ export class PaginationService {
       pageSize,
       pageNum,
     };
+  }
+
+  /**
+   * Paginate using DTO directly (convenience method)
+   * @param repository Sequelize model repository
+   * @param dto Pagination DTO
+   * @param additionalWhere Additional where conditions
+   * @param orderBy Order by clause (default: ['created_at', 'DESC'])
+   * @param timeField Field name for time filtering (default: 'created_at')
+   * @param entityName Entity name for logging (optional)
+   * @returns Paginated result
+   */
+  async paginateWithDto<T extends Model<T>>(
+    repository: {
+      findAndCountAll(
+        options?: FindOptions,
+      ): Promise<{ rows: T[]; count: number }>;
+    },
+    dto: QueryWithPaginationDto & { startTime?: string; endTime?: string },
+    additionalWhere?: WhereOptions,
+    orderBy: [string, 'ASC' | 'DESC'] = ['created_at', 'DESC'],
+    timeField: string = 'created_at',
+    entityName: string = 'entity',
+  ): Promise<PaginationResult<T>> {
+    const options = this.buildPaginationOptions(
+      dto,
+      additionalWhere,
+      orderBy,
+      timeField,
+    );
+    return this.paginate(repository, options, entityName);
   }
 }

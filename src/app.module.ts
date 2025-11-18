@@ -1,42 +1,60 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR, APP_FILTER } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
-import { UsersModule } from './modules/users/users.module';
+// import { UsersModule } from './modules/users/users.module';
+import { GasMeterEventsModule } from './modules/gas-meter-events/gas-meter-events.module';
 import databaseConfig from './config/database.config';
 import securityConfig from './config/security.config';
+import rabbitmqConfig from './config/rabbitmq.config';
+import clickhouseConfig from './config/clickhouse.config';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { RateLimitInterceptor } from './common/interceptors/rate-limit.interceptor';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { RateLimitService } from './common/services/rate-limit.service';
+import { MessageQueueModule } from './modules/message-queue/message-queue.module';
+import { ClickHouseModule } from './modules/clickhouse/clickhouse.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [databaseConfig, securityConfig],
+      load: [databaseConfig, securityConfig, rabbitmqConfig, clickhouseConfig],
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
     }),
+    MessageQueueModule.forRoot(),
+    ClickHouseModule.forRoot(),
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        throttlers: [
-          {
-            ttl:
-              (configService.get<number>('security.throttler.ttl') || 60) *
-              1000,
-            limit: configService.get<number>('security.throttler.limit') || 100,
-          },
-        ],
-      }),
+      useFactory: (configService: ConfigService) => {
+        // TTL from config is in seconds, convert to milliseconds for ThrottlerModule
+        const ttlSeconds =
+          configService.get<number>('security.throttler.ttl') || 60;
+        const ttlMilliseconds = ttlSeconds * 1000;
+        const limit =
+          configService.get<number>('security.throttler.limit') || 100;
+
+        return {
+          throttlers: [
+            {
+              ttl: ttlMilliseconds,
+              limit,
+            },
+          ],
+        };
+      },
     }),
     DatabaseModule,
-    UsersModule,
+    // UsersModule, // Comment out example module
+    GasMeterEventsModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
+    RateLimitService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerBehindProxyGuard,
@@ -44,6 +62,10 @@ import { RateLimitInterceptor } from './common/interceptors/rate-limit.intercept
     {
       provide: APP_INTERCEPTOR,
       useClass: RateLimitInterceptor,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: HttpExceptionFilter,
     },
   ],
 })

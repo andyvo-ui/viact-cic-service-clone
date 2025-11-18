@@ -9,7 +9,37 @@ import {
   IsISO8601,
 } from 'class-validator';
 
-export class PaginationQueryDto {
+export class QueryWithPaginationDto {
+  @ApiPropertyOptional({
+    description: 'Page number (starts from 1)',
+    example: 1,
+    minimum: 1,
+    default: 1,
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  pageNum?: number = 1;
+
+  @ApiPropertyOptional({
+    description: 'Number of items displayed per page',
+    example: 10,
+    minimum: 1,
+    maximum: 200,
+    default: 10,
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200) // Prevent Pagination DoS - limit max pageSize to 200
+  pageSize?: number = 10;
+}
+
+export class QueryWithTimeAndPaginationDto extends QueryWithPaginationDto {
   @ApiPropertyOptional({
     description: 'Time range for querying data - Start time',
     example: '2025-01-01T09:00:00+08:00',
@@ -29,32 +59,4 @@ export class PaginationQueryDto {
   @IsString()
   @IsISO8601({ strict: false })
   endTime?: string;
-
-  @ApiPropertyOptional({
-    description: 'Page number (starts from 1)',
-    example: 1,
-    minimum: 1,
-    default: 1,
-    type: Number,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  pageNum?: number = 1;
-
-  @ApiPropertyOptional({
-    description: 'Number of items displayed per page',
-    example: 10,
-    minimum: 1,
-    maximum: 100,
-    default: 10,
-    type: Number,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100) // Prevent Pagination DoS - limit max pageSize to 100
-  pageSize?: number = 10;
 }

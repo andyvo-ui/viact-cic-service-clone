@@ -1,11 +1,17 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import {
+  ThrottlerGuard,
+  ThrottlerException,
+  ThrottlerLimitDetail,
+} from '@nestjs/throttler';
 import type {
   ThrottlerModuleOptions,
   ThrottlerStorage,
 } from '@nestjs/throttler';
+import { Response } from 'express';
 import { SKIP_THROTTLE_KEY } from '../decorators/skip-throttle.decorator';
+import { RateLimitService } from '../services/rate-limit.service';
 
 @Injectable()
 export class ThrottlerBehindProxyGuard extends ThrottlerGuard {
@@ -13,6 +19,7 @@ export class ThrottlerBehindProxyGuard extends ThrottlerGuard {
     options: ThrottlerModuleOptions,
     storageService: ThrottlerStorage,
     reflector: Reflector,
+    private readonly rateLimitService: RateLimitService,
   ) {
     super(options, storageService, reflector);
   }
@@ -38,5 +45,22 @@ export class ThrottlerBehindProxyGuard extends ThrottlerGuard {
         false) ||
       (await super.shouldSkip(context))
     );
+  }
+
+  protected async throwThrottlingException(
+    context: ExecutionContext,
+    throttlerLimitDetail: ThrottlerLimitDetail,
+  ): Promise<void> {
+    const response = context.switchToHttp().getResponse<Response>();
+
+    // Set rate limit headers using service
+    this.rateLimitService.setRateLimitExceededHeaders(
+      response,
+      throttlerLimitDetail,
+    );
+
+    // Satisfy linter: method is async to match base class signature
+    await Promise.resolve();
+    throw new ThrottlerException();
   }
 }

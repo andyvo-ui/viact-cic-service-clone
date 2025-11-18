@@ -49,6 +49,8 @@ const stats = {
   latencies: [],
   startTime: null,
   endTime: null,
+  request2000Headers: null,
+  request2000Status: null,
 };
 
 function makeRequest() {
@@ -58,13 +60,28 @@ function makeRequest() {
     const req = client.get(options.url, (res) => {
       let data = '';
 
+      // Capture request number when response starts (atomic increment)
+      const requestNumber = ++stats.total;
+
+      // Capture headers for request #2000
+      if (requestNumber === 2000) {
+        stats.request2000Headers = { ...res.headers };
+        stats.request2000Status = res.statusCode;
+        console.log('\n📋 Headers from Request #2000:');
+        console.log(`  Status Code: ${res.statusCode}`);
+        console.log('  Headers:');
+        Object.keys(res.headers).forEach((key) => {
+          console.log(`    ${key}: ${res.headers[key]}`);
+        });
+        console.log('');
+      }
+
       res.on('data', (chunk) => {
         data += chunk;
       });
 
       res.on('end', () => {
         const latency = Date.now() - startTime;
-        stats.total++;
         stats.latencies.push(latency);
 
         if (res.statusCode >= 200 && res.statusCode < 300) {
@@ -79,18 +96,32 @@ function makeRequest() {
 
     req.on('error', (err) => {
       const latency = Date.now() - startTime;
-      stats.total++;
+      const requestNum = ++stats.total;
       stats.errors++;
       stats.latencies.push(latency);
+
+      // Even errors count, so check for request #2000
+      if (requestNum === 2000) {
+        console.log('\n⚠️  Request #2000 encountered an error:', err.message);
+        console.log('');
+      }
+
       resolve();
     });
 
     req.setTimeout(5000, () => {
       req.destroy();
       const latency = Date.now() - startTime;
-      stats.total++;
+      const requestNum = ++stats.total;
       stats.errors++;
       stats.latencies.push(latency);
+
+      // Even timeouts count, so check for request #2000
+      if (requestNum === 2000) {
+        console.log('\n⚠️  Request #2000 timed out');
+        console.log('');
+      }
+
       resolve();
     });
   });
@@ -159,6 +190,24 @@ function printResults() {
   console.log(`  Success Rate: ${successRate}%`);
   console.log(`  Error Rate: ${errorRate}%`);
   console.log('');
+
+  // Display headers from request #2000 if captured
+  if (stats.request2000Headers) {
+    console.log('='.repeat(70));
+    console.log('📋 REQUEST #2000 HEADERS (Displayed Again)');
+    console.log('='.repeat(70));
+    console.log(`Status Code: ${stats.request2000Status}`);
+    console.log('Headers:');
+    Object.keys(stats.request2000Headers).forEach((key) => {
+      console.log(`  ${key}: ${stats.request2000Headers[key]}`);
+    });
+    console.log('='.repeat(70) + '\n');
+  } else if (total >= 2000) {
+    console.log(
+      '⚠️  Note: Request #2000 was not captured (may have been an error or timeout)\n',
+    );
+  }
+
   console.log('='.repeat(70) + '\n');
 }
 

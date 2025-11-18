@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/sequelize';
 import { ConflictException, NotFoundException } from '@nestjs/common';
@@ -6,6 +7,7 @@ import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PaginationService } from '../../common/services/pagination.service';
+import type { IMessageQueueService } from '../../common/interfaces/message-queue.interface';
 
 interface MockUserRepository {
   create: jest.Mock;
@@ -18,6 +20,7 @@ interface MockUserRepository {
 describe('UsersService', () => {
   let service: UsersService;
   let mockUserRepository: MockUserRepository;
+  let mockMessageQueueService: jest.Mocked<IMessageQueueService>;
 
   const mockUser = {
     id: '01234567-89ab-7def-0123-456789abcdef',
@@ -41,6 +44,14 @@ describe('UsersService', () => {
       findAndCountAll: jest.fn(),
     };
 
+    mockMessageQueueService = {
+      publish: jest.fn().mockResolvedValue(undefined),
+      subscribe: jest.fn().mockResolvedValue(undefined),
+      unsubscribe: jest.fn().mockResolvedValue(undefined),
+      getSubscribers: jest.fn().mockReturnValue([]),
+      getQueueName: jest.fn((name: string) => name),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
@@ -48,6 +59,10 @@ describe('UsersService', () => {
         {
           provide: getModelToken(User),
           useValue: mockUserRepository,
+        },
+        {
+          provide: 'IMessageQueueService',
+          useValue: mockMessageQueueService,
         },
       ],
     }).compile();
@@ -57,6 +72,30 @@ describe('UsersService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('onModuleInit', () => {
+    it('should subscribe to user.create queue on module initialization', async () => {
+      mockMessageQueueService.getQueueName.mockReturnValue('user.create');
+      mockMessageQueueService.getSubscribers.mockReturnValue(['user.create']);
+
+      await service.onModuleInit();
+
+      expect(mockMessageQueueService.getQueueName).toHaveBeenCalledWith(
+        'user.create',
+      );
+      expect(mockMessageQueueService.subscribe).toHaveBeenCalledWith(
+        {
+          queue: 'user.create',
+          durable: true,
+          enableRetry: true,
+          maxRetryCount: 3,
+          draftQueueSuffix: 'draft',
+        },
+        expect.any(Function),
+      );
+      expect(mockMessageQueueService.getSubscribers).toHaveBeenCalled();
+    });
   });
 
   describe('create', () => {
@@ -102,6 +141,17 @@ describe('UsersService', () => {
 
       expect(result).toEqual(mockUsers);
       expect(mockUserRepository.findAll).toHaveBeenCalled();
+    });
+
+    it('should return users with FindOptions', async () => {
+      const mockUsers = [mockUser];
+      const options = { where: { isActive: true } };
+      mockUserRepository.findAll.mockResolvedValue(mockUsers);
+
+      const result = await service.findAll(options);
+
+      expect(result).toEqual(mockUsers);
+      expect(mockUserRepository.findAll).toHaveBeenCalledWith(options);
     });
   });
 
@@ -215,12 +265,96 @@ describe('UsersService', () => {
         name: 'Jane Doe',
       };
 
-      mockUserRepository.findByPk.mockResolvedValue(mockUser);
-      mockUser.update.mockResolvedValue({ ...mockUser, ...updateUserDto });
+      const updatedUser = { ...mockUser, ...updateUserDto };
+      mockUserRepository.findByPk
+        .mockResolvedValueOnce(mockUser) // findOne check
+        .mockResolvedValueOnce(updatedUser); // findOne after update
+      mockUser.update.mockResolvedValue(updatedUser);
+      mockMessageQueueService.getQueueName.mockReturnValue('user.update');
 
       const userId = '01234567-89ab-7def-0123-456789abcdef';
-      await service.update(userId, updateUserDto);
+      const result = await service.update(userId, updateUserDto);
 
+      expect(mockUser.update).toHaveBeenCalledWith(updateUserDto);
+      expect(mockMessageQueueService.getQueueName).toHaveBeenCalledWith(
+        'user.update',
+      );
+      expect(mockMessageQueueService.publish).toHaveBeenCalledWith(
+        {
+          id: updatedUser.id,
+          name: updatedUser.name,
+          email: updatedUser.email,
+          phone: updatedUser.phone,
+          isActive: updatedUser.isActive,
+          updatedAt: updatedUser.updatedAt,
+        },
+        {
+          routingKey: 'user.update',
+        },
+      );
+      expect(result).toEqual(updatedUser);
+    });
+
+    it('should publish message to queue on successful update', async () => {
+      const updateUserDto: UpdateUserDto = {
+        name: 'Jane Doe',
+      };
+
+      const updatedUser = { ...mockUser, name: 'Jane Doe' };
+      mockUserRepository.findByPk
+        .mockResolvedValueOnce(mockUser)
+        .mockResolvedValueOnce(updatedUser);
+      mockUser.update.mockResolvedValue(updatedUser);
+      mockMessageQueueService.getQueueName.mockReturnValue('user.update');
+
+      await service.update(mockUser.id, updateUserDto);
+
+      expect(mockMessageQueueService.publish).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: updatedUser.id,
+          name: 'Jane Doe',
+        }),
+        { routingKey: 'user.update' },
+      );
+    });
+
+    it('should update succeed even if publish message fails', async () => {
+      const updateUserDto: UpdateUserDto = {
+        name: 'Jane Doe',
+      };
+
+      const updatedUser = { ...mockUser, name: 'Jane Doe' };
+      mockUserRepository.findByPk
+        .mockResolvedValueOnce(mockUser)
+        .mockResolvedValueOnce(updatedUser);
+      mockUser.update.mockResolvedValue(updatedUser);
+      mockMessageQueueService.getQueueName.mockReturnValue('user.update');
+      mockMessageQueueService.publish.mockRejectedValue(
+        new Error('Queue error'),
+      );
+
+      const result = await service.update(mockUser.id, updateUserDto);
+
+      expect(result).toEqual(updatedUser);
+      expect(mockUser.update).toHaveBeenCalled();
+    });
+
+    it('should not check duplicate email when email is unchanged', async () => {
+      const updateUserDto: UpdateUserDto = {
+        email: mockUser.email, // Same email
+        name: 'Jane Doe',
+      };
+
+      const updatedUser = { ...mockUser, ...updateUserDto };
+      mockUserRepository.findByPk
+        .mockResolvedValueOnce(mockUser)
+        .mockResolvedValueOnce(updatedUser);
+      mockUser.update.mockResolvedValue(updatedUser);
+      mockMessageQueueService.getQueueName.mockReturnValue('user.update');
+
+      await service.update(mockUser.id, updateUserDto);
+
+      expect(mockUserRepository.findOne).not.toHaveBeenCalled();
       expect(mockUser.update).toHaveBeenCalledWith(updateUserDto);
     });
 
@@ -260,6 +394,105 @@ describe('UsersService', () => {
       await expect(
         service.remove('00000000-0000-7000-0000-000000000000'),
       ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('handleUserCreateMessage', () => {
+    it('should create user from valid queue message', async () => {
+      const messageContent = {
+        name: 'Queue User',
+        email: 'queue@example.com',
+        phone: '1234567890',
+      };
+      const message = {
+        content: Buffer.from(JSON.stringify(messageContent)),
+        fields: {},
+        properties: {},
+      };
+
+      mockUserRepository.findOne.mockResolvedValue(null);
+      mockUserRepository.create.mockResolvedValue({
+        ...mockUser,
+        ...messageContent,
+      });
+
+      // Call onModuleInit to set up the handler
+      await service.onModuleInit();
+
+      // Get the handler function from subscribe call
+      const subscribeCall = mockMessageQueueService.subscribe.mock.calls[0];
+      const handler = subscribeCall[1];
+
+      await handler(message);
+
+      expect(mockUserRepository.findOne).toHaveBeenCalledWith({
+        where: { email: messageContent.email },
+      });
+      expect(mockUserRepository.create).toHaveBeenCalledWith({
+        name: messageContent.name,
+        email: messageContent.email,
+        phone: messageContent.phone,
+      });
+    });
+
+    it('should skip creation if user already exists', async () => {
+      const messageContent = {
+        name: 'Queue User',
+        email: 'existing@example.com',
+        phone: '1234567890',
+      };
+      const message = {
+        content: Buffer.from(JSON.stringify(messageContent)),
+        fields: {},
+        properties: {},
+      };
+
+      mockUserRepository.findOne.mockResolvedValue(mockUser);
+
+      await service.onModuleInit();
+      const subscribeCall = mockMessageQueueService.subscribe.mock.calls[0];
+      const handler = subscribeCall[1];
+
+      await handler(message);
+
+      expect(mockUserRepository.findOne).toHaveBeenCalledWith({
+        where: { email: messageContent.email },
+      });
+      expect(mockUserRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('should throw error if message is missing name or email', async () => {
+      const messageContent = {
+        name: '',
+        email: 'test@example.com',
+      };
+      const message = {
+        content: Buffer.from(JSON.stringify(messageContent)),
+        fields: {},
+        properties: {},
+      };
+
+      await service.onModuleInit();
+      const subscribeCall = mockMessageQueueService.subscribe.mock.calls[0];
+      const handler = subscribeCall[1];
+
+      await expect(handler(message)).rejects.toThrow(
+        'Invalid message: name and email are required',
+      );
+    });
+
+    it('should throw error if message is invalid JSON', async () => {
+      const message = {
+        content: Buffer.from('invalid json'),
+        fields: {},
+        properties: {},
+      };
+
+      await service.onModuleInit();
+      const subscribeCall = mockMessageQueueService.subscribe.mock.calls[0];
+      const handler = subscribeCall[1];
+
+      await expect(handler(message)).rejects.toThrow();
     });
   });
 });
