@@ -19,6 +19,7 @@ export default registerAs('security', () => ({
       'X-RateLimit-Window',
       'X-RateLimit-Policy',
       'X-RateLimit-Remaining',
+      'X-RateLimit-Reset',
       'Retry-After',
     ],
     maxAge: 86400, // 24 hours
@@ -28,7 +29,7 @@ export default registerAs('security', () => ({
   throttler: {
     ttl: process.env.RATE_LIMIT_TTL
       ? parseInt(process.env.RATE_LIMIT_TTL, 10)
-      : 60, // Time window in seconds
+      : 1, // Time window in seconds
     limit: process.env.RATE_LIMIT_MAX
       ? parseInt(process.env.RATE_LIMIT_MAX, 10)
       : 100, // Max requests per window
@@ -49,8 +50,9 @@ export default registerAs('security', () => ({
   },
 
   // Request Size Limits Configuration
+  // Maximum payload size: 10 MB (10,485,760 bytes) per request
   requestLimits: {
-    json: process.env.REQUEST_JSON_LIMIT || '1mb',
-    urlencoded: process.env.REQUEST_URLENCODED_LIMIT || '1mb',
+    json: process.env.REQUEST_JSON_LIMIT || '10mb',
+    urlencoded: process.env.REQUEST_URLENCODED_LIMIT || '10mb',
   },
 }));

@@ -23,7 +23,7 @@ import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserResponseDto } from './dto/user-response.dto';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { QueryWithTimeAndPaginationDto } from '../../common/dto/pagination-query.dto';
 import { TransformerService } from '../../common/services/transformer.service';
 import { BaseController } from '../../common/controllers/base.controller';
 
@@ -115,7 +115,7 @@ export class UsersController extends BaseController {
       },
     },
   })
-  async findAll(@Query() query: PaginationQueryDto) {
+  async findAll(@Query() query: QueryWithTimeAndPaginationDto) {
     this.logger.log(
       `GET /users - Get users with pagination - pageNum: ${query.pageNum}, pageSize: ${query.pageSize}, startTime: ${query.startTime}, endTime: ${query.endTime}`,
     );
@@ -169,10 +169,10 @@ export class UsersController extends BaseController {
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete a user' })
   @ApiParam({ name: 'id', type: 'string', description: 'User ID (UUID v7)' })
-  @ApiResponse({ status: 204, description: 'User deleted successfully' })
+  @ApiResponse({ status: 200, description: 'User deleted successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
   async remove(@Param('id') id: string) {
     this.logger.log(`DELETE /users/${id} - Delete user request received`);

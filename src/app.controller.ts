@@ -1,20 +1,22 @@
-import { Controller, Get, Logger } from '@nestjs/common';
+import { Controller, Get, Post, Req, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { SkipThrottle } from './common/decorators/skip-throttle.decorator';
 import { AppService } from './app.service';
+import {
+  getPayloadSizeFromRequest,
+  formatPayloadSizeMB,
+} from './common/utils/payload-limit.util';
 
 @ApiTags('Application')
 @Controller('api')
 export class AppController {
-  private readonly logger = new Logger(AppController.name);
-
   constructor(private readonly appService: AppService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get hello message' })
   @ApiResponse({ status: 200, description: 'Returns hello message' })
   getHello(): string {
-    this.logger.log('GET / - Hello endpoint called');
     return this.appService.getHello();
   }
 
@@ -35,12 +37,34 @@ export class AppController {
     },
   })
   healthCheck() {
-    this.logger.log('GET /health - Health check endpoint called');
     return {
       status: 'ok',
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
       environment: process.env.NODE_ENV || 'development',
+    };
+  }
+
+  @Post('test-payload')
+  @SkipThrottle()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Test payload size limit endpoint' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns payload size information',
+  })
+  @ApiResponse({
+    status: 413,
+    description: 'Payload too large',
+  })
+  testPayload(@Req() request: Request) {
+    const payloadSize = getPayloadSizeFromRequest(request);
+
+    return {
+      message: 'Payload received successfully',
+      payloadSize,
+      payloadSizeMB: formatPayloadSizeMB(payloadSize),
+      timestamp: new Date().toISOString(),
     };
   }
 }

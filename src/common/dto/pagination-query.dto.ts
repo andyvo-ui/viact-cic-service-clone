@@ -7,9 +7,42 @@ import {
   Max,
   IsString,
   IsISO8601,
+  ValidateIf,
+  IsNumber,
+  MaxLength,
 } from 'class-validator';
 
-export class PaginationQueryDto {
+export class QueryWithPaginationDto {
+  @ApiPropertyOptional({
+    description: 'Page number (starts from 1)',
+    example: 1,
+    minimum: 1,
+    default: 1,
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  pageNum: number = 1;
+
+  @ApiPropertyOptional({
+    description: 'Number of items displayed per page',
+    example: 10,
+    minimum: 1,
+    maximum: 200,
+    default: 10,
+    type: Number,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200) // Prevent Pagination DoS - limit max pageSize to 200
+  pageSize: number = 10;
+}
+
+export class QueryWithTimeAndPaginationDto extends QueryWithPaginationDto {
   @ApiPropertyOptional({
     description: 'Time range for querying data - Start time',
     example: '2025-01-01T09:00:00+08:00',
@@ -29,32 +62,25 @@ export class PaginationQueryDto {
   @IsString()
   @IsISO8601({ strict: false })
   endTime?: string;
+}
+
+export class QueryWithSiteIdAndPaginationDto extends QueryWithPaginationDto {
+  @ApiPropertyOptional({
+    description: 'Site ID (at least one of siteId or cicSiteId is required)',
+    example: '1693279120646',
+  })
+  @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.cicSiteId)
+  @IsString()
+  @MaxLength(255)
+  siteId?: string;
 
   @ApiPropertyOptional({
-    description: 'Page number (starts from 1)',
-    example: 1,
-    minimum: 1,
-    default: 1,
-    type: Number,
+    description:
+      'CIC Site ID (at least one of siteId or cicSiteId is required)',
+    example: 123456,
   })
-  @IsOptional()
+  @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.siteId)
   @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  pageNum?: number = 1;
-
-  @ApiPropertyOptional({
-    description: 'Number of items displayed per page',
-    example: 10,
-    minimum: 1,
-    maximum: 100,
-    default: 10,
-    type: Number,
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100) // Prevent Pagination DoS - limit max pageSize to 100
-  pageSize?: number = 10;
+  @IsNumber()
+  cicSiteId?: number;
 }

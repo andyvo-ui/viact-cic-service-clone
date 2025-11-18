@@ -183,12 +183,73 @@ The active environment is determined by the `NODE_ENV` environment variable.
 Database configuration is loaded from environment variables:
 
 ```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_USERNAME=root
-DB_PASSWORD=password
-DB_DATABASE=viact_cic_db
+DATABASE_HOST=localhost
+DATABASE_PORT=3306
+DATABASE_USERNAME=root
+DATABASE_PASSWORD=password
+DATABASE_SCHEMA=viact_cic_db
 DB_LOGGING=false
+```
+
+### ClickHouse Configuration
+
+ClickHouse configuration is loaded from environment variables:
+
+```env
+# ClickHouse Connection
+CLICKHOUSE_HOST=localhost
+CLICKHOUSE_PORT=8123
+CLICKHOUSE_USERNAME=default
+CLICKHOUSE_PASSWORD=
+CLICKHOUSE_DATABASE=default
+
+# Optional: Full URL (overrides host/port)
+CLICKHOUSE_URL=http://localhost:8123
+
+# Optional: Connection Settings
+CLICKHOUSE_REQUEST_TIMEOUT=30000
+CLICKHOUSE_MAX_OPEN_CONNECTIONS=10
+CLICKHOUSE_COMPRESSION_REQUEST=false
+CLICKHOUSE_COMPRESSION_RESPONSE=false
+CLICKHOUSE_APPLICATION=viact-cic-service
+CLICKHOUSE_LOGGING=false
+```
+
+### RabbitMQ Configuration
+
+RabbitMQ configuration is loaded from environment variables:
+
+```env
+# RabbitMQ Connection
+RABBITMQ_HOST=localhost
+RABBITMQ_PORT=5672
+RABBITMQ_USERNAME=guest
+RABBITMQ_PASSWORD=guest
+RABBITMQ_VHOST=/
+
+# Optional: Full URL (overrides host/port/username/password)
+# Format: amqp://username:password@host:port/vhost
+RABBITMQ_URL=amqp://guest:guest@localhost:5672/
+
+# Connection Retry Configuration
+RABBITMQ_RETRY_MAX_ATTEMPTS=100000
+RABBITMQ_RETRY_DELAY=2000
+RABBITMQ_RETRY_EXPONENTIAL=false
+
+# Channel Configuration
+RABBITMQ_PREFETCH=10
+
+# Queue Configuration
+RABBITMQ_QUEUE_PREFIX=local
+RABBITMQ_QUEUE_DURABLE=true
+RABBITMQ_QUEUE_EXCLUSIVE=false
+RABBITMQ_QUEUE_AUTO_DELETE=false
+RABBITMQ_QUEUE_MAX_RETRY_COUNT=3
+RABBITMQ_QUEUE_DRAFT_SUFFIX=draft
+
+# Exchange Configuration
+RABBITMQ_EXCHANGE_DURABLE=true
+RABBITMQ_EXCHANGE_TYPE=topic
 ```
 
 ## 🏃 Running the Application
@@ -280,7 +341,7 @@ Deploy the application using Docker Compose:
 # Create .env file for production
 cp .env.example .env.production
 # Edit .env.production with your production values
-# Make sure to set DB_HOST to your MySQL server address
+# Make sure to set DATABASE_HOST to your MySQL server address
 
 # Start the application service
 docker-compose up -d
@@ -292,7 +353,7 @@ docker-compose logs -f app
 docker-compose down
 ```
 
-**Note**: MySQL database must be running separately. Configure `DB_HOST` in your `.env.production` file to point to your MySQL server.
+**Note**: MySQL database must be running separately. Configure `DATABASE_HOST` in your `.env.production` file to point to your MySQL server.
 
 #### Run Container Manually
 
@@ -304,16 +365,16 @@ docker run -d \
   --name viact-cic-service \
   -p 8383:8383 \
   -e NODE_ENV=production \
-  -e DB_HOST=your-mysql-host \
-  -e DB_PORT=3306 \
-  -e DB_USERNAME=your-db-username \
-  -e DB_PASSWORD=your-db-password \
-  -e DB_DATABASE=viact_cic_db \
+  -e DATABASE_HOST=your-mysql-host \
+  -e DATABASE_PORT=3306 \
+  -e DATABASE_USERNAME=your-db-username \
+  -e DATABASE_PASSWORD=your-db-password \
+  -e DATABASE_SCHEMA=viact_cic_db \
   -e CORS_ORIGIN=https://yourdomain.com \
   viact-cic-service:latest
 ```
 
-**Note**: Ensure your MySQL database is accessible from the container. If MySQL is running on the host machine, use `host.docker.internal` (Mac/Windows) or the host's IP address (Linux) as `DB_HOST`.
+**Note**: Ensure your MySQL database is accessible from the container. If MySQL is running on the host machine, use `host.docker.internal` (Mac/Windows) or the host's IP address (Linux) as `DATABASE_HOST`.
 
 ### Production Deployment
 
@@ -336,11 +397,11 @@ NODE_ENV=production
 PORT=8383
 
 # Database Configuration
-DB_HOST=your-db-host
-DB_PORT=3306
-DB_USERNAME=your-db-username
-DB_PASSWORD=your-secure-password
-DB_DATABASE=viact_cic_db
+DATABASE_HOST=your-db-host
+DATABASE_PORT=3306
+DATABASE_USERNAME=your-db-username
+DATABASE_PASSWORD=your-secure-password
+DATABASE_SCHEMA=viact_cic_db
 DB_LOGGING=false
 
 # Security Configuration
@@ -398,7 +459,7 @@ The `docker-compose.yml` file includes:
 - **Health Checks**: Automatic health monitoring
 - **Environment Variables**: Configurable via `.env` file or environment variables
 
-**Note**: MySQL database is not included in the Docker Compose configuration. You must run MySQL separately and configure the `DB_HOST` environment variable to point to your MySQL server.
+**Note**: MySQL database is not included in the Docker Compose configuration. You must run MySQL separately and configure the `DATABASE_HOST` environment variable to point to your MySQL server.
 
 #### Environment Variables for Docker Compose
 
@@ -406,11 +467,11 @@ You can override default values by setting environment variables:
 
 ```bash
 # Set environment variables
-export DB_HOST=your-mysql-host
-export DB_PORT=3306
-export DB_USERNAME=your-db-username
-export DB_PASSWORD=your_secure_password
-export DB_DATABASE=viact_cic_db
+export DATABASE_HOST=your-mysql-host
+export DATABASE_PORT=3306
+export DATABASE_USERNAME=your-db-username
+export DATABASE_PASSWORD=your_secure_password
+export DATABASE_SCHEMA=viact_cic_db
 export CORS_ORIGIN=https://yourdomain.com
 
 # Start service
@@ -420,11 +481,11 @@ docker-compose up -d
 Or create a `.env` file in the project root:
 
 ```env
-DB_HOST=your-mysql-host
-DB_PORT=3306
-DB_USERNAME=your-db-username
-DB_PASSWORD=your_secure_password
-DB_DATABASE=viact_cic_db
+DATABASE_HOST=your-mysql-host
+DATABASE_PORT=3306
+DATABASE_USERNAME=your-db-username
+DATABASE_PASSWORD=your_secure_password
+DATABASE_SCHEMA=viact_cic_db
 CORS_ORIGIN=https://yourdomain.com
 PORT=8383
 RATE_LIMIT_TTL=60
@@ -433,7 +494,7 @@ RATE_LIMIT_MAX=100
 
 **Important**: Make sure your MySQL database is accessible from the Docker container. If MySQL is on the same host:
 
-- **Mac/Windows**: Use `host.docker.internal` as `DB_HOST`
+- **Mac/Windows**: Use `host.docker.internal` as `DATABASE_HOST`
 - **Linux**: Use the host's IP address or configure Docker network mode
 
 ### Health Checks
@@ -586,7 +647,7 @@ docker exec viact-cic-service env
 
 ```bash
 # Verify database connection from container
-docker exec viact-cic-service node -e "const mysql = require('mysql2/promise'); (async () => { try { const conn = await mysql.createConnection({host: process.env.DB_HOST, port: process.env.DB_PORT, user: process.env.DB_USERNAME, password: process.env.DB_PASSWORD}); console.log('Connected!'); await conn.end(); } catch(e) { console.error('Connection failed:', e.message); } })()"
+docker exec viact-cic-service node -e "const mysql = require('mysql2/promise'); (async () => { try { const conn = await mysql.createConnection({host: process.env.DATABASE_HOST, port: process.env.DATABASE_PORT, user: process.env.DATABASE_USERNAME, password: process.env.DATABASE_PASSWORD}); console.log('Connected!'); await conn.end(); } catch(e) { console.error('Connection failed:', e.message); } })()"
 
 # Check if MySQL is accessible from host
 # Replace with your actual MySQL host
@@ -790,12 +851,20 @@ NODE_ENV=development
 PORT=8383
 
 # Database
-DB_HOST=localhost
-DB_PORT=3306
-DB_USERNAME=root
-DB_PASSWORD=password
-DB_DATABASE=viact_cic_db
+DATABASE_HOST=localhost
+DATABASE_PORT=3306
+DATABASE_USERNAME=root
+DATABASE_PASSWORD=password
+DATABASE_SCHEMA=viact_cic_db
 DB_LOGGING=false
+
+# ClickHouse
+CLICKHOUSE_HOST=localhost
+CLICKHOUSE_PORT=8123
+CLICKHOUSE_USERNAME=default
+CLICKHOUSE_PASSWORD=
+CLICKHOUSE_DATABASE=default
+CLICKHOUSE_LOGGING=false
 
 # Security
 CORS_ORIGIN=http://localhost:8383,http://localhost:3001
@@ -818,6 +887,14 @@ REQUEST_URLENCODED_LIMIT=1mb
 ```env
 # Logging
 LOG_LEVEL=info
+
+# ClickHouse Advanced Configuration
+CLICKHOUSE_URL=http://localhost:8123
+CLICKHOUSE_REQUEST_TIMEOUT=30000
+CLICKHOUSE_MAX_OPEN_CONNECTIONS=10
+CLICKHOUSE_COMPRESSION_REQUEST=false
+CLICKHOUSE_COMPRESSION_RESPONSE=false
+CLICKHOUSE_APPLICATION=viact-cic-service
 ```
 
 ## 📦 API Version
@@ -910,6 +987,66 @@ Example:
 ```
 
 ## 🎯 Best Practices
+
+### Sequelize Entity Best Practices
+
+#### Using `declare` for Model Attributes
+
+When defining Sequelize models with TypeScript, always use the `declare` keyword for model attributes to avoid shadowing Sequelize's internal getters and setters.
+
+**❌ Incorrect:**
+
+```typescript
+@Column({
+  type: DataType.STRING(100),
+  allowNull: false,
+})
+name: string; // This creates a class field that shadows Sequelize's getters/setters
+```
+
+**✅ Correct:**
+
+```typescript
+@Column({
+  type: DataType.STRING(100),
+  allowNull: false,
+})
+declare name: string; // Only declares type for TypeScript, doesn't create class field
+```
+
+**Why?**
+
+- Sequelize automatically creates getters and setters for each attribute
+- Declaring class fields (without `declare`) creates actual properties that shadow these getters/setters
+- This can cause issues when Sequelize tries to access or modify attributes
+- Using `declare` tells TypeScript to only use this for type checking, not to create a runtime property
+
+**Warning to avoid:**
+
+```
+Warning: Model "User" is declaring public class fields for attribute(s): "name", "email", "phone", "isActive".
+These class fields are shadowing Sequelize's attribute getters & setters.
+```
+
+**Solution:**
+Add `declare` keyword to all model attributes:
+
+```typescript
+export class User extends Model<User> {
+  @Column({ type: DataType.UUID, primaryKey: true })
+  declare id: string;
+
+  @Column({ type: DataType.STRING(100) })
+  declare name: string;
+
+  @Column({ type: DataType.STRING(100) })
+  declare email: string;
+
+  // ... other attributes
+}
+```
+
+### General Best Practices
 
 1. **Always use DTOs** for input validation and output mapping
 2. **Inject Sequelize models** directly in services using `@InjectModel`

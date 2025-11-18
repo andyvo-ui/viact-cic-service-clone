@@ -16,7 +16,6 @@ export class LoggingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const request = context.switchToHttp().getRequest<Request>();
     const { method, url, ip } = request;
-    const userAgent = request.get('user-agent') || '';
     const startTime = Date.now();
 
     return next.handle().pipe(
@@ -27,13 +26,13 @@ export class LoggingInterceptor implements NestInterceptor {
           const executionTime = Date.now() - startTime;
 
           this.logger.log(
-            `RequestCompleted: ${method} ${url} - IP: ${ip} - User-Agent: ${userAgent} - Status: ${statusCode} - Execution Time: ${executionTime}ms`,
+            `RequestCompleted: ${method} ${url} - IP: ${ip} - Status: ${statusCode} - Execution Time: ${executionTime}ms`,
           );
         },
         error: (error: Error) => {
           const executionTime = Date.now() - startTime;
           this.logger.error(
-            `RequestFailed: ${method} ${url} - IP: ${ip} - User-Agent: ${userAgent} - Error: ${error.message} - Execution Time: ${executionTime}ms`,
+            `RequestFailed: ${method} ${url} - IP: ${ip} - Error: ${error.message} - Execution Time: ${executionTime}ms`,
             error.stack,
           );
         },
