@@ -1,0 +1,63 @@
+import {
+  Table,
+  Column,
+  Model,
+  DataType,
+  CreatedAt,
+  UpdatedAt,
+} from 'sequelize-typescript';
+
+@Table({
+  tableName: 'monitors',
+})
+export class Monitor extends Model<Monitor> {
+  @Column({
+    type: DataType.UUID,
+    primaryKey: true,
+    allowNull: false,
+    defaultValue: DataType.UUIDV4,
+  })
+  declare id: string; // machineId
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+  })
+  declare company_code: string; // siteId, cicSiteId
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+  })
+  declare name: string; // deviceName
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+  })
+  declare sn: string; // deviceSn
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+  })
+  declare connection_uri: string; // metadata.streamUrl
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+  })
+  declare location: string; // metadata.locationDesc
+
+  @Column({
+    type: DataType.STRING(255),
+    allowNull: false,
+  })
+  declare description: string; // metadata.remark
+
+  @CreatedAt
+  declare created_at: Date; // pushTime
+
+  @UpdatedAt
+  declare updated_at: Date; // updatedAt
+}

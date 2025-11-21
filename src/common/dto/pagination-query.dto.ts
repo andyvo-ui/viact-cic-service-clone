@@ -84,3 +84,24 @@ export class QueryWithTimeAndPaginationDto extends QueryWithPaginationDto {
   @IsISO8601({ strict: false })
   endTime?: string;
 }
+
+export class QueryWithSiteIdAndTimeAndPaginationDto extends QueryWithTimeAndPaginationDto {
+  @ApiPropertyOptional({
+    description: 'Site ID (at least one of siteId or cicSiteId is required)',
+    example: '1693279120646',
+  })
+  @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.cicSiteId)
+  @IsString()
+  @MaxLength(255)
+  siteId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'CIC Site ID (at least one of siteId or cicSiteId is required)',
+    example: 123456,
+  })
+  @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.siteId)
+  @Type(() => Number)
+  @IsNumber()
+  cicSiteId?: number;
+}

@@ -61,7 +61,6 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
 
     for (const [queueName, subscriber] of queuesToResubscribe) {
       try {
-        this.logger.log(`Re-subscribing to queue: ${queueName}`);
         // Remove old subscriber entry before re-subscribing
         this.subscribers.delete(queueName);
         // Re-subscribe with original options and handler
@@ -80,7 +79,6 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
     // Cleanup connection status subscription to prevent memory leaks
     if (this.connectionStatusSubscription) {
       this.connectionStatusSubscription.unsubscribe();
-      this.logger.log('Connection status subscription cleaned up');
     }
   }
 
@@ -126,7 +124,6 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
           exclusive: queueExclusive,
           autoDelete: queueAutoDelete,
         });
-        this.logger.debug(`Queue asserted: ${routingKey}`);
       }
 
       const publishOptions: amqp.Options.Publish = {
@@ -165,11 +162,7 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
         publishOptions,
       );
 
-      if (published) {
-        this.logger.log(
-          `Message published to exchange: ${exchange || '(default)'}, routingKey/queue: ${routingKey}`,
-        );
-      } else {
+      if (!published) {
         this.logger.warn(
           `Message buffer full, message not published to exchange: ${exchange || '(default)'}, routingKey/queue: ${routingKey}`,
         );
@@ -213,13 +206,9 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
             `Failed to connect to RabbitMQ after ${maxWaitAttempts} seconds`,
           );
         }
-        this.logger.log(
-          `RabbitMQ connection established, proceeding with subscribe`,
-        );
       }
 
       const channel = await this.connectionService.getChannel();
-      this.logger.log(`Got channel for queue: ${options.queue}`);
 
       // Assert exchange if provided
       if (options.exchange) {
@@ -236,10 +225,6 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
         await channel.assertExchange(options.exchange, exchangeType, {
           durable,
         });
-
-        this.logger.log(
-          `Exchange asserted: ${options.exchange} (type: ${exchangeType})`,
-        );
       }
 
       // Assert queue
@@ -264,17 +249,12 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
         autoDelete: queueAutoDelete,
       });
 
-      this.logger.log(`Queue asserted: ${options.queue}`);
-
       // Bind queue to exchange if provided
       if (options.exchange && options.routingKey) {
         await channel.bindQueue(
           options.queue,
           options.exchange,
           options.routingKey,
-        );
-        this.logger.log(
-          `Queue ${options.queue} bound to exchange ${options.exchange} with routingKey: ${options.routingKey}`,
         );
       }
 
@@ -301,10 +281,6 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
           return;
         }
 
-        this.logger.log(
-          `[MESSAGE RECEIVED] Queue: ${options.queue}, Content length: ${msg.content.length}, Delivery tag: ${String(msg.fields.deliveryTag)}`,
-        );
-
         try {
           // Convert amqp message to interface format
           await handler({
@@ -314,9 +290,6 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
           });
           if (!noAck) {
             channel.ack(msg);
-            this.logger.log(
-              `Message acknowledged from queue: ${options.queue}`,
-            );
           }
         } catch (error) {
           this.logger.error(
@@ -386,25 +359,14 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
 
               // Ack original message (since we republished it)
               channel.ack(msg);
-
-              this.logger.log(
-                `Message requeued with retry count ${newRetryCount}/${maxRetryCount} for queue: ${options.queue}`,
-              );
             }
           } else {
             // Retry disabled: just nack and requeue (standard behavior)
             channel.nack(msg, false, true);
-            this.logger.log(
-              `Message nacked and requeued (retry disabled) for queue: ${options.queue}`,
-            );
           }
         }
       };
 
-      // Consume messages
-      this.logger.log(
-        `Starting to consume messages from queue: ${options.queue}`,
-      );
       // Wrap handler to avoid Promise return type issue
       const consumeHandler = (msg: amqp.ConsumeMessage | null): void => {
         void wrappedHandler(msg);
@@ -421,10 +383,6 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
         handler,
         consumerTag: consumeResult.consumerTag,
       });
-
-      this.logger.log(
-        `Successfully subscribed to queue: ${options.queue} (consumerTag: ${consumeResult.consumerTag})`,
-      );
 
       // Log all active subscribers after subscription
       const activeQueues = Array.from(this.subscribers.keys());
@@ -456,8 +414,6 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
       const channel = await this.connectionService.getChannel();
       await channel.cancel(subscriber.consumerTag);
       this.subscribers.delete(queue);
-
-      this.logger.log(`Unsubscribed from queue: ${queue}`);
     } catch (error) {
       this.logger.error(
         `Failed to unsubscribe from queue ${queue}: ${(error as Error).message}`,
@@ -557,11 +513,7 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
         },
       );
 
-      if (published) {
-        this.logger.log(
-          `Message moved to draft queue: ${draftQueueName} (original: ${originalQueue})`,
-        );
-      } else {
+      if (!published) {
         this.logger.error(
           `Failed to publish message to draft queue: ${draftQueueName}`,
         );

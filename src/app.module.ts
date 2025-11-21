@@ -12,23 +12,32 @@ import databaseConfig from './config/database.config';
 import securityConfig from './config/security.config';
 import rabbitmqConfig from './config/rabbitmq.config';
 import clickhouseConfig from './config/clickhouse.config';
+import cmpConfig from './config/cmp.config';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { RateLimitInterceptor } from './common/interceptors/rate-limit.interceptor';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RateLimitService } from './common/services/rate-limit.service';
+import { CmpOAuthModule } from './common/modules/cmp-oauth.module';
 import { MessageQueueModule } from './modules/message-queue/message-queue.module';
 import { ClickHouseModule } from './modules/clickhouse/clickhouse.module';
-// import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module';
+import { AiMonitoringModule } from './modules/ai-camera/ai-camera.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [databaseConfig, securityConfig, rabbitmqConfig, clickhouseConfig],
+      load: [
+        databaseConfig,
+        securityConfig,
+        rabbitmqConfig,
+        clickhouseConfig,
+        cmpConfig,
+      ],
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
     }),
     MessageQueueModule.forRoot(),
     ClickHouseModule.forRoot(),
+    CmpOAuthModule,
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
@@ -53,7 +62,7 @@ import { ClickHouseModule } from './modules/clickhouse/clickhouse.module';
     // UsersModule, // Comment out example module
     GasMeterEventsModule,
     SmartWatchesModule,
-    // AiMonitoringModule,
+    AiMonitoringModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,2 +1,2 @@
-yarn lint || true
-yarn test || true
+yarn lint
+yarn test
