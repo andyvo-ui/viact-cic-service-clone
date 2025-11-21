@@ -7,6 +7,7 @@ import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
 // import { UsersModule } from './modules/users/users.module';
 import { GasMeterEventsModule } from './modules/gas-meter-events/gas-meter-events.module';
+import { SmartWatchesModule } from './modules/smart-watches/smart-watches.module';
 import databaseConfig from './config/database.config';
 import securityConfig from './config/security.config';
 import rabbitmqConfig from './config/rabbitmq.config';
@@ -50,6 +51,7 @@ import { ClickHouseModule } from './modules/clickhouse/clickhouse.module';
     DatabaseModule,
     // UsersModule, // Comment out example module
     GasMeterEventsModule,
+    SmartWatchesModule,
   ],
   controllers: [AppController],
   providers: [
