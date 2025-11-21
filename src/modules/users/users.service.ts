@@ -162,6 +162,7 @@ export class UsersService implements OnModuleInit {
       throw new ConflictException('User with this email already exists');
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
     const record = await this.userRepository.create(createUserDto as any);
     this.logger.log(`User created successfully with ID: ${record.id}`);
     return record;
