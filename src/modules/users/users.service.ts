@@ -127,18 +127,14 @@ export class UsersService implements OnModuleInit {
     additionalWhere?: WhereOptions,
     orderBy: [string, 'ASC' | 'DESC'] = ['createdAt', 'DESC'],
   ): Promise<PaginationResult<User>> {
-    return this.paginationService.paginate<User>(
-      this.userRepository,
-      {
-        pageNum,
-        pageSize,
-        startTime,
-        endTime,
-        additionalWhere,
-        orderBy,
-      },
-      'user',
-    );
+    return this.paginationService.paginate<User>(this.userRepository, {
+      pageNum,
+      pageSize,
+      startTime,
+      endTime,
+      additionalWhere,
+      orderBy,
+    });
   }
 
   async findOne(id: string): Promise<User> {

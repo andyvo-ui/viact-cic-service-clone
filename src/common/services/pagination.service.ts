@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Op, FindOptions, WhereOptions, Model } from 'sequelize';
 import { QueryWithPaginationDto } from '../dto/pagination-query.dto';
 
@@ -25,8 +25,6 @@ export interface PaginationOptions {
  */
 @Injectable()
 export class PaginationService {
-  private readonly logger = new Logger(PaginationService.name);
-
   /**
    * Build where clause with time range filtering
    */
@@ -114,7 +112,6 @@ export class PaginationService {
    * Paginate any Sequelize model with time range filtering
    * @param repository Sequelize model repository
    * @param options Pagination options
-   * @param entityName Entity name for logging (optional)
    * @returns Paginated result
    */
   async paginate<T extends Model<T>>(
@@ -124,15 +121,10 @@ export class PaginationService {
       ): Promise<{ rows: T[]; count: number }>;
     },
     options: PaginationOptions,
-    entityName: string = 'entity',
   ): Promise<PaginationResult<T>> {
     const pageNum = options.pageNum ?? 1;
     const pageSize = options.pageSize ?? 10;
     const orderBy = options.orderBy ?? ['created_at', 'DESC'];
-
-    this.logger.log(
-      `Fetching ${entityName}s with pagination - pageNum: ${pageNum}, pageSize: ${pageSize}, startTime: ${options.startTime}, endTime: ${options.endTime}`,
-    );
 
     const offset = (pageNum - 1) * pageSize;
     const limit = pageSize;
@@ -146,10 +138,6 @@ export class PaginationService {
         offset,
         order: [orderBy],
       });
-
-    this.logger.log(
-      `Found ${records.length} ${entityName}s (page ${pageNum} of ${Math.ceil(totalCount / pageSize)})`,
-    );
 
     return {
       list: records,
@@ -166,7 +154,6 @@ export class PaginationService {
    * @param additionalWhere Additional where conditions
    * @param orderBy Order by clause (default: ['created_at', 'DESC'])
    * @param timeField Field name for time filtering (default: 'created_at')
-   * @param entityName Entity name for logging (optional)
    * @returns Paginated result
    */
   async paginateWithDto<T extends Model<T>>(
@@ -179,7 +166,6 @@ export class PaginationService {
     additionalWhere?: WhereOptions,
     orderBy: [string, 'ASC' | 'DESC'] = ['created_at', 'DESC'],
     timeField: string = 'created_at',
-    entityName: string = 'entity',
   ): Promise<PaginationResult<T>> {
     const options = this.buildPaginationOptions(
       dto,
@@ -187,6 +173,6 @@ export class PaginationService {
       orderBy,
       timeField,
     );
-    return this.paginate(repository, options, entityName);
+    return this.paginate(repository, options);
   }
 }

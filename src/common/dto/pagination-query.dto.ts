@@ -7,6 +7,9 @@ import {
   Max,
   IsString,
   IsISO8601,
+  ValidateIf,
+  IsNumber,
+  MaxLength,
 } from 'class-validator';
 
 export class QueryWithPaginationDto {
@@ -21,7 +24,7 @@ export class QueryWithPaginationDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  pageNum?: number = 1;
+  pageNum: number = 1;
 
   @ApiPropertyOptional({
     description: 'Number of items displayed per page',
@@ -36,7 +39,28 @@ export class QueryWithPaginationDto {
   @IsInt()
   @Min(1)
   @Max(200) // Prevent Pagination DoS - limit max pageSize to 200
-  pageSize?: number = 10;
+  pageSize: number = 10;
+}
+
+export class QueryWithSiteIdAndPaginationDto extends QueryWithPaginationDto {
+  @ApiPropertyOptional({
+    description: 'Site ID (at least one of siteId or cicSiteId is required)',
+    example: '1693279120646',
+  })
+  @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.cicSiteId)
+  @IsString()
+  @MaxLength(255)
+  siteId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'CIC Site ID (at least one of siteId or cicSiteId is required)',
+    example: 123456,
+  })
+  @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.siteId)
+  @Type(() => Number)
+  @IsNumber()
+  cicSiteId?: number;
 }
 
 export class QueryWithTimeAndPaginationDto extends QueryWithPaginationDto {
