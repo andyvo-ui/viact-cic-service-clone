@@ -1,5 +1,6 @@
 import { Exclude, Expose, Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.util';
 
 /**
  * Context DTO for worker information
@@ -119,30 +120,7 @@ export class DeviceResponseDto {
   @Transform(({ obj }: { obj: Record<string, unknown> }) => {
     const value =
       (obj.created_at as Date | string) || (obj.pushTime as Date | string);
-    if (!value) return null;
-    // Convert Date to ISO 8601 string with timezone
-    if (value instanceof Date) {
-      // Format: 2025-01-06T14:40:16+08:00
-      const date = value;
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      const seconds = String(date.getSeconds()).padStart(2, '0');
-
-      // Get timezone offset
-      const offset = -date.getTimezoneOffset();
-      const offsetHours = String(Math.floor(Math.abs(offset) / 60)).padStart(
-        2,
-        '0',
-      );
-      const offsetMinutes = String(Math.abs(offset) % 60).padStart(2, '0');
-      const offsetSign = offset >= 0 ? '+' : '-';
-
-      return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${offsetSign}${offsetHours}:${offsetMinutes}`;
-    }
-    return value;
+    return formatTimestampWithTimezone(value);
   })
   pushTime: string | null;
 

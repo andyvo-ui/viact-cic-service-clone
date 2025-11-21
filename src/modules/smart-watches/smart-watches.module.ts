@@ -7,7 +7,7 @@ import { TransformerService } from '../../common/services/transformer.service';
 import { PaginationService } from '../../common/services/pagination.service';
 import { ClickHouseModule } from '../clickhouse/clickhouse.module';
 import { ClickHouseDateTimeService } from '../../common/services/clickhouse-datetime.service';
-import { CmpVendorApiService } from './services/cmp-vendor-api.service';
+import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
 import { MessageQueueModule } from '../message-queue/message-queue.module';
 
 @Module({
@@ -22,8 +22,8 @@ import { MessageQueueModule } from '../message-queue/message-queue.module';
     TransformerService,
     PaginationService,
     ClickHouseDateTimeService,
-    CmpVendorApiService,
+    CmpOAuthService,
   ],
-  exports: [SmartWatchesService, CmpVendorApiService],
+  exports: [SmartWatchesService],
 })
 export class SmartWatchesModule {}

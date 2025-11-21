@@ -1,5 +1,6 @@
 import { Exclude, Expose, Transform } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.util';
 
 /**
  * Alert Message DTO (Multi-language)
@@ -116,27 +117,7 @@ export class AlertResponseDto {
   @Transform(({ obj }: { obj: Record<string, unknown> }) => {
     const value =
       (obj.timestamp as Date | string) || (obj.pushTime as Date | string);
-    if (!value) return null;
-    if (value instanceof Date) {
-      const date = value;
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      const seconds = String(date.getSeconds()).padStart(2, '0');
-
-      const offset = -date.getTimezoneOffset();
-      const offsetHours = String(Math.floor(Math.abs(offset) / 60)).padStart(
-        2,
-        '0',
-      );
-      const offsetMinutes = String(Math.abs(offset) % 60).padStart(2, '0');
-      const offsetSign = offset >= 0 ? '+' : '-';
-
-      return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${offsetSign}${offsetHours}:${offsetMinutes}`;
-    }
-    return value;
+    return formatTimestampWithTimezone(value);
   })
   pushTime: string | null;
 
@@ -194,34 +175,14 @@ export class AlertResponseDto {
   @Transform(({ obj }: { obj: Record<string, unknown> }) => {
     const value =
       (obj.trigger_time as Date | string) || (obj.alertTime as Date | string);
-    if (!value) return null;
-    if (value instanceof Date) {
-      const date = value;
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const day = String(date.getDate()).padStart(2, '0');
-      const hours = String(date.getHours()).padStart(2, '0');
-      const minutes = String(date.getMinutes()).padStart(2, '0');
-      const seconds = String(date.getSeconds()).padStart(2, '0');
-
-      const offset = -date.getTimezoneOffset();
-      const offsetHours = String(Math.floor(Math.abs(offset) / 60)).padStart(
-        2,
-        '0',
-      );
-      const offsetMinutes = String(Math.abs(offset) % 60).padStart(2, '0');
-      const offsetSign = offset >= 0 ? '+' : '-';
-
-      return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${offsetSign}${offsetHours}:${offsetMinutes}`;
-    }
-    return value;
+    return formatTimestampWithTimezone(value);
   })
   alertTime: string | null;
 
   @ApiPropertyOptional({
     description:
       'Alert value. When alertType is 1, 2, 5, or 7, it is not empty.',
-    example: 40.0,
+    example: 40,
     type: Number,
     nullable: true,
   })

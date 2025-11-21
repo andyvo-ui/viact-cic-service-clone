@@ -35,7 +35,7 @@ import {
   DEFAULT_ALERT_MESSAGE,
 } from '../constants/alert-message.constant';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
-import { CmpVendorApiService } from './cmp-vendor-api.service';
+import { CmpOAuthService } from '../../../common/services/cmp-oauth.service';
 import {
   PushMeasurementRequestDto,
   PushMeasurementItemDto,
@@ -49,6 +49,7 @@ import {
   PushAlertLevel,
   PushAlertMessageDto,
 } from '../dto/push-alert-request.dto';
+import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.util';
 
 export interface FindDevicesOptions {
   pageNum?: number;
@@ -75,7 +76,7 @@ export class SmartWatchesService implements OnModuleInit {
     private readonly clickHouseDateTimeService: ClickHouseDateTimeService,
     @Inject('IMessageQueueService')
     private readonly messageQueueService: IMessageQueueService,
-    private readonly cmpVendorApiService: CmpVendorApiService,
+    private readonly cmpOAuthService: CmpOAuthService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -140,7 +141,7 @@ export class SmartWatchesService implements OnModuleInit {
    * Handle message from cic.smart_watch.measurement.push queue
    * Step 1: Validate data Measurement of smart watch (from ClickHouse format)
    * Step 2: Convert SmartWatchEvent to PushMeasurementRequestDto
-   * Step 3: Call pushMeasurements function of CmpVendorApiService
+   * Step 3: Call CMP API to push measurements
    */
   private async handleMeasurementPushMessage(message: {
     content: Buffer;
@@ -155,15 +156,21 @@ export class SmartWatchesService implements OnModuleInit {
       this.validateSmartWatchEvents(events);
       const validatedMeasurements =
         await this.convertAndValidateMeasurements(events);
-      await this.cmpVendorApiService.pushMeasurements(validatedMeasurements);
+
+      await this.cmpOAuthService.callApi(
+        '/api/v1.0.0/measurementTypes/Smart_Monitoring_Device/measurements',
+        'POST',
+        validatedMeasurements,
+      );
 
       this.logger.log(
-        `[HANDLER] Successfully pushed ${validatedMeasurements.length} measurement(s) to CMP vendor API`,
+        `handleMeasurementPushMessage successfully: ${validatedMeasurements.length} measurement(s)`,
       );
     } catch (error) {
       this.logger.error(
-        `Error handling measurement push message: ${(error as Error).message}`,
-        error instanceof Error ? error.stack : undefined,
+        `Error handleMeasurementPushMessage: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
       );
       throw error;
     }
@@ -260,7 +267,7 @@ export class SmartWatchesService implements OnModuleInit {
    * Step 1: Validate data Alert of smart watch (from ClickHouse format)
    * Step 2: Query ClickHouse to join with smart_watch_events to get device info
    * Step 3: Convert SmartWatchAlertEvent + SmartWatchEvent to PushAlertRequestDto
-   * Step 4: Call pushAlerts function of CmpVendorApiService
+   * Step 4: Call CMP API to push alerts
    */
   private async handleAlertPushMessage(message: {
     content: Buffer;
@@ -278,15 +285,21 @@ export class SmartWatchesService implements OnModuleInit {
       const validatedAlerts = await this.convertAndValidateAlerts(
         alertEventsWithDeviceInfo,
       );
-      await this.cmpVendorApiService.pushAlerts(validatedAlerts);
+
+      await this.cmpOAuthService.callApi(
+        '/api/v1.0.0/measurementTypes/Smart_Monitoring_Device/alerts',
+        'POST',
+        validatedAlerts,
+      );
 
       this.logger.log(
-        `[HANDLER] Successfully pushed ${validatedAlerts.length} alert(s) to CMP vendor API`,
+        `handleAlertPushMessage successfully: ${validatedAlerts.length} alert(s)`,
       );
     } catch (error) {
       this.logger.error(
-        `Error handling alert push message: ${(error as Error).message}`,
-        error instanceof Error ? error.stack : undefined,
+        `Error handleAlertPushMessage: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
       );
       throw error;
     }
@@ -647,16 +660,11 @@ export class SmartWatchesService implements OnModuleInit {
    * Format timestamp to ISO 8601 with timezone offset (e.g., +08:00)
    */
   private formatTimestampForPush(timestamp: string): string {
-    const date = new Date(timestamp);
-    const timezoneOffset = -date.getTimezoneOffset();
-    const sign = timezoneOffset >= 0 ? '+' : '-';
-    const hours = Math.floor(Math.abs(timezoneOffset) / 60)
-      .toString()
-      .padStart(2, '0');
-    const minutes = (Math.abs(timezoneOffset) % 60).toString().padStart(2, '0');
-    const timezone = `${sign}${hours}:${minutes}`;
-
-    return date.toISOString().replace('Z', timezone);
+    const result = formatTimestampWithTimezone(timestamp);
+    if (!result) {
+      throw new Error(`Invalid timestamp: ${timestamp}`);
+    }
+    return result;
   }
 
   async findAll(options?: FindOptions): Promise<SmartWatch[]> {
@@ -932,25 +940,7 @@ export class SmartWatchesService implements OnModuleInit {
    * Format timestamp to ISO 8601 format
    */
   private formatTimestamp(timestamp: Date | string | null): string | null {
-    if (!timestamp) return null;
-
-    const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const seconds = String(date.getSeconds()).padStart(2, '0');
-
-    const offset = -date.getTimezoneOffset();
-    const offsetHours = String(Math.floor(Math.abs(offset) / 60)).padStart(
-      2,
-      '0',
-    );
-    const offsetMinutes = String(Math.abs(offset) % 60).padStart(2, '0');
-    const offsetSign = offset >= 0 ? '+' : '-';
-
-    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${offsetSign}${offsetHours}:${offsetMinutes}`;
+    return formatTimestampWithTimezone(timestamp);
   }
 
   /**

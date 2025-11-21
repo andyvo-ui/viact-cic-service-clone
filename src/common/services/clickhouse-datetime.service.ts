@@ -21,7 +21,20 @@ export class ClickHouseDateTimeService {
    */
   convertToClickHouseDateTime(dateTimeString: string): string {
     try {
-      const date = new Date(dateTimeString);
+      // Normalize URL-encoded timezone offset: space (from +) -> +
+      // Pattern: YYYY-MM-DDTHH:mm:ss HH:mm -> YYYY-MM-DDTHH:mm:ss+HH:mm
+      const normalized = dateTimeString.replace(
+        /(\d{2}:\d{2}:\d{2})\s(\d{2}:\d{2})$/,
+        '$1+$2',
+      );
+
+      const date = new Date(normalized);
+
+      // Check if date is valid
+      if (Number.isNaN(date.getTime())) {
+        throw new Error(`Invalid date string: ${dateTimeString}`);
+      }
+
       // Format as YYYY-MM-DD HH:MM:SS (ClickHouse DateTime format)
       const year = date.getUTCFullYear();
       const month = String(date.getUTCMonth() + 1).padStart(2, '0');
