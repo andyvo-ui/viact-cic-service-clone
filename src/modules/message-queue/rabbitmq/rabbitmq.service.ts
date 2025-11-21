@@ -48,7 +48,7 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
           this.logger.log(
             `Reconnection detected, re-subscribing to ${this.subscribers.size} queue(s)`,
           );
-          this.resubscribeAllQueues();
+          void this.resubscribeAllQueues();
         }
       });
   }

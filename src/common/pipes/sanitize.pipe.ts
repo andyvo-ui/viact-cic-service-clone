@@ -6,6 +6,7 @@ import { PipeTransform, Injectable, ArgumentMetadata } from '@nestjs/common';
  */
 @Injectable()
 export class SanitizePipe implements PipeTransform {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   transform(value: unknown, _metadata: ArgumentMetadata): unknown {
     if (typeof value === 'string') {
       return this.sanitizeString(value);

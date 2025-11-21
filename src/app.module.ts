@@ -6,7 +6,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
 // import { UsersModule } from './modules/users/users.module';
-// import { GasMeterEventsModule } from './modules/gas-meter-events/gas-meter-events.module';
+import { GasMeterEventsModule } from './modules/gas-meter-events/gas-meter-events.module';
+import { SmartWatchesModule } from './modules/smart-watches/smart-watches.module';
 import databaseConfig from './config/database.config';
 import securityConfig from './config/security.config';
 import rabbitmqConfig from './config/rabbitmq.config';
@@ -17,7 +18,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RateLimitService } from './common/services/rate-limit.service';
 import { MessageQueueModule } from './modules/message-queue/message-queue.module';
 import { ClickHouseModule } from './modules/clickhouse/clickhouse.module';
-import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module';
+// import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module';
 
 @Module({
   imports: [
@@ -50,8 +51,9 @@ import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module
     }),
     DatabaseModule,
     // UsersModule, // Comment out example module
-    // GasMeterEventsModule,
-    AiMonitoringModule,
+    GasMeterEventsModule,
+    SmartWatchesModule,
+    // AiMonitoringModule,
   ],
   controllers: [AppController],
   providers: [
