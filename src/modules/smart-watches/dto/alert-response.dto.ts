@@ -82,7 +82,10 @@ export class AlertResponseDto {
     example: '1693279120646',
   })
   @Expose()
-  @Transform(({ obj }) => obj.company_code || obj.siteId)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.company_code as string) || (obj.siteId as string),
+  )
   siteId: string;
 
   @ApiPropertyOptional({
@@ -99,7 +102,10 @@ export class AlertResponseDto {
     example: '868655077658237',
   })
   @Expose()
-  @Transform(({ obj }) => obj.sn || obj.deviceSn)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.sn as string) || (obj.deviceSn as string),
+  )
   deviceSn: string;
 
   @ApiProperty({
@@ -107,8 +113,9 @@ export class AlertResponseDto {
     example: '2025-01-06T14:40:16+08:00',
   })
   @Expose()
-  @Transform(({ obj }) => {
-    const value = obj.timestamp || obj.pushTime;
+  @Transform(({ obj }: { obj: Record<string, unknown> }) => {
+    const value =
+      (obj.timestamp as Date | string) || (obj.pushTime as Date | string);
     if (!value) return null;
     if (value instanceof Date) {
       const date = value;
@@ -138,7 +145,10 @@ export class AlertResponseDto {
     example: '30284930284',
   })
   @Expose()
-  @Transform(({ obj }) => obj.alert_id || obj.alertId || obj.id)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.alert_id as string) || (obj.alertId as string) || (obj.id as string),
+  )
   alertId: string;
 
   @ApiProperty({
@@ -147,7 +157,10 @@ export class AlertResponseDto {
     enum: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
   })
   @Expose()
-  @Transform(({ obj }) => obj.alert_type || obj.alertType || null)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.alert_type as number) || (obj.alertType as number) || null,
+  )
   alertType: number;
 
   @ApiPropertyOptional({
@@ -156,7 +169,10 @@ export class AlertResponseDto {
     enum: [0, 1, 2],
   })
   @Expose()
-  @Transform(({ obj }) => obj.alert_level ?? 0)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.alert_level as number | undefined) ?? 0,
+  )
   alertLevel: number = 0;
 
   @ApiPropertyOptional({
@@ -164,7 +180,10 @@ export class AlertResponseDto {
     type: AlertMessageDto,
   })
   @Expose()
-  @Transform(({ obj }) => obj.alert_message || null)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.alert_message as AlertMessageDto) || null,
+  )
   alertMessage: AlertMessageDto | null = null;
 
   @ApiProperty({
@@ -172,8 +191,9 @@ export class AlertResponseDto {
     example: '2025-01-06T14:40:16+08:00',
   })
   @Expose()
-  @Transform(({ obj }) => {
-    const value = obj.trigger_time || obj.alertTime;
+  @Transform(({ obj }: { obj: Record<string, unknown> }) => {
+    const value =
+      (obj.trigger_time as Date | string) || (obj.alertTime as Date | string);
     if (!value) return null;
     if (value instanceof Date) {
       const date = value;
@@ -206,7 +226,12 @@ export class AlertResponseDto {
     nullable: true,
   })
   @Expose()
-  @Transform(({ obj }) => obj.alertNum ?? obj.alert_num ?? null)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.alertNum as number | undefined) ??
+      (obj.alert_num as number | undefined) ??
+      null,
+  )
   alertNum: number | null = null;
 
   @ApiPropertyOptional({

@@ -82,7 +82,10 @@ export class MeasurementResponseDto {
     example: '1693279120646',
   })
   @Expose()
-  @Transform(({ obj }) => obj.company_code || obj.siteId)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.company_code as string) || (obj.siteId as string),
+  )
   siteId: string;
 
   @ApiPropertyOptional({
@@ -99,7 +102,10 @@ export class MeasurementResponseDto {
     example: 'SN-8655078237',
   })
   @Expose()
-  @Transform(({ obj }) => obj.sn || obj.deviceSn)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.sn as string) || (obj.deviceSn as string),
+  )
   deviceSn: string;
 
   @ApiProperty({
@@ -107,8 +113,9 @@ export class MeasurementResponseDto {
     example: '2025-01-06T14:40:16+08:00',
   })
   @Expose()
-  @Transform(({ obj }) => {
-    const value = obj.timestamp || obj.pushTime;
+  @Transform(({ obj }: { obj: Record<string, unknown> }) => {
+    const value =
+      (obj.timestamp as Date | string) || (obj.pushTime as Date | string);
     if (!value) return null;
     if (value instanceof Date) {
       const date = value;
@@ -138,7 +145,10 @@ export class MeasurementResponseDto {
     type: [MeasurementDto],
   })
   @Expose()
-  @Transform(({ obj }) => obj.measurement || [])
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.measurement as MeasurementDto[]) || [],
+  )
   measurement: MeasurementDto[];
 
   @ApiPropertyOptional({
@@ -146,7 +156,10 @@ export class MeasurementResponseDto {
     type: MetadataDto,
   })
   @Expose()
-  @Transform(({ obj }) => obj.metadata || null)
+  @Transform(
+    ({ obj }: { obj: Record<string, unknown> }) =>
+      (obj.metadata as MetadataDto | undefined) || null,
+  )
   metadata: MetadataDto | null;
 
   // Excluded fields

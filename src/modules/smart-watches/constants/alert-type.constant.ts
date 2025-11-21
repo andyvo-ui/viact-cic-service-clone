@@ -82,20 +82,15 @@ export function parseEventTypes(
     return eventTypes;
   }
 
-  // Handle string format like "['high_temperature']" or '["high_temperature"]'
   if (typeof eventTypes === 'string') {
     try {
-      // Try to parse as JSON array
-      const parsed = JSON.parse(eventTypes);
+      const parsed = JSON.parse(eventTypes) as unknown;
       if (Array.isArray(parsed)) {
-        return parsed;
+        return parsed as string[];
       }
     } catch {
-      // If JSON parse fails, try to extract from string representation
-      // Match pattern: ['value'] or ["value"]
       const match = eventTypes.match(/\[(.*?)\]/);
       if (match && match[1]) {
-        // Split by comma and clean up quotes
         return match[1]
           .split(',')
           .map((item) => item.trim().replace(/['"]/g, ''));
