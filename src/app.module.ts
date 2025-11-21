@@ -18,7 +18,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RateLimitService } from './common/services/rate-limit.service';
 import { MessageQueueModule } from './modules/message-queue/message-queue.module';
 import { ClickHouseModule } from './modules/clickhouse/clickhouse.module';
-import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module';
+// import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module';
 
 @Module({
   imports: [
@@ -53,7 +53,7 @@ import { AiMonitoringModule } from './modules/ai-monitoring/ai-monitoring.module
     // UsersModule, // Comment out example module
     GasMeterEventsModule,
     SmartWatchesModule,
-    AiMonitoringModule,
+    // AiMonitoringModule,
   ],
   controllers: [AppController],
   providers: [

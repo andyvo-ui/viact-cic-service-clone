@@ -702,7 +702,6 @@ export class SmartWatchesService implements OnModuleInit {
         additionalWhere,
         orderBy: ['created_at', 'DESC'],
       },
-      'smart_watch',
     );
   }
 
