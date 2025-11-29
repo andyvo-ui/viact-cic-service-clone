@@ -11,6 +11,10 @@ import type {
 } from '@nestjs/throttler';
 import { Response } from 'express';
 import { SKIP_THROTTLE_KEY } from '../decorators/skip-throttle.decorator';
+import {
+  CUSTOM_THROTTLE_KEY,
+  CustomThrottleConfig,
+} from '../decorators/custom-throttle.decorator';
 import { RateLimitService } from '../services/rate-limit.service';
 
 @Injectable()
@@ -44,6 +48,21 @@ export class ThrottlerBehindProxyGuard extends ThrottlerGuard {
       ]) ??
         false) ||
       (await super.shouldSkip(context))
+    );
+  }
+
+  /**
+   * Get custom throttle configuration from decorator metadata
+   * This is used by the interceptor to set custom headers
+   */
+  protected getCustomThrottleConfig(
+    context: ExecutionContext,
+  ): CustomThrottleConfig | null {
+    return (
+      this.reflector.getAllAndOverride<CustomThrottleConfig>(
+        CUSTOM_THROTTLE_KEY,
+        [context.getHandler(), context.getClass()],
+      ) ?? null
     );
   }
 
