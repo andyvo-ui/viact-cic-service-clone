@@ -91,9 +91,14 @@ export class RateLimitService {
     const remaining = Math.max(0, limit - totalHits);
     const timeToExpireMs = throttlerLimitDetail.timeToExpire || 0;
 
+    // Use TTL from throttlerLimitDetail if available (for custom configs),
+    // otherwise fall back to default config TTL
+    const ttlMs = throttlerLimitDetail.ttl || config.ttl * 1000;
+    const ttlSeconds = Math.ceil(ttlMs / 1000);
+
     const timeToExpireSeconds = this.calculateTimeToExpireSeconds(
       timeToExpireMs,
-      config.ttl,
+      ttlSeconds,
     );
     const resetTime = this.calculateResetTime(timeToExpireSeconds);
 

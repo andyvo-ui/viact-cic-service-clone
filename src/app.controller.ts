@@ -2,6 +2,7 @@ import { Controller, Get, Post, Req, HttpCode } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { SkipThrottle } from './common/decorators/skip-throttle.decorator';
+import { CustomThrottle } from './common/decorators/custom-throttle.decorator';
 import { AppService } from './app.service';
 import {
   getPayloadSizeFromRequest,
@@ -14,6 +15,7 @@ export class AppController {
   constructor(private readonly appService: AppService) {}
 
   @Get()
+  @CustomThrottle({ limit: 50, ttl: 1 }) // 50 requests per 60 seconds
   @ApiOperation({ summary: 'Get hello message' })
   @ApiResponse({ status: 200, description: 'Returns hello message' })
   getHello(): string {
