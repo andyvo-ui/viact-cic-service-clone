@@ -130,12 +130,9 @@ describe('AiMonitoringService', () => {
     it('should subscribe to all required queues', async () => {
       await service.onModuleInit();
 
-      expect(mockMessageQueueService.subscribe).toHaveBeenCalledTimes(6);
+      expect(mockMessageQueueService.subscribe).toHaveBeenCalledTimes(4);
       expect(mockMessageQueueService.getQueueName).toHaveBeenCalledWith(
         'cic.ai_camera.devices.push',
-      );
-      expect(mockMessageQueueService.getQueueName).toHaveBeenCalledWith(
-        'cic.ai_camera.measurements.push',
       );
       expect(mockMessageQueueService.getQueueName).toHaveBeenCalledWith(
         'cic.ai_camera.alerts.push',
@@ -146,27 +143,38 @@ describe('AiMonitoringService', () => {
       expect(mockMessageQueueService.getQueueName).toHaveBeenCalledWith(
         'cic.ai_camera.alert_license_plates.push',
       );
-      expect(mockMessageQueueService.getQueueName).toHaveBeenCalledWith(
-        'cic.ai_camera.alert_handling_statuses.push',
-      );
     });
   });
 
   describe('handleAiCameraDevicePushMessage', () => {
     it('should handle device push message and call CMP API', async () => {
       const message = {
-        content: Buffer.from(JSON.stringify(mockMonitor)),
+        content: Buffer.from(JSON.stringify([mockMonitor])),
         fields: {},
         properties: {},
       };
 
-      await service['handleAiCameraDevicePushMessage'](message);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      await (service as any).handleAiCameraDevicePushMessage(message);
 
       expect(mockCmpOAuthService.callApi).toHaveBeenCalledWith(
         '/api/v1.0.0/measurementTypes/AI_Monitoring/devices',
         'POST',
-        expect.any(Object),
+        expect.any(Array),
       );
+    });
+
+    it('should return early when content is empty', async () => {
+      const message = {
+        content: Buffer.from(JSON.stringify([])),
+        fields: {},
+        properties: {},
+      };
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      await (service as any).handleAiCameraDevicePushMessage(message);
+
+      expect(mockCmpOAuthService.callApi).not.toHaveBeenCalled();
     });
 
     it('should throw error when message parsing fails', async () => {
@@ -177,13 +185,14 @@ describe('AiMonitoringService', () => {
       };
 
       await expect(
-        service['handleAiCameraDevicePushMessage'](message),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        (service as any).handleAiCameraDevicePushMessage(message),
       ).rejects.toThrow();
     });
 
     it('should throw error when CMP API call fails', async () => {
       const message = {
-        content: Buffer.from(JSON.stringify(mockMonitor)),
+        content: Buffer.from(JSON.stringify([mockMonitor])),
         fields: {},
         properties: {},
       };
@@ -193,38 +202,9 @@ describe('AiMonitoringService', () => {
       );
 
       await expect(
-        service['handleAiCameraDevicePushMessage'](message),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        (service as any).handleAiCameraDevicePushMessage(message),
       ).rejects.toThrow('API call failed');
-    });
-  });
-
-  describe('handleAiCameraMeasurementPushMessage', () => {
-    it('should handle measurement push message and call CMP API', async () => {
-      const measurementData = {
-        siteId: 'site-123',
-        cicSiteId: 123,
-        deviceSn: 'device-sn-123',
-        pushTime: '2024-01-01T00:00:00+08:00',
-        measurement_type: 'onlineStatus',
-        measurement_dataType: 'String',
-        measurement_value: 'yes',
-        measurement_unit: '',
-        metadata_coordinateSystem: 'WGS84',
-      };
-
-      const message = {
-        content: Buffer.from(JSON.stringify(measurementData)),
-        fields: {},
-        properties: {},
-      };
-
-      await service['handleAiCameraMeasurementPushMessage'](message);
-
-      expect(mockCmpOAuthService.callApi).toHaveBeenCalledWith(
-        '/api/v1.0.0/measurementTypes/AI_Monitoring/measurements',
-        'POST',
-        expect.any(Object),
-      );
     });
   });
 
@@ -240,18 +220,71 @@ describe('AiMonitoringService', () => {
       };
 
       const message = {
-        content: Buffer.from(JSON.stringify(alertData)),
+        content: Buffer.from(JSON.stringify([alertData])),
         fields: {},
         properties: {},
       };
 
-      await service['handleAiCameraAlertPushMessage'](message);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      await (service as any).handleAiCameraAlertPushMessage(message);
 
       expect(mockCmpOAuthService.callApi).toHaveBeenCalledWith(
         '/api/v1.0.0/measurementTypes/AI_Monitoring/alerts',
         'POST',
-        expect.any(Object),
+        expect.any(Array),
       );
+    });
+
+    it('should return early when content is empty', async () => {
+      const message = {
+        content: Buffer.from(JSON.stringify([])),
+        fields: {},
+        properties: {},
+      };
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      await (service as any).handleAiCameraAlertPushMessage(message);
+
+      expect(mockCmpOAuthService.callApi).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when message parsing fails', async () => {
+      const message = {
+        content: Buffer.from('invalid json'),
+        fields: {},
+        properties: {},
+      };
+
+      await expect(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        (service as any).handleAiCameraAlertPushMessage(message),
+      ).rejects.toThrow();
+    });
+
+    it('should throw error when CMP API call fails', async () => {
+      const alertData = {
+        id: 'alert-123',
+        timestamp: new Date('2024-01-01T00:00:00+08:00'),
+        created_at: new Date('2024-01-01T00:00:00+08:00'),
+        engine: 'smoking',
+        image_url: 'https://example.com/image.jpg',
+        monitor: mockMonitor,
+      };
+
+      const message = {
+        content: Buffer.from(JSON.stringify([alertData])),
+        fields: {},
+        properties: {},
+      };
+
+      mockCmpOAuthService.callApi.mockRejectedValue(
+        new Error('API call failed'),
+      );
+
+      await expect(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        (service as any).handleAiCameraAlertPushMessage(message),
+      ).rejects.toThrow('API call failed');
     });
   });
 
@@ -264,18 +297,68 @@ describe('AiMonitoringService', () => {
       };
 
       const message = {
-        content: Buffer.from(JSON.stringify(videoData)),
+        content: Buffer.from(JSON.stringify([videoData])),
         fields: {},
         properties: {},
       };
 
-      await service['handleAiCameraAlertVideoPushMessage'](message);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      await (service as any).handleAiCameraAlertVideoPushMessage(message);
 
       expect(mockCmpOAuthService.callApi).toHaveBeenCalledWith(
         '/api/v1.0.0/measurementTypes/AI_Monitoring/alertMedias',
         'POST',
-        expect.any(Object),
+        expect.any(Array),
       );
+    });
+
+    it('should return early when content is empty', async () => {
+      const message = {
+        content: Buffer.from(JSON.stringify([])),
+        fields: {},
+        properties: {},
+      };
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      await (service as any).handleAiCameraAlertVideoPushMessage(message);
+
+      expect(mockCmpOAuthService.callApi).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when message parsing fails', async () => {
+      const message = {
+        content: Buffer.from('invalid json'),
+        fields: {},
+        properties: {},
+      };
+
+      await expect(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        (service as any).handleAiCameraAlertVideoPushMessage(message),
+      ).rejects.toThrow();
+    });
+
+    it('should throw error when CMP API call fails', async () => {
+      const videoData = {
+        id: 'alert-123',
+        timestamp: new Date('2024-01-01T00:00:00+08:00'),
+        video_url: 'https://example.com/video.mp4',
+      };
+
+      const message = {
+        content: Buffer.from(JSON.stringify([videoData])),
+        fields: {},
+        properties: {},
+      };
+
+      mockCmpOAuthService.callApi.mockRejectedValue(
+        new Error('API call failed'),
+      );
+
+      await expect(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        (service as any).handleAiCameraAlertVideoPushMessage(message),
+      ).rejects.toThrow('API call failed');
     });
   });
 
@@ -288,43 +371,72 @@ describe('AiMonitoringService', () => {
       };
 
       const message = {
-        content: Buffer.from(JSON.stringify(licensePlateData)),
+        content: Buffer.from(JSON.stringify([licensePlateData])),
         fields: {},
         properties: {},
       };
 
-      await service['handleAiCameraAlertLicensePlatePushMessage'](message);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      await (service as any).handleAiCameraAlertLicensePlatePushMessage(
+        message,
+      );
 
       expect(mockCmpOAuthService.callApi).toHaveBeenCalledWith(
         '/api/v1.0.0/measurementTypes/AI_Monitoring/alertLicensePlates',
         'POST',
-        expect.any(Object),
+        expect.any(Array),
       );
     });
-  });
 
-  describe('handleAiCameraAlertHandlingStatusPushMessage', () => {
-    it('should handle handling status push message and call CMP API', async () => {
-      const handlingStatusData = {
-        alert_id: 'alert-123',
-        push_time: '2024-01-01T00:00:00+08:00',
-        alert_status: 1,
-        handle_time: '2024-01-01T00:00:00+08:00',
-      };
-
+    it('should return early when content is empty', async () => {
       const message = {
-        content: Buffer.from(JSON.stringify(handlingStatusData)),
+        content: Buffer.from(JSON.stringify([])),
         fields: {},
         properties: {},
       };
 
-      await service['handleAiCameraAlertHandlingStatusPushMessage'](message);
-
-      expect(mockCmpOAuthService.callApi).toHaveBeenCalledWith(
-        '/api/v1.0.0/measurementTypes/AI_Monitoring/alertHandlingStatuses',
-        'POST',
-        expect.any(Object),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+      await (service as any).handleAiCameraAlertLicensePlatePushMessage(
+        message,
       );
+
+      expect(mockCmpOAuthService.callApi).not.toHaveBeenCalled();
+    });
+
+    it('should throw error when message parsing fails', async () => {
+      const message = {
+        content: Buffer.from('invalid json'),
+        fields: {},
+        properties: {},
+      };
+
+      await expect(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        (service as any).handleAiCameraAlertLicensePlatePushMessage(message),
+      ).rejects.toThrow();
+    });
+
+    it('should throw error when CMP API call fails', async () => {
+      const licensePlateData = {
+        id: 'alert-123',
+        timestamp: new Date('2024-01-01T00:00:00+08:00'),
+        license_plate: 'ABC123',
+      };
+
+      const message = {
+        content: Buffer.from(JSON.stringify([licensePlateData])),
+        fields: {},
+        properties: {},
+      };
+
+      mockCmpOAuthService.callApi.mockRejectedValue(
+        new Error('API call failed'),
+      );
+
+      await expect(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+        (service as any).handleAiCameraAlertLicensePlatePushMessage(message),
+      ).rejects.toThrow('API call failed');
     });
   });
 

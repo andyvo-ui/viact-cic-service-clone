@@ -6,7 +6,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
 // import { UsersModule } from './modules/users/users.module';
-import { GasMeterEventsModule } from './modules/gas-meter-events/gas-meter-events.module';
+// import { GasMeterEventsModule } from './modules/gas-meter-events/gas-meter-events.module';
 import { SmartWatchesModule } from './modules/smart-watches/smart-watches.module';
 import databaseConfig from './config/database.config';
 import securityConfig from './config/security.config';
@@ -17,10 +17,11 @@ import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-prox
 import { RateLimitInterceptor } from './common/interceptors/rate-limit.interceptor';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RateLimitService } from './common/services/rate-limit.service';
-import { CmpOAuthModule } from './common/modules/cmp-oauth.module';
 import { MessageQueueModule } from './modules/message-queue/message-queue.module';
 import { ClickHouseModule } from './modules/clickhouse/clickhouse.module';
 import { AiMonitoringModule } from './modules/ai-camera/ai-camera.module';
+import { PermitModule } from './modules/permit/permit.module';
+import { CommonModule } from './common/modules/common.module';
 
 @Module({
   imports: [
@@ -35,9 +36,9 @@ import { AiMonitoringModule } from './modules/ai-camera/ai-camera.module';
       ],
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
     }),
+    CommonModule.forRoot(),
     MessageQueueModule.forRoot(),
     ClickHouseModule.forRoot(),
-    CmpOAuthModule,
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
@@ -60,9 +61,10 @@ import { AiMonitoringModule } from './modules/ai-camera/ai-camera.module';
     }),
     DatabaseModule,
     // UsersModule, // Comment out example module
-    GasMeterEventsModule,
+    // GasMeterEventsModule,
     SmartWatchesModule,
     AiMonitoringModule,
+    PermitModule,
   ],
   controllers: [AppController],
   providers: [

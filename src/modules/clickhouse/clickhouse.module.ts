@@ -1,22 +1,17 @@
-import { Module, DynamicModule } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { Global, Module, DynamicModule } from '@nestjs/common';
 import { ClickHouseService } from './clickhouse.service';
-import clickhouseConfig from '../../config/clickhouse.config';
 
 /**
  * ClickHouse Module
  * Provides ClickHouse database connection and service
  */
+@Global()
 @Module({})
 export class ClickHouseModule {
   static forRoot(): DynamicModule {
     return {
       module: ClickHouseModule,
-      imports: [
-        ConfigModule.forRoot({
-          load: [clickhouseConfig],
-        }),
-      ],
+      imports: [],
       providers: [ClickHouseService],
       exports: [ClickHouseService],
     };

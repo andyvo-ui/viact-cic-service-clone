@@ -798,6 +798,81 @@ modules/
     └── feature.service.spec.ts
 ```
 
+### Global Modules
+
+Some modules are marked as `@Global()` or configured with `isGlobal: true`, which means they are available throughout the entire application without needing to import them in feature modules.
+
+**Global Modules (do NOT import in feature modules):**
+
+1. **ConfigModule** - Configuration management
+   - Configured with `isGlobal: true` in `AppModule`
+   - Provides `ConfigService` for accessing environment variables
+   - Available via dependency injection: `constructor(private configService: ConfigService)`
+
+2. **MessageQueueModule** - Message queue abstraction
+   - Marked with `@Global()` decorator
+   - Provides `IMessageQueueService` and `IMessageQueueConnectionService`
+   - Available via dependency injection: `constructor(@Inject('IMessageQueueService') private messageQueueService: IMessageQueueService)`
+   - **Important**: Only import `MessageQueueModule.forRoot()` once in `AppModule`. Do NOT import it in feature modules.
+
+3. **CommonModule** - Common services
+   - Marked with `@Global()` decorator
+   - Provides `CmpOAuthService` and `DotAiService`
+   - Available via dependency injection: `constructor(private cmpOAuthService: CmpOAuthService)`
+
+4. **ClickHouseModule** - ClickHouse database connection
+   - Marked with `@Global()` decorator
+   - Provides `ClickHouseService` for ClickHouse database operations
+   - Available via dependency injection: `constructor(private clickhouseService: ClickHouseService)`
+   - **Important**: Only import `ClickHouseModule.forRoot()` once in `AppModule`. Do NOT import it in feature modules.
+
+**Non-Global Modules (must be imported):**
+
+- **DatabaseModule** - Sequelize database connection
+- **ThrottlerModule** - Rate limiting (configured globally but not marked as @Global)
+
+**Example - Correct Module Setup:**
+
+```typescript
+// ✅ CORRECT - Feature module
+@Module({
+  imports: [
+    SequelizeModule.forFeature([User]), // Non-global, must import
+    // ConfigModule - NOT needed (global)
+    // MessageQueueModule - NOT needed (global)
+    // CommonModule - NOT needed (global)
+    // ClickHouseModule - NOT needed (global)
+  ],
+  controllers: [UsersController],
+  providers: [UsersService],
+})
+export class UsersModule {}
+```
+
+**Example - Incorrect Module Setup:**
+
+```typescript
+// ❌ INCORRECT - Don't import global modules
+@Module({
+  imports: [
+    SequelizeModule.forFeature([User]),
+    MessageQueueModule.forRoot(), // ❌ Don't do this! Creates duplicate instances
+    CommonModule.forRoot(), // ❌ Don't do this! Creates duplicate instances
+    ClickHouseModule.forRoot(), // ❌ Don't do this! Creates duplicate instances
+  ],
+  // ...
+})
+export class UsersModule {}
+```
+
+**Why this matters:**
+
+- Importing global modules multiple times can create duplicate service instances
+- This can lead to issues like:
+  - Multiple RabbitMQ connections instead of one shared connection
+  - Incorrect subscriber counting (counts reset for each instance)
+  - Memory leaks and performance issues
+
 ## 🔧 Code Quality
 
 ### Linting

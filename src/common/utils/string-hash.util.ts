@@ -44,16 +44,16 @@ export function stringToHash(str: string): number {
  * const num = stringToNumberBidirectional('hello') // Returns: 448378203247
  * numberToStringBidirectional(num) // Returns: 'hello'
  */
-export function stringToNumberBidirectional(str: string): bigint {
+export function stringToNumberBidirectional(str: string): number {
   if (!str || typeof str !== 'string') {
-    return 0n;
+    return Number(0n);
   }
   let number = 0n;
   const base = 256n; // Base for encoding (supports all ASCII/UTF-8 characters)
   for (let i = 0; i < str.length; i++) {
     number = number * base + BigInt(str.charCodeAt(i));
   }
-  return number;
+  return Number(number);
 }
 
 /**

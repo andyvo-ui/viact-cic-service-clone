@@ -25,6 +25,7 @@ import { QueryAiCameraAlertHandlingStatusDto } from './dto/query-ai-camera-alert
 import type { IMessageQueueService } from '../../common/interfaces/message-queue.interface';
 import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
 import { numberToStringBidirectional } from '../../common/utils/string-hash.util';
+import { AiCameraMeasurement } from './entities/ai-camera-measurement';
 
 @Injectable()
 export class AiMonitoringService implements OnModuleInit {
@@ -44,8 +45,6 @@ export class AiMonitoringService implements OnModuleInit {
   async onModuleInit(): Promise<void> {
     const aiCameraDevicePushQueueName: string =
       this.messageQueueService.getQueueName('cic.ai_camera.devices.push');
-    const aiCameraMeasurementPushQueueName: string =
-      this.messageQueueService.getQueueName('cic.ai_camera.measurements.push');
     const aiCameraAlertPushQueueName: string =
       this.messageQueueService.getQueueName('cic.ai_camera.alerts.push');
     const aiCameraAlertVideoPushQueueName: string =
@@ -53,10 +52,6 @@ export class AiMonitoringService implements OnModuleInit {
     const aiCameraAlertLicensePlatePushQueueName: string =
       this.messageQueueService.getQueueName(
         'cic.ai_camera.alert_license_plates.push',
-      );
-    const aiCameraAlertHandlingStatusPushQueueName: string =
-      this.messageQueueService.getQueueName(
-        'cic.ai_camera.alert_handling_statuses.push',
       );
 
     await this.messageQueueService.subscribe(
@@ -73,19 +68,6 @@ export class AiMonitoringService implements OnModuleInit {
       },
     );
 
-    await this.messageQueueService.subscribe(
-      {
-        queue: aiCameraMeasurementPushQueueName,
-        // RabbitMQ specific options (may not be supported by other implementations)
-        durable: true, // Queue survives broker restart
-        enableRetry: true, // Enable retry logic with draft queue (RabbitMQ specific)
-        maxRetryCount: 3, // Maximum 3 retry attempts before moving to draft queue (RabbitMQ specific)
-        draftQueueSuffix: 'draft', // Move failed messages to cic.ai_camera.measurements.push.draft (RabbitMQ specific)
-      },
-      async (message) => {
-        await this.handleAiCameraMeasurementPushMessage(message);
-      },
-    );
     await this.messageQueueService.subscribe(
       {
         queue: aiCameraAlertPushQueueName,
@@ -125,22 +107,9 @@ export class AiMonitoringService implements OnModuleInit {
         await this.handleAiCameraAlertLicensePlatePushMessage(message);
       },
     );
-    await this.messageQueueService.subscribe(
-      {
-        queue: aiCameraAlertHandlingStatusPushQueueName,
-        // RabbitMQ specific options (may not be supported by other implementations)
-        durable: true, // Queue survives broker restart
-        enableRetry: true, // Enable retry logic with draft queue (RabbitMQ specific)
-        maxRetryCount: 3, // Maximum 3 retry attempts before moving to draft queue (RabbitMQ specific)
-        draftQueueSuffix: 'draft', // Move failed messages to cic.ai_camera.alert_handling_statuses.push.draft (RabbitMQ specific)
-      },
-      async (message) => {
-        await this.handleAiCameraAlertHandlingStatusPushMessage(message);
-      },
-    );
 
     this.logger.log(
-      `Subscribed to queues: ${aiCameraDevicePushQueueName}, ${aiCameraMeasurementPushQueueName}, ${aiCameraAlertPushQueueName}, ${aiCameraAlertVideoPushQueueName}, ${aiCameraAlertLicensePlatePushQueueName}, ${aiCameraAlertHandlingStatusPushQueueName}`,
+      `Subscribed to queues: ${aiCameraDevicePushQueueName}, ${aiCameraAlertPushQueueName}, ${aiCameraAlertVideoPushQueueName}, ${aiCameraAlertLicensePlatePushQueueName}`,
     );
   }
 
@@ -150,53 +119,25 @@ export class AiMonitoringService implements OnModuleInit {
     properties: Record<string, unknown>;
   }): Promise<void> {
     try {
-      const content = CicAiCameraDto.fromEntity(
-        JSON.parse(message.content.toString()) as Monitor,
-      );
+      const content = JSON.parse(message.content.toString()) as Monitor[];
+
+      if (content.length === 0) {
+        return;
+      }
 
       // Call CMP API to create/update device
       await this.cmpOAuthService.callApi(
         '/api/v1.0.0/measurementTypes/AI_Monitoring/devices',
         'POST',
-        content,
+        content.map((monitor) => CicAiCameraDto.fromEntity(monitor)),
       );
 
       this.logger.log(
-        `handleAiCameraDevicePushMessage successfully: ${content.deviceSn}`,
+        `handleAiCameraDevicePushMessage successfully: ${content.map((monitor) => monitor.sn).join(',')}`,
       );
     } catch (error) {
       this.logger.error(
         `Error handleAiCameraDevicePushMessage: ${
-          error instanceof Error ? error.message : 'Unknown error'
-        }`,
-      );
-      throw error;
-    }
-  }
-
-  private async handleAiCameraMeasurementPushMessage(message: {
-    content: Buffer;
-    fields: Record<string, unknown>;
-    properties: Record<string, unknown>;
-  }): Promise<void> {
-    try {
-      const content = CicAiCameraMeasurementDto.fromEntity(
-        JSON.parse(message.content.toString()) as unknown as any,
-      );
-
-      // Call CMP API to create/update measurement
-      await this.cmpOAuthService.callApi(
-        '/api/v1.0.0/measurementTypes/AI_Monitoring/measurements',
-        'POST',
-        content,
-      );
-
-      this.logger.log(
-        `handleAiCameraMeasurementPushMessage successfully: ${content.deviceSn}`,
-      );
-    } catch (error) {
-      this.logger.error(
-        `Error handleAiCameraMeasurementPushMessage: ${
           error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
@@ -210,19 +151,21 @@ export class AiMonitoringService implements OnModuleInit {
     properties: Record<string, unknown>;
   }): Promise<void> {
     try {
-      const content = CicAiCameraAlertDto.fromEntity(
-        JSON.parse(message.content.toString()) as unknown as any,
-      );
+      const content = JSON.parse(message.content.toString()) as Detection[];
+
+      if (content.length === 0) {
+        return;
+      }
 
       // Call CMP API to create/update alert
       await this.cmpOAuthService.callApi(
         '/api/v1.0.0/measurementTypes/AI_Monitoring/alerts',
         'POST',
-        content,
+        content.map((detection) => CicAiCameraAlertDto.fromEntity(detection)),
       );
 
       this.logger.log(
-        `handleAiCameraAlertPushMessage successfully: ${content.deviceSn}`,
+        `handleAiCameraAlertPushMessage successfully: ${content.map((detection) => detection.id).join(',')}`,
       );
     } catch (error) {
       this.logger.error(
@@ -240,19 +183,23 @@ export class AiMonitoringService implements OnModuleInit {
     properties: Record<string, unknown>;
   }): Promise<void> {
     try {
-      const content = CicAiCameraAlertVideoDto.fromEntity(
-        JSON.parse(message.content.toString()) as unknown as any,
-      );
+      const content = JSON.parse(message.content.toString()) as Detection[];
+
+      if (content.length === 0) {
+        return;
+      }
 
       // Call CMP API to create/update alert video
       await this.cmpOAuthService.callApi(
         '/api/v1.0.0/measurementTypes/AI_Monitoring/alertMedias',
         'POST',
-        content,
+        content.map((detection) =>
+          CicAiCameraAlertVideoDto.fromEntity(detection),
+        ),
       );
 
       this.logger.log(
-        `handleAiCameraAlertVideoPushMessage successfully: ${content.alertId}`,
+        `handleAiCameraAlertVideoPushMessage successfully: ${content.map((detection) => detection.id).join(',')}`,
       );
     } catch (error) {
       this.logger.error(
@@ -270,53 +217,27 @@ export class AiMonitoringService implements OnModuleInit {
     properties: Record<string, unknown>;
   }): Promise<void> {
     try {
-      const content = CicAiCameraAlertLicensePlateDto.fromEntity(
-        JSON.parse(message.content.toString()) as unknown as any,
-      );
+      const content = JSON.parse(message.content.toString()) as Detection[];
+
+      if (content.length === 0) {
+        return;
+      }
 
       // Call CMP API to create/update alert license plate
       await this.cmpOAuthService.callApi(
         '/api/v1.0.0/measurementTypes/AI_Monitoring/alertLicensePlates',
         'POST',
-        content,
+        content.map((detection) =>
+          CicAiCameraAlertLicensePlateDto.fromEntity(detection),
+        ),
       );
 
       this.logger.log(
-        `handleAiCameraAlertLicensePlatePushMessage successfully: ${content.licensePlateNumber}`,
+        `handleAiCameraAlertLicensePlatePushMessage successfully: ${content.map((detection) => detection.license_plate).join(',')}`,
       );
     } catch (error) {
       this.logger.error(
         `Error handleAiCameraAlertLicensePlatePushMessage: ${
-          error instanceof Error ? error.message : 'Unknown error'
-        }`,
-      );
-      throw error;
-    }
-  }
-
-  private async handleAiCameraAlertHandlingStatusPushMessage(message: {
-    content: Buffer;
-    fields: Record<string, unknown>;
-    properties: Record<string, unknown>;
-  }): Promise<void> {
-    try {
-      const content = CicAiCameraAlertHandlingStatusDto.fromEntity(
-        JSON.parse(message.content.toString()) as unknown as any,
-      );
-
-      // Call CMP API to create/update alert handling status
-      await this.cmpOAuthService.callApi(
-        '/api/v1.0.0/measurementTypes/AI_Monitoring/alertHandlingStatuses',
-        'POST',
-        content,
-      );
-
-      this.logger.log(
-        `handleAiCameraAlertHandlingStatusPushMessage successfully: ${content.alertId}`,
-      );
-    } catch (error) {
-      this.logger.error(
-        `Error handleAiCameraAlertHandlingStatusPushMessage: ${
           error instanceof Error ? error.message : 'Unknown error'
         }`,
       );

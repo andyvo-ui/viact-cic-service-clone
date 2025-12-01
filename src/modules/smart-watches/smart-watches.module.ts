@@ -5,17 +5,11 @@ import { SmartWatchesController } from './smart-watches.controller';
 import { SmartWatch } from './entities/smart_watch.entity';
 import { TransformerService } from '../../common/services/transformer.service';
 import { PaginationService } from '../../common/services/pagination.service';
-import { ClickHouseModule } from '../clickhouse/clickhouse.module';
 import { ClickHouseDateTimeService } from '../../common/services/clickhouse-datetime.service';
 import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
-import { MessageQueueModule } from '../message-queue/message-queue.module';
 
 @Module({
-  imports: [
-    SequelizeModule.forFeature([SmartWatch]),
-    ClickHouseModule.forRoot(),
-    MessageQueueModule.forRoot(),
-  ],
+  imports: [SequelizeModule.forFeature([SmartWatch])],
   controllers: [SmartWatchesController],
   providers: [
     SmartWatchesService,
