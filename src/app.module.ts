@@ -20,6 +20,7 @@ import { RateLimitService } from './common/services/rate-limit.service';
 import { MessageQueueModule } from './modules/message-queue/message-queue.module';
 import { ClickHouseModule } from './modules/clickhouse/clickhouse.module';
 import { AiMonitoringModule } from './modules/ai-camera/ai-camera.module';
+import { SmartLocksModule } from './modules/smart-locks/smart-locks.module';
 import { PermitModule } from './modules/permit/permit.module';
 import { CommonModule } from './common/modules/common.module';
 
@@ -64,6 +65,7 @@ import { CommonModule } from './common/modules/common.module';
     // GasMeterEventsModule,
     SmartWatchesModule,
     AiMonitoringModule,
+    SmartLocksModule,
     PermitModule,
   ],
   controllers: [AppController],

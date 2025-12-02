@@ -1,23 +1,17 @@
-import type { IMessageQueueService } from '../../../../common/interfaces/message-queue.interface';
 import { ClickHouseService } from '../../../clickhouse/clickhouse.service';
-import { CmpOAuthService } from '../../../../common/services/cmp-oauth.service';
 import { ClickHouseDateTimeService } from '../../../../common/services/clickhouse-datetime.service';
+// Import shared mock services from common
+import {
+  createMockMessageQueueService,
+  createMockCmpOAuthService,
+} from '../../../../common/tests/helpers/mock-services';
 
-/**
- * Create mock IMessageQueueService
- */
-export function createMockMessageQueueService(): jest.Mocked<IMessageQueueService> {
-  return {
-    publish: jest.fn().mockResolvedValue(undefined),
-    subscribe: jest.fn().mockResolvedValue(undefined),
-    unsubscribe: jest.fn().mockResolvedValue(undefined),
-    getSubscribers: jest.fn().mockReturnValue([]),
-    getQueueName: jest.fn((name: string) => name),
-  };
-}
+// Re-export shared mocks for backward compatibility
+export { createMockMessageQueueService, createMockCmpOAuthService };
 
 /**
  * Create mock ClickHouseService
+ * Smart watches specific - uses ClickHouse
  */
 export function createMockClickHouseService(): jest.Mocked<ClickHouseService> {
   return {
@@ -25,18 +19,6 @@ export function createMockClickHouseService(): jest.Mocked<ClickHouseService> {
     insert: jest.fn().mockResolvedValue(undefined),
     close: jest.fn().mockResolvedValue(undefined),
   } as unknown as jest.Mocked<ClickHouseService>;
-}
-
-/**
- * Create mock CmpOAuthService
- */
-export function createMockCmpOAuthService(): jest.Mocked<CmpOAuthService> {
-  return {
-    callApi: jest.fn().mockResolvedValue({}),
-    getAccessToken: jest.fn().mockResolvedValue('mock-token'),
-    getCachedToken: jest.fn().mockReturnValue(null),
-    clearTokenCache: jest.fn(),
-  } as unknown as jest.Mocked<CmpOAuthService>;
 }
 
 /**

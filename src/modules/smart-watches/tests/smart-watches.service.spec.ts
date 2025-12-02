@@ -17,11 +17,13 @@ import {
   createMockSmartWatchAlertEvent,
 } from './helpers/mock-factories';
 import {
-  createMockMessageQueueService,
   createMockClickHouseService,
-  createMockCmpOAuthService,
   createMockClickHouseDateTimeService,
 } from './helpers/mock-services';
+import {
+  createMockMessageQueueService,
+  createMockCmpOAuthService,
+} from '../../../common/tests/helpers/mock-services';
 import {
   createMockSmartWatchRepository,
   setupMockSmartWatchRepository,
