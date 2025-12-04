@@ -6,6 +6,7 @@ import {
   OnModuleInit,
   Inject,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/sequelize';
 import { FindOptions, WhereOptions } from 'sequelize';
 import { validate } from 'class-validator';
@@ -65,8 +66,8 @@ export interface FindDevicesOptions {
 @Injectable()
 export class SmartWatchesService implements OnModuleInit {
   private readonly logger = new Logger(SmartWatchesService.name);
-  private readonly tableName = 'iot_raw_data.smart_watch_events';
-  private readonly alertTableName = 'iot_raw_data.smart_watch_alert_events';
+  private readonly tableName: string;
+  private readonly alertTableName: string;
 
   constructor(
     @InjectModel(SmartWatch)
@@ -77,7 +78,15 @@ export class SmartWatchesService implements OnModuleInit {
     @Inject('IMessageQueueService')
     private readonly messageQueueService: IMessageQueueService,
     private readonly cmpOAuthService: CmpOAuthService,
-  ) {}
+    private readonly configService: ConfigService,
+  ) {
+    const database = this.configService.get<string>(
+      'clickhouse.database',
+      'iot_raw_data',
+    );
+    this.tableName = `${database}.smart_watch_events`;
+    this.alertTableName = `${database}.smart_watch_alert_events`;
+  }
 
   async onModuleInit(): Promise<void> {
     await this.subscribeToMeasurementQueue();

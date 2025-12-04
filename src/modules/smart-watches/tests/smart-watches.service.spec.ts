@@ -5,6 +5,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/sequelize';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { SmartWatchesService } from '../services/smart-watches.service';
 import { SmartWatch } from '../entities/smart_watch.entity';
 import { PaginationService } from '../../../common/services/pagination.service';
@@ -59,6 +60,15 @@ describe('SmartWatchesService', () => {
       }),
     } as unknown as jest.Mocked<PaginationService>;
 
+    const mockConfigService = {
+      get: jest.fn((key: string, defaultValue?: string) => {
+        if (key === 'clickhouse.database') {
+          return 'iot_raw_data';
+        }
+        return defaultValue;
+      }),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SmartWatchesService,
@@ -85,6 +95,10 @@ describe('SmartWatchesService', () => {
         {
           provide: CmpOAuthService,
           useValue: mockCmpOAuthService,
+        },
+        {
+          provide: ConfigService,
+          useValue: mockConfigService,
         },
       ],
     }).compile();

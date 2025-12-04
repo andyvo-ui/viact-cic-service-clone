@@ -4,6 +4,7 @@ import {
   Logger,
   BadRequestException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ClickHouseService } from '../clickhouse/clickhouse.service';
 import { ClickHouseDateTimeService } from '../../common/services/clickhouse-datetime.service';
 import { LatestGasMeterEvent } from './entities/latest-gas-meter-event.interface';
@@ -14,12 +15,19 @@ import { QueryGasMeterEventDto } from './dto/query-gas-meter-event.dto';
 @Injectable()
 export class GasMeterEventsService {
   private readonly logger = new Logger(GasMeterEventsService.name);
-  private readonly tableName = 'iot_raw_data.latest_gas_meter_events';
+  private readonly tableName: string;
 
   constructor(
     private readonly clickhouseService: ClickHouseService,
     private readonly clickHouseDateTimeService: ClickHouseDateTimeService,
-  ) {}
+    private readonly configService: ConfigService,
+  ) {
+    const database = this.configService.get<string>(
+      'clickhouse.database',
+      'iot_raw_data',
+    );
+    this.tableName = `${database}.latest_gas_meter_events`;
+  }
 
   /**
    * Find all gas meter events with pagination and filters

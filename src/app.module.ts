@@ -23,6 +23,7 @@ import { AiMonitoringModule } from './modules/ai-camera/ai-camera.module';
 import { SmartLocksModule } from './modules/smart-locks/smart-locks.module';
 import { PermitModule } from './modules/permit/permit.module';
 import { CommonModule } from './common/modules/common.module';
+import { GasSensorsModule } from './modules/gas-sensors/gas-sensors.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { CommonModule } from './common/modules/common.module';
     AiMonitoringModule,
     SmartLocksModule,
     PermitModule,
+    GasSensorsModule,
   ],
   controllers: [AppController],
   providers: [

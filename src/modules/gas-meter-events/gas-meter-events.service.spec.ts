@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { GasMeterEventsService } from './gas-meter-events.service';
 import { ClickHouseService } from '../clickhouse/clickhouse.service';
 import { ClickHouseDateTimeService } from '../../common/services/clickhouse-datetime.service';
@@ -48,6 +49,15 @@ describe('GasMeterEventsService', () => {
       }),
     };
 
+    const mockConfigService = {
+      get: jest.fn((key: string, defaultValue?: string) => {
+        if (key === 'clickhouse.database') {
+          return 'iot_raw_data';
+        }
+        return defaultValue;
+      }),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GasMeterEventsService,
@@ -58,6 +68,10 @@ describe('GasMeterEventsService', () => {
         {
           provide: ClickHouseDateTimeService,
           useValue: mockClickHouseDateTimeService,
+        },
+        {
+          provide: ConfigService,
+          useValue: mockConfigService,
         },
       ],
     }).compile();
