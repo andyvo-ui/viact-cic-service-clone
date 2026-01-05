@@ -1,5 +1,15 @@
 import { registerAs } from '@nestjs/config';
 
+export interface IRabbitMQRoutingKey {
+  alert_created: string;
+  alert_updated: string;
+  device_created: string;
+  device_updated: string;
+  device_deleted: string;
+  alert_video_push: string;
+  alert_license_plate_push: string;
+}
+
 export default registerAs('rabbitmq', () => ({
   url:
     process.env.RABBITMQ_URL ||
@@ -29,7 +39,7 @@ export default registerAs('rabbitmq', () => ({
   },
   // Queue configuration
   queue: {
-    prefix: process.env.RABBITMQ_QUEUE_PREFIX || 'local', // Queue name prefix (e.g., 'local', 'dev', 'prod')
+    prefix: process.env.RABBITMQ_QUEUE_PREFIX || 'dev', // Queue name prefix (e.g., 'local', 'dev', 'prod')
     durable: process.env.RABBITMQ_QUEUE_DURABLE !== 'false', // default: true
     exclusive: process.env.RABBITMQ_QUEUE_EXCLUSIVE === 'true', // default: false
     autoDelete: process.env.RABBITMQ_QUEUE_AUTO_DELETE === 'true', // default: false
@@ -40,7 +50,33 @@ export default registerAs('rabbitmq', () => ({
   },
   // Exchange configuration
   exchange: {
+    name: process.env.RABBITMQ_EXCHANGE_NAME || 'cic_sp.exchange', // Exchange name (e.g., 'cic.ai_camera')
     durable: process.env.RABBITMQ_EXCHANGE_DURABLE !== 'false', // default: true
     type: process.env.RABBITMQ_EXCHANGE_TYPE || 'topic', // direct, topic, fanout, headers
+  },
+  routingKey: {
+    aiCamera: {
+      alert_created:
+        process.env.CIC_CAMERA_AI_ALERT_CREATED_ROUTING_KEY ||
+        'ai_camera.alerts.created',
+      alert_updated:
+        process.env.CIC_CAMERA_AI_ALERT_UPDATED_ROUTING_KEY ||
+        'ai_camera.alerts.updated',
+      device_created:
+        process.env.CIC_CAMERA_AI_DEVICE_CREATED_ROUTING_KEY ||
+        'ai_camera.devices.created',
+      device_updated:
+        process.env.CIC_CAMERA_AI_DEVICE_UPDATED_ROUTING_KEY ||
+        'ai_camera.devices.updated',
+      device_deleted:
+        process.env.CIC_CAMERA_AI_DEVICE_DELETED_ROUTING_KEY ||
+        'ai_camera.devices.deleted',
+      alert_video_push:
+        process.env.CIC_CAMERA_AI_ALERT_VIDEO_PUSH_ROUTING_KEY ||
+        'ai_camera.alert_videos.push',
+      alert_license_plate_push:
+        process.env.CIC_CAMERA_AI_ALERT_LICENSE_PLATE_PUSH_ROUTING_KEY ||
+        'ai_camera.alert_license_plates.push',
+    },
   },
 }));

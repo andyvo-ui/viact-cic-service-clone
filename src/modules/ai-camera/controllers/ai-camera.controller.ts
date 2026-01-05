@@ -1,18 +1,18 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
-import { AiMonitoringService } from './ai-camera.service';
+import { AiMonitoringService } from '../services/ai-camera.service';
 import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CicAiCameraDto } from './dto/cic-ai-camera.dto';
-import { QueryAiCamerasDto } from './dto/query-ai-cameras.dto';
-import { PaginationResponseDto } from '../../common/dto/pagination-response.dto';
-import { CicAiCameraMeasurementDto } from './dto/cic-ai-camera-measurement.dto';
-import { QueryAiCameraMeasurementsDto } from './dto/query-ai-camera-measurements.dto';
-import { CicAiCameraAlertDto } from './dto/cic-ai-camera-alert.dto';
-import { QueryWithSiteIdAndTimeAndPaginationDto } from '../../common/dto/pagination-query.dto';
-import { CicAiCameraAlertVideoDto } from './dto/cic-ai-camera-alert-video.dto';
-import { QueryAiCameraAlertVideosDto } from './dto/query-ai-camera-alert-videos.dto';
-import { CicAiCameraAlertLicensePlateDto } from './dto/cic-ai-camera-alert-license-plate.dto';
-import { QueryAiCameraAlertHandlingStatusDto } from './dto/query-ai-camera-alert-handling-status.dto';
-import { CicAiCameraAlertHandlingStatusDto } from './dto/cic-ai-camera-alert-handling-status.dto';
+import { CicAiCameraDto } from '../dto/cic-ai-camera.dto';
+import { QueryAiCamerasDto } from '../dto/query-ai-cameras.dto';
+import { PaginationResponseDto } from '../../../common/dto/pagination-response.dto';
+import { CicAiCameraMeasurementDto } from '../dto/cic-ai-camera-measurement.dto';
+import { QueryAiCameraMeasurementsDto } from '../dto/query-ai-camera-measurements.dto';
+import { CicAiCameraAlertDto } from '../dto/cic-ai-camera-alert.dto';
+import { QueryWithSiteIdAndTimeAndPaginationDto } from '../../../common/dto/pagination-query.dto';
+import { CicAiCameraAlertVideoDto } from '../dto/cic-ai-camera-alert-video.dto';
+import { QueryAiCameraAlertVideosDto } from '../dto/query-ai-camera-alert-videos.dto';
+import { CicAiCameraAlertLicensePlateDto } from '../dto/cic-ai-camera-alert-license-plate.dto';
+import { QueryAiCameraAlertHandlingStatusDto } from '../dto/query-ai-camera-alert-handling-status.dto';
+import { CicAiCameraAlertHandlingStatusDto } from '../dto/cic-ai-camera-alert-handling-status.dto';
 
 @ApiTags('17. AI Monitoring APIs')
 @Controller('api/v1.0.0/measurementTypes/AI_Monitoring')

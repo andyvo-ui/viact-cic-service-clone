@@ -7,8 +7,10 @@ import {
   PrimaryKey,
   BelongsTo,
   ForeignKey,
+  HasOne,
 } from 'sequelize-typescript';
 import { Monitor } from './monitor.entity';
+import { Company } from '../../company/models/company';
 
 @Table({
   modelName: 'detections',
@@ -37,12 +39,23 @@ export default class Detection extends Model<Detection> {
   @Column
   declare video_url: string;
 
+  @ForeignKey(() => Company)
+  @Column
+  declare company_code?: string;
+
   @BelongsTo(() => Monitor, {
     foreignKey: 'monitor_id',
     targetKey: 'id',
     as: 'monitor',
   })
   declare monitor?: Monitor | null;
+
+  @HasOne(() => Company, {
+    sourceKey: 'company_code',
+    foreignKey: 'company_code',
+    as: 'company',
+  })
+  declare company?: Company | null;
 
   @Column
   declare license_plate: string;

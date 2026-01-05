@@ -22,9 +22,10 @@ interface ControllerResponse {
 }
 
 @Injectable()
-export class TransformInterceptor<T>
-  implements NestInterceptor<T, ApiResponse<T> | StreamableFile>
-{
+export class TransformInterceptor<T> implements NestInterceptor<
+  T,
+  ApiResponse<T> | StreamableFile
+> {
   intercept(
     context: ExecutionContext,
     next: CallHandler,

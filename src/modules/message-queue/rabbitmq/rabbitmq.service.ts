@@ -96,8 +96,12 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
         typeof message === 'string' ? message : JSON.stringify(message),
       );
 
-      const exchange = options.exchange || '';
-      const routingKey = options.routingKey || '';
+      const exchange = (options.exchange || '').trim();
+      const rawRoutingKey = options.routingKey || '';
+      const routingKey =
+        exchange === ''
+          ? this.getQueueName(rawRoutingKey)
+          : rawRoutingKey.trim();
       const persistent = options.persistent !== false;
 
       // If exchange is empty and routingKey is provided, assert queue before publishing
@@ -185,11 +189,13 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
     options: SubscribeOptions,
     handler: MessageHandler,
   ): Promise<void> {
+    const queueName = this.getQueueName(options.queue);
+
     try {
       // Wait for connection to be ready
       if (!this.connectionService.isConnected()) {
         this.logger.warn(
-          `RabbitMQ not connected yet, waiting for connection before subscribing to queue: ${options.queue}`,
+          `RabbitMQ not connected yet, waiting for connection before subscribing to queue: ${queueName}`,
         );
         // Wait for connection with timeout
         let attempts = 0;
@@ -243,7 +249,7 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
           : this.configService.get<boolean>('rabbitmq.queue.autoDelete') ===
             true;
 
-      await channel.assertQueue(options.queue, {
+      await channel.assertQueue(queueName, {
         durable: queueDurable,
         exclusive: queueExclusive,
         autoDelete: queueAutoDelete,
@@ -252,15 +258,18 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
       // Bind queue to exchange if provided
       if (options.exchange && options.routingKey) {
         await channel.bindQueue(
-          options.queue,
+          queueName,
           options.exchange,
           options.routingKey,
         );
       }
 
       // Set prefetch if provided
-      if (options.prefetch) {
-        await channel.prefetch(options.prefetch);
+      const prefetchValue =
+        options.prefetch ??
+        this.configService.get<number>('rabbitmq.channel.prefetch');
+      if (prefetchValue !== undefined && prefetchValue !== null) {
+        await channel.prefetch(prefetchValue);
       }
 
       // Setup message handler with acknowledgment and optional retry logic
@@ -293,7 +302,7 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
           }
         } catch (error) {
           this.logger.error(
-            `Error processing message from queue ${options.queue}: ${(error as Error).message}`,
+            `Error processing message from queue ${queueName}: ${(error as Error).message}`,
             error instanceof Error ? error.stack : undefined,
           );
 
@@ -321,7 +330,7 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
               await this.moveToDraftQueue(
                 channel,
                 msg,
-                options.queue,
+                queueName,
                 draftQueueSuffix,
                 newRetryCount,
                 error as Error,
@@ -334,26 +343,21 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
               const updatedHeaders = {
                 ...headers,
                 'x-retry-count': newRetryCount,
-                'x-original-queue': options.queue,
+                'x-original-queue': queueName,
                 'x-last-error': (error as Error).message,
                 'x-last-retry-at': new Date().toISOString(),
               };
 
               // Publish message back to queue with updated headers
-              const republished = channel.publish(
-                '',
-                options.queue,
-                msg.content,
-                {
-                  ...msg.properties,
-                  headers: updatedHeaders,
-                  persistent: true,
-                },
-              );
+              const republished = channel.publish('', queueName, msg.content, {
+                ...msg.properties,
+                headers: updatedHeaders,
+                persistent: true,
+              });
 
               if (!republished) {
                 this.logger.warn(
-                  `Failed to republish message to queue ${options.queue}, message buffer full`,
+                  `Failed to republish message to queue ${queueName}, message buffer full`,
                 );
               }
 
@@ -371,15 +375,17 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
       const consumeHandler = (msg: amqp.ConsumeMessage | null): void => {
         void wrappedHandler(msg);
       };
-      const consumeResult = await channel.consume(
-        options.queue,
-        consumeHandler,
-        { noAck },
-      );
+      const consumeResult = await channel.consume(queueName, consumeHandler, {
+        noAck,
+      });
 
       // Store subscriber for re-subscription on reconnect
-      this.subscribers.set(options.queue, {
-        options,
+      const subscribeOptions: SubscribeOptions = {
+        ...options,
+        queue: queueName,
+      };
+      this.subscribers.set(queueName, {
+        options: subscribeOptions,
         handler,
         consumerTag: consumeResult.consumerTag,
       });
@@ -393,7 +399,7 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
       // in setupReconnectionListener() to prevent memory leaks
     } catch (error) {
       this.logger.error(
-        `Failed to subscribe to queue ${options.queue}: ${(error as Error).message}`,
+        `Failed to subscribe to queue ${queueName}: ${(error as Error).message}`,
         error instanceof Error ? error.stack : undefined,
       );
       throw error;
@@ -404,19 +410,22 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
    * Unsubscribe from queue
    */
   async unsubscribe(queue: string): Promise<void> {
+    const queueName = this.getQueueName(queue);
     try {
-      const subscriber = this.subscribers.get(queue);
+      const subscriber = this.subscribers.get(queueName);
       if (!subscriber || !subscriber.consumerTag) {
-        this.logger.warn(`No active subscription found for queue: ${queue}`);
+        this.logger.warn(
+          `No active subscription found for queue: ${queueName}`,
+        );
         return;
       }
 
       const channel = await this.connectionService.getChannel();
       await channel.cancel(subscriber.consumerTag);
-      this.subscribers.delete(queue);
+      this.subscribers.delete(queueName);
     } catch (error) {
       this.logger.error(
-        `Failed to unsubscribe from queue ${queue}: ${(error as Error).message}`,
+        `Failed to unsubscribe from queue ${queueName}: ${(error as Error).message}`,
       );
       throw error;
     }
@@ -435,15 +444,20 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
    * @returns Full queue name with prefix (e.g., 'local.user.create' if prefix is 'local')
    */
   getQueueName(queueName: string): string {
+    const cleanQueueName = (queueName || '').trim().replace(/^\.+|\.+$/g, '');
+
     if (!this.queuePrefix) {
-      return queueName;
+      return cleanQueueName;
     }
 
     // Remove leading/trailing dots and ensure proper format
     const cleanPrefix = this.queuePrefix.trim().replace(/^\.+|\.+$/g, '');
-    const cleanQueueName = queueName.trim().replace(/^\.+|\.+$/g, '');
 
-    if (!cleanPrefix) {
+    if (!cleanPrefix || !cleanQueueName) {
+      return cleanQueueName;
+    }
+
+    if (cleanQueueName.startsWith(`${cleanPrefix}.`)) {
       return cleanQueueName;
     }
 
