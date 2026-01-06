@@ -1,0 +1,22 @@
+name: EKS CICD
+on:
+  push:
+    branches:
+      - main
+      - develop
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cicd:
+    name: CICD
+    uses: viact-ai/devops/.github/workflows/cicd-standard.yml@main
+    with:
+      service: cic
+      deployment_group: dot-ai
+    secrets:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
