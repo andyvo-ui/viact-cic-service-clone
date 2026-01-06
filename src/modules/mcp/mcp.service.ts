@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
+import { CmpOAuthService } from './cmp-oauth.service';
 import { McpAlertMapper } from './interfaces/mcp-alert-mapper.interface';
 
 @Injectable()

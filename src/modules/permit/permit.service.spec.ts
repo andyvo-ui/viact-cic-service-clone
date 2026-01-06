@@ -9,7 +9,7 @@ import { Permit } from './entities/permit.entity';
 import { PermitLog } from './entities/permit_log.entity';
 import { DotAiService } from '../../common/services/dot-ai.service';
 import type { IMessageQueueService } from '../../common/interfaces/message-queue.interface';
-import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
+import { CmpOAuthService } from '../mcp/cmp-oauth.service';
 import { QueryCicPermitDto } from './dto/query-cic-permit.dto';
 import { QueryWithSiteIdAndTimeAndPaginationDto } from '../../common/dto/pagination-query.dto';
 import { QueryCicPermitAlertHandlingStatusDto } from './dto/query-cic-permit-alert-handling-status.dto';

@@ -21,7 +21,7 @@ import {
 } from '../../../common/services/pagination.service';
 import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
-import { CmpOAuthService } from '../../../common/services/cmp-oauth.service';
+import { CmpOAuthService } from '../../mcp/cmp-oauth.service';
 import {
   PushMeasurementRequestDto,
   PushMeasurementItemDto,

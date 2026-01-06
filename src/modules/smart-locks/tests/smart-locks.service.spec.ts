@@ -9,7 +9,7 @@ import { SmartLockDeviceInfo } from '../entities/smart_lock_device_info.entity';
 import { SmartLockEventLogs } from '../entities/smart_lock_event_logs.entity';
 import { SmartLockAlarmEvent } from '../entities/smart_lock_alarm_event.entity';
 import { PaginationService } from '../../../common/services/pagination.service';
-import { CmpOAuthService } from '../../../common/services/cmp-oauth.service';
+import { CmpOAuthService } from '../../mcp/cmp-oauth.service';
 import {
   createMockSmartLockDeviceInfo,
   createMockSmartLockEvent,

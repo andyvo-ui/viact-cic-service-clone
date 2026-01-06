@@ -13,6 +13,7 @@ import securityConfig from './config/security.config';
 import rabbitmqConfig from './config/rabbitmq.config';
 import clickhouseConfig from './config/clickhouse.config';
 import cmpConfig from './config/cmp.config';
+import umsConfig from './config/ums.config';
 import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { RateLimitInterceptor } from './common/interceptors/rate-limit.interceptor';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -24,6 +25,7 @@ import { SmartLocksModule } from './modules/smart-locks/smart-locks.module';
 import { PermitModule } from './modules/permit/permit.module';
 import { CommonModule } from './common/modules/common.module';
 import { GasSensorsModule } from './modules/gas-sensors/gas-sensors.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -35,6 +37,7 @@ import { GasSensorsModule } from './modules/gas-sensors/gas-sensors.module';
         rabbitmqConfig,
         clickhouseConfig,
         cmpConfig,
+        umsConfig,
       ],
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
     }),
@@ -69,6 +72,7 @@ import { GasSensorsModule } from './modules/gas-sensors/gas-sensors.module';
     SmartLocksModule,
     PermitModule,
     GasSensorsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [

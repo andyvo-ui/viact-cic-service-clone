@@ -6,17 +6,15 @@ import { SmartWatch } from './entities/smart_watch.entity';
 import { TransformerService } from '../../common/services/transformer.service';
 import { PaginationService } from '../../common/services/pagination.service';
 import { ClickHouseDateTimeService } from '../../common/services/clickhouse-datetime.service';
-import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
-
+import { MCPModule } from '../mcp/mcp.module';
 @Module({
-  imports: [SequelizeModule.forFeature([SmartWatch])],
+  imports: [SequelizeModule.forFeature([SmartWatch]), MCPModule],
   controllers: [SmartWatchesController],
   providers: [
     SmartWatchesService,
     TransformerService,
     PaginationService,
     ClickHouseDateTimeService,
-    CmpOAuthService,
   ],
   exports: [SmartWatchesService],
 })

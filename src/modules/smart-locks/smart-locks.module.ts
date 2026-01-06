@@ -8,8 +8,8 @@ import { SmartLockEventLogs } from './entities/smart_lock_event_logs.entity';
 import { SmartLockCardMapping } from './entities/smart_lock_card_mapping.entity';
 import { TransformerService } from '../../common/services/transformer.service';
 import { PaginationService } from '../../common/services/pagination.service';
-import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
 import { MessageQueueModule } from '../message-queue/message-queue.module';
+import { MCPModule } from '../mcp/mcp.module';
 
 @Module({
   imports: [
@@ -20,14 +20,10 @@ import { MessageQueueModule } from '../message-queue/message-queue.module';
       SmartLockCardMapping,
     ]),
     MessageQueueModule.forRoot(),
+    MCPModule,
   ],
   controllers: [SmartLocksController],
-  providers: [
-    SmartLocksService,
-    TransformerService,
-    PaginationService,
-    CmpOAuthService,
-  ],
+  providers: [SmartLocksService, TransformerService, PaginationService],
   exports: [SmartLocksService],
 })
 export class SmartLocksModule {}

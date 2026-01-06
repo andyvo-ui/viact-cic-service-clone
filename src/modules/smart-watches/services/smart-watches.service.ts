@@ -36,7 +36,7 @@ import {
   DEFAULT_ALERT_MESSAGE,
 } from '../constants/alert-message.constant';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
-import { CmpOAuthService } from '../../../common/services/cmp-oauth.service';
+import { CmpOAuthService } from '../../mcp/cmp-oauth.service';
 import {
   PushMeasurementRequestDto,
   PushMeasurementItemDto,

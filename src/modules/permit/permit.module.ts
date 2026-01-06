@@ -7,6 +7,7 @@ import { PermitTemplate } from './entities/permit_template.entity';
 import { PermitCategory } from './entities/permit_category.entity';
 import { PermitUser } from './entities/permit_user.entity';
 import { PermitLog } from './entities/permit_log.entity';
+import { MCPModule } from '../mcp/mcp.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { PermitLog } from './entities/permit_log.entity';
       PermitUser,
       PermitLog,
     ]),
+    MCPModule,
   ],
   controllers: [PermitController],
   providers: [PermitService],

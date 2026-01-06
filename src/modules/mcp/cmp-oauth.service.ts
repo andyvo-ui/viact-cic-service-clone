@@ -1,6 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
+import { InjectModel } from '@nestjs/sequelize';
+import { CicMcpClient } from './entities/cic-mcp-client.entity';
 
 interface TokenResponse {
   access_token: string;
@@ -27,11 +29,15 @@ interface CachedToken {
 export class CmpOAuthService {
   private readonly logger = new Logger(CmpOAuthService.name);
   private readonly axiosInstance: AxiosInstance;
-  private cachedToken: CachedToken | null = null;
-  private refreshPromise: Promise<string> | null = null;
+  private cachedTokens = new Map<string, CachedToken>();
+  private refreshPromises = new Map<string, Promise<string>>();
   private authorizationCode: string | null = null;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService,
+    @InjectModel(CicMcpClient)
+    private readonly mcpClientRepo: typeof CicMcpClient,
+  ) {
     const domain = this.configService.get<string>('cmp.domain') || '';
     if (!domain) {
       this.logger.warn(
@@ -52,28 +58,30 @@ export class CmpOAuthService {
    * Get access token, automatically refresh if needed
    * @returns Promise<string> Access token
    */
-  async getAccessToken(): Promise<string> {
-    // If token is cached and still valid, return it
-    if (this.cachedToken && this.isTokenValid(this.cachedToken)) {
-      return this.cachedToken.accessToken;
+  async getAccessToken(siteId?: string): Promise<string> {
+    const cacheKey = siteId || 'default';
+    const cachedToken = this.cachedTokens.get(cacheKey);
+
+    if (cachedToken && this.isTokenValid(cachedToken)) {
+      return cachedToken.accessToken;
     }
 
-    // If token is expired or about to expire, refresh it
-    if (this.cachedToken && this.shouldRefreshToken(this.cachedToken)) {
-      return this.refreshAccessToken();
+    if (cachedToken && this.shouldRefreshToken(cachedToken)) {
+      return this.refreshAccessToken(siteId);
     }
 
-    // No token or token is invalid, get new token
-    return this.fetchNewToken();
+    return this.fetchNewToken(siteId);
   }
 
   /**
    * Get cached token if available and valid
    * @returns string | null Access token or null if not available/valid
    */
-  getCachedToken(): string | null {
-    if (this.cachedToken && this.isTokenValid(this.cachedToken)) {
-      return this.cachedToken.accessToken;
+  getCachedToken(siteId?: string): string | null {
+    const cacheKey = siteId || 'default';
+    const cachedToken = this.cachedTokens.get(cacheKey);
+    if (cachedToken && this.isTokenValid(cachedToken)) {
+      return cachedToken.accessToken;
     }
     return null;
   }
@@ -81,8 +89,12 @@ export class CmpOAuthService {
   /**
    * Clear cached token (useful for testing or forced refresh)
    */
-  clearTokenCache(): void {
-    this.cachedToken = null;
+  clearTokenCache(siteId?: string): void {
+    if (siteId) {
+      this.cachedTokens.delete(siteId);
+    } else {
+      this.cachedTokens.clear();
+    }
     this.logger.log('Token cache cleared');
   }
 
@@ -131,17 +143,22 @@ export class CmpOAuthService {
    * Fetch new access token using grant type from config
    * Supports authorization_code and client_credentials grant types
    */
-  private async fetchNewToken(): Promise<string> {
-    // If there's already a refresh in progress, wait for it
-    if (this.refreshPromise) {
-      return this.refreshPromise;
+  private async fetchNewToken(siteId?: string): Promise<string> {
+    const cacheKey = siteId || 'default';
+    if (this.refreshPromises.has(cacheKey)) {
+      return this.refreshPromises.get(cacheKey) as Promise<string>;
     }
 
-    this.refreshPromise = (async () => {
+    const refreshPromise = (async () => {
       try {
-        const clientId = this.configService.get<string>('cmp.clientId');
-        const clientSecret = this.configService.get<string>('cmp.clientSecret');
-        const domain = this.configService.get<string>('cmp.domain') || '';
+        const {
+          clientId,
+          clientSecret,
+          domain: clientDomain,
+        } = await this.getClientCredentials(siteId);
+
+        const domain =
+          clientDomain || this.configService.get<string>('cmp.domain') || '';
         const grantType =
           this.configService.get<string>('cmp.grantType') ||
           'authorization_code';
@@ -180,7 +197,7 @@ export class CmpOAuthService {
         );
 
         const tokenData = response.data;
-        this.cacheToken(tokenData);
+        this.cacheToken(cacheKey, tokenData);
 
         this.logger.log(
           `Token obtained successfully (expires in ${tokenData.expires_in}s)`,
@@ -195,34 +212,35 @@ export class CmpOAuthService {
         );
         throw error;
       } finally {
-        this.refreshPromise = null;
+        this.refreshPromises.delete(cacheKey);
       }
     })();
 
-    return this.refreshPromise;
+    this.refreshPromises.set(cacheKey, refreshPromise);
+    return refreshPromise;
   }
 
   /**
    * Refresh access token using refresh_token
    * Falls back to authorization code grant if refresh token is not available
    */
-  private async refreshAccessToken(): Promise<string> {
-    // If there's already a refresh in progress, wait for it
-    if (this.refreshPromise) {
-      return this.refreshPromise;
+  private async refreshAccessToken(siteId?: string): Promise<string> {
+    const cacheKey = siteId || 'default';
+    if (this.refreshPromises.has(cacheKey)) {
+      return this.refreshPromises.get(cacheKey) as Promise<string>;
     }
 
-    if (!this.cachedToken?.refreshToken) {
+    const cachedToken = this.cachedTokens.get(cacheKey);
+    if (!cachedToken?.refreshToken) {
       this.logger.warn(
         'No refresh token, getting new token using authorization code',
       );
-      return this.fetchNewToken();
+      return this.fetchNewToken(siteId);
     }
 
-    // Store refresh token in local variable to avoid null check issues
-    const refreshToken = this.cachedToken.refreshToken;
+    const refreshToken = cachedToken.refreshToken;
 
-    this.refreshPromise = (async () => {
+    const refreshPromise = (async () => {
       try {
         const clientId = this.configService.get<string>('cmp.clientId');
         const clientSecret = this.configService.get<string>('cmp.clientSecret');
@@ -246,7 +264,7 @@ export class CmpOAuthService {
         );
 
         const tokenData = response.data;
-        this.cacheToken(tokenData);
+        this.cacheToken(cacheKey, tokenData);
 
         this.logger.log(
           `Token refreshed successfully (expires in ${tokenData.expires_in}s)`,
@@ -260,31 +278,34 @@ export class CmpOAuthService {
           }`,
         );
         // If refresh fails, try to get a new token using authorization code
-        this.cachedToken = null;
-        return this.fetchNewToken();
+        this.cachedTokens.delete(cacheKey);
+        return this.fetchNewToken(siteId);
       } finally {
-        this.refreshPromise = null;
+        this.refreshPromises.delete(cacheKey);
       }
     })();
 
-    return this.refreshPromise;
+    this.refreshPromises.set(cacheKey, refreshPromise);
+    return refreshPromise;
   }
 
   /**
    * Cache token with expiration time
    */
-  private cacheToken(tokenData: TokenResponse): void {
+  private cacheToken(cacheKey: string, tokenData: TokenResponse): void {
     const expiresInMs = tokenData.expires_in * 1000; // Convert seconds to milliseconds
     const now = Date.now();
     const expiresAt = now + expiresInMs;
 
-    this.cachedToken = {
+    const token: CachedToken = {
       accessToken: tokenData.access_token,
       refreshToken: tokenData.refresh_token,
       expiresAt,
       tokenType: tokenData.token_type,
       scope: tokenData.scope,
     };
+
+    this.cachedTokens.set(cacheKey, token);
   }
 
   /**
@@ -323,10 +344,12 @@ export class CmpOAuthService {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'GET',
     data?: unknown,
     headers?: Record<string, string>,
+    siteId?: string,
   ): Promise<T> {
     try {
       // Get access token (automatically refresh if needed)
-      const accessToken = await this.getAccessToken();
+      const resolvedSiteId = this.extractSiteId(data) || siteId;
+      const accessToken = await this.getAccessToken(resolvedSiteId);
 
       // Build request config
       const requestHeaders: Record<string, string> = {
@@ -338,7 +361,6 @@ export class CmpOAuthService {
       this.logger.log(`Calling CMP API: ${method} ${endpoint}`);
 
       // Make API call
-
       const response = await this.axiosInstance.request<T>({
         method,
         url: endpoint,
@@ -357,5 +379,44 @@ export class CmpOAuthService {
       );
       throw error;
     }
+  }
+
+  private extractSiteId(data: unknown): string | undefined {
+    if (!data) return undefined;
+    if (Array.isArray(data) && data.length > 0) {
+      return this.extractSiteId(data[0]);
+    }
+    if (typeof data === 'object') {
+      const obj = data as Record<string, unknown>;
+      const siteId =
+        (obj['siteId'] as string | undefined) ||
+        (obj['site_id'] as string | undefined) ||
+        (obj['company_code'] as string | undefined);
+      return siteId;
+    }
+    return undefined;
+  }
+
+  private async getClientCredentials(
+    siteId?: string,
+  ): Promise<{ clientId: string; clientSecret: string; domain?: string }> {
+    if (siteId) {
+      const record = await this.mcpClientRepo.findOne({
+        where: { site_id: siteId },
+      });
+      if (record) {
+        return {
+          clientId: record.client_id,
+          clientSecret: record.client_secret,
+          domain: record.domain || undefined,
+        };
+      }
+    }
+
+    return {
+      clientId: this.configService.get<string>('cmp.clientId') || '',
+      clientSecret: this.configService.get<string>('cmp.clientSecret') || '',
+      domain: this.configService.get<string>('cmp.domain') || undefined,
+    };
   }
 }

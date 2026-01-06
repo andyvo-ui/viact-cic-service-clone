@@ -7,17 +7,16 @@ import { ObjectMapping } from '../../database/models/object-mapping.model';
 import { TransformerService } from '../../common/services/transformer.service';
 import { PaginationService } from '../../common/services/pagination.service';
 import { ClickHouseDateTimeService } from '../../common/services/clickhouse-datetime.service';
-import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
+import { MCPModule } from '../mcp/mcp.module';
 
 @Module({
-  imports: [SequelizeModule.forFeature([GasSensor, ObjectMapping])],
+  imports: [SequelizeModule.forFeature([GasSensor, ObjectMapping]), MCPModule],
   controllers: [GasSensorsController],
   providers: [
     GasSensorsService,
     TransformerService,
     PaginationService,
     ClickHouseDateTimeService,
-    CmpOAuthService,
   ],
   exports: [GasSensorsService],
 })

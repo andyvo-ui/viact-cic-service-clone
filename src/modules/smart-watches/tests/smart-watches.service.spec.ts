@@ -11,7 +11,7 @@ import { SmartWatch } from '../entities/smart_watch.entity';
 import { PaginationService } from '../../../common/services/pagination.service';
 import { ClickHouseService } from '../../clickhouse/clickhouse.service';
 import { ClickHouseDateTimeService } from '../../../common/services/clickhouse-datetime.service';
-import { CmpOAuthService } from '../../../common/services/cmp-oauth.service';
+import { CmpOAuthService } from '../../mcp/cmp-oauth.service';
 import {
   createMockSmartWatch,
   createMockSmartWatchEvent,

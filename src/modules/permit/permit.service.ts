@@ -18,7 +18,7 @@ import { CicPermitAlertDto } from './dto/cic-permit-alert.dto';
 import { QueryCicPermitAlertHandlingStatusDto } from './dto/query-cic-permit-alert-handling-status.dto';
 import { DotAiService } from '../../common/services/dot-ai.service';
 import type { IMessageQueueService } from '../../common/interfaces/message-queue.interface';
-import { CmpOAuthService } from '../../common/services/cmp-oauth.service';
+import { CmpOAuthService } from '../mcp/cmp-oauth.service';
 
 @Injectable()
 export class PermitService implements OnModuleInit {
