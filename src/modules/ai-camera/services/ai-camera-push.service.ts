@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
-import { IRabbitMQRoutingKey } from 'src/config/rabbitmq.config';
+import { IRabbitMQRoutingKey } from '../../../config/rabbitmq.config';
 import Detection from '../entities/detection.entity';
 import { McpService } from '../../mcp/mcp.service';
 import { AiCameraAlertMapper } from '../mappers/ai-camera-alert.mapper';
