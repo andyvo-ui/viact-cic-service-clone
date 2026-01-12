@@ -5,7 +5,9 @@ import {
   DataType,
   CreatedAt,
   UpdatedAt,
+  HasOne,
 } from 'sequelize-typescript';
+import { Company } from '../../company/models/company';
 
 @Table({
   tableName: 'monitors',
@@ -24,6 +26,13 @@ export class Monitor extends Model<Monitor> {
     allowNull: false,
   })
   declare company_code: string; // siteId, cicSiteId
+
+  @HasOne(() => Company, {
+    sourceKey: 'company_code',
+    foreignKey: 'company_code',
+    as: 'company',
+  })
+  declare company?: Company | null;
 
   @Column({
     type: DataType.STRING(255),

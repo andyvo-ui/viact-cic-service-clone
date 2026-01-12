@@ -10,6 +10,7 @@ import { MessageQueueModule } from '../message-queue/message-queue.module';
 import { MCPModule } from '../mcp/mcp.module';
 import { AiCameraAlertMapper } from './mappers/ai-camera-alert.mapper';
 import { Company } from '../company/models/company';
+import { AiCameraDeviceMapper } from './mappers/ai-camera-device.mapper';
 
 // 17 Safety monitoring system using Artificial Intelligence
 @Module({
@@ -24,6 +25,7 @@ import { Company } from '../company/models/company';
     AiMonitoringPushService,
     PaginationService,
     AiCameraAlertMapper,
+    AiCameraDeviceMapper,
   ],
 })
 export class AiMonitoringModule {}

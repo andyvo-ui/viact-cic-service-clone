@@ -17,10 +17,11 @@ export class AiCameraDeviceMapper implements McpDeviceMapper<
     return monitors.map((monitor) => ({
       category4S: CicDeviceCategory.AI_MONITORING,
       siteId: monitor.company_code,
-      cicSiteId: undefined,
+      cicSiteId: monitor.company?.cic_site_id,
+      deviceSn: monitor.id,
       pushAt: new Date().toISOString(),
       deviceProperties: {
-        deviceSn: monitor.sn,
+        deviceSn: monitor.id,
         deviceName: monitor.name,
         connectionUri: monitor.connection_uri,
         location: monitor.location,
@@ -33,10 +34,11 @@ export class AiCameraDeviceMapper implements McpDeviceMapper<
     return monitors.map((monitor) => ({
       category4S: CicDeviceCategory.AI_MONITORING,
       siteId: monitor.company_code,
-      cicSiteId: undefined,
+      cicSiteId: monitor.company?.cic_site_id,
+      deviceSn: monitor.id,
       pushAt: new Date().toISOString(),
       deviceProperties: {
-        deviceSn: monitor.sn,
+        deviceSn: monitor.id,
         deviceName: monitor.name,
         connectionUri: monitor.connection_uri,
         location: monitor.location,
@@ -47,8 +49,10 @@ export class AiCameraDeviceMapper implements McpDeviceMapper<
   toDelete(source: Monitor[] | Monitor): McpDeviceDelete[] {
     const monitors = Array.isArray(source) ? source : [source];
     return monitors.map((monitor) => ({
+      category4S: CicDeviceCategory.AI_MONITORING,
       siteId: monitor.company_code,
-      deviceSn: monitor.sn,
+      cicSiteId: monitor.company?.cic_site_id,
+      deviceSn: monitor.id,
     }));
   }
 }

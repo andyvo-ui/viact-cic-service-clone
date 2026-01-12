@@ -10,8 +10,7 @@ import {
   getAlertMessageFromEngine,
   getAlertMessageIdFromEngine,
 } from '../constants';
-
-const DEFAULT_CATEGORY = 'ai-monitoring';
+import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 
 @Injectable()
 export class AiCameraAlertMapper implements McpAlertMapper<
@@ -30,6 +29,13 @@ export class AiCameraAlertMapper implements McpAlertMapper<
         alertId: detection.id,
         pushAt: new Date().toISOString(),
         videoUrl: detection.video_url,
+        siteId:
+          detection.company?.company_code ||
+          detection.monitor?.company_code ||
+          '',
+        cicSiteId: detection.company?.cic_site_id,
+        category4S: CicDeviceCategory.AI_MONITORING,
+        deviceSn: detection.monitor?.sn || detection.monitor_id || '',
       }));
   }
 
@@ -42,10 +48,10 @@ export class AiCameraAlertMapper implements McpAlertMapper<
       const cicSiteId = company?.cic_site_id
         ? Number(company.cic_site_id)
         : undefined;
-      const deviceSn = monitor?.sn || detection.monitor_id || '';
+      const deviceSn = detection.monitor_id;
 
       return {
-        category4S: DEFAULT_CATEGORY,
+        category4S: CicDeviceCategory.AI_MONITORING,
         siteId,
         cicSiteId,
         deviceSn,
@@ -76,7 +82,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
     const company = detection.company;
     const siteId = company?.company_code || monitor?.company_code || '';
     const cicSiteId = company?.cic_site_id;
-    const deviceSn = monitor?.sn || detection.monitor_id || '';
+    const deviceSn = detection.monitor_id;
     const alertType =
       getAlertMessageIdFromEngine(detection.engine)?.toString() ||
       detection.engine ||
@@ -86,11 +92,11 @@ export class AiCameraAlertMapper implements McpAlertMapper<
       getAlertMessageFromEngine(detection.engine) ||
       this.buildFallbackMessage(detection.engine);
 
-    const alertStatus = 0; // default: Unprocessed
+    const alertStatus = detection.approved === 'approved' ? 2 : 0;
     const alertLevel = 0; // default: Notification
 
     return {
-      category4S: DEFAULT_CATEGORY,
+      category4S: CicDeviceCategory.AI_MONITORING,
       siteId,
       cicSiteId,
       deviceSn,

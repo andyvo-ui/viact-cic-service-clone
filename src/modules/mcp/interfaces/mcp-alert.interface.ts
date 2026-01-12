@@ -1,7 +1,16 @@
+import { CicDeviceCategory } from '../enums/device-category.enum';
+
 export interface McpAlertMessage {
   'en-HK': string;
   'zh-HK': string;
   'zh-CN': string;
+}
+
+export interface McpBaseData {
+  siteId: string;
+  category4S: CicDeviceCategory;
+  deviceSn: string;
+  cicSiteId?: number;
 }
 
 export interface McpAlertProperties {
@@ -25,27 +34,19 @@ export interface McpAlertAdditionalProperties {
   processRemarks?: string;
 }
 
-export interface McpAlert {
-  category4S: string;
-  siteId: string;
-  cicSiteId?: number;
-  deviceSn?: string;
+export interface McpAlert extends McpBaseData {
   pushAt: string;
   alertProperties: McpAlertProperties;
   additionalProperties?: McpAlertAdditionalProperties;
 }
 
-export interface McpAlertUpdate {
-  category4S: string;
-  siteId: string;
-  cicSiteId?: number;
-  deviceSn?: string;
+export interface McpAlertUpdate extends McpBaseData {
   pushAt?: string;
   alertProperties: Partial<McpAlertProperties> & { alertId: string };
   additionalProperties?: McpAlertAdditionalProperties;
 }
 
-export interface McpAlertMedia {
+export interface McpAlertMedia extends McpBaseData {
   alertId: string;
   pushAt: string;
   videoUrl: string;

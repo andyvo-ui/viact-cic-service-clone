@@ -37,9 +37,9 @@ export class CicAiCameraAlertDto implements McpAlert {
     description: 'Device Serial Number',
     example: 'ac0003a0551',
   })
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
-  deviceSn?: string;
+  deviceSn: string;
 
   @ApiProperty({
     description: 'Push Time (ISO string)',
