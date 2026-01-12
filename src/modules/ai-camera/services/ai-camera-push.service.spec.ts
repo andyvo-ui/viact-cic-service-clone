@@ -7,8 +7,10 @@ import { AiMonitoringPushService } from './ai-camera-push.service';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
 import { McpService } from '../../mcp/mcp.service';
 import { AiCameraAlertMapper } from '../mappers/ai-camera-alert.mapper';
+import { AiCameraDeviceMapper } from '../mappers/ai-camera-device.mapper';
 import { IRabbitMQRoutingKey } from '../../../config/rabbitmq.config';
 import Detection from '../entities/detection.entity';
+import { Monitor } from '../entities/monitor.entity';
 
 describe('AiMonitoringPushService', () => {
   let pushService: AiMonitoringPushService;
@@ -16,6 +18,7 @@ describe('AiMonitoringPushService', () => {
   let mockMcpService: jest.Mocked<McpService>;
   let mockMapper: jest.Mocked<AiCameraAlertMapper>;
   let mockConfigService: jest.Mocked<ConfigService>;
+  let mockDeviceMapper: jest.Mocked<AiCameraDeviceMapper>;
 
   const routingKeys: IRabbitMQRoutingKey = {
     alert_created: 'ai_camera.alerts.created',
@@ -52,6 +55,12 @@ describe('AiMonitoringPushService', () => {
       toAlertUpdate: jest.fn().mockReturnValue([]),
     } as unknown as jest.Mocked<AiCameraAlertMapper>;
 
+    mockDeviceMapper = {
+      toCreatePayload: jest.fn().mockReturnValue([]),
+      toUpdatePayload: jest.fn().mockReturnValue([]),
+      toDeletePayload: jest.fn().mockReturnValue([]),
+    } as unknown as jest.Mocked<AiCameraDeviceMapper>;
+
     mockConfigService = {
       get: jest.fn((key: string) => {
         if (key === 'rabbitmq.exchange.name') return 'cic_sp.exchange';
@@ -78,6 +87,10 @@ describe('AiMonitoringPushService', () => {
           useValue: mockMapper,
         },
         {
+          provide: AiCameraDeviceMapper,
+          useValue: mockDeviceMapper,
+        },
+        {
           provide: ConfigService,
           useValue: mockConfigService,
         },
@@ -90,12 +103,52 @@ describe('AiMonitoringPushService', () => {
   it('registers subscriptions on module init', async () => {
     await pushService.onModuleInit();
 
-    expect(mockMessageQueueService.subscribe).toHaveBeenCalledTimes(1);
+    expect(mockMessageQueueService.subscribe).toHaveBeenCalledTimes(5);
     expect(mockMessageQueueService.subscribe).toHaveBeenCalledWith(
       expect.objectContaining({
         queue: routingKeys.alert_created,
         exchange: 'cic_sp.exchange',
         routingKey: routingKeys.alert_created,
+        exchangeType: 'topic',
+        enableRetry: true,
+      }),
+      expect.any(Function),
+    );
+    expect(mockMessageQueueService.subscribe).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queue: routingKeys.device_created,
+        exchange: 'cic_sp.exchange',
+        routingKey: routingKeys.device_created,
+        exchangeType: 'topic',
+        enableRetry: true,
+      }),
+      expect.any(Function),
+    );
+    expect(mockMessageQueueService.subscribe).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queue: routingKeys.device_updated,
+        exchange: 'cic_sp.exchange',
+        routingKey: routingKeys.device_updated,
+        exchangeType: 'topic',
+        enableRetry: true,
+      }),
+      expect.any(Function),
+    );
+    expect(mockMessageQueueService.subscribe).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queue: routingKeys.device_deleted,
+        exchange: 'cic_sp.exchange',
+        routingKey: routingKeys.device_deleted,
+        exchangeType: 'topic',
+        enableRetry: true,
+      }),
+      expect.any(Function),
+    );
+    expect(mockMessageQueueService.subscribe).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queue: routingKeys.alert_updated,
+        exchange: 'cic_sp.exchange',
+        routingKey: routingKeys.alert_updated,
         exchangeType: 'topic',
         enableRetry: true,
       }),
@@ -181,6 +234,91 @@ describe('AiMonitoringPushService', () => {
     expect(mockMcpService.pushAlertMedias).toHaveBeenCalledWith(
       expect.any(Array),
       mockMapper,
+    );
+  });
+
+  it('pushes device create to CMP', async () => {
+    mockDeviceMapper.toCreate.mockReturnValue([
+      {
+        category4S: 'ai-monitoring',
+        pushAt: new Date().toISOString(),
+        siteId: 'site-1',
+        deviceProperties: { deviceSn: 'sn-1' },
+      },
+    ]);
+    const message = {
+      content: Buffer.from(
+        JSON.stringify([
+          {
+            sn: 'sn-1',
+            name: 'cam',
+            company_code: 'site-1',
+          } as Monitor,
+        ]),
+      ),
+    };
+
+    await (pushService as any).handleAiCameraDeviceCreateMessage(message);
+
+    expect(mockDeviceMapper.toCreate).toHaveBeenCalled();
+    expect(mockMcpService.pushDevices).toHaveBeenCalledWith(
+      expect.any(Array),
+      mockDeviceMapper,
+    );
+  });
+
+  it('pushes device update to CMP', async () => {
+    mockDeviceMapper.toUpdate.mockReturnValue([
+      {
+        category4S: 'ai-monitoring',
+        pushAt: new Date().toISOString(),
+        siteId: 'site-1',
+        deviceProperties: { deviceSn: 'sn-1' },
+      },
+    ]);
+    const message = {
+      content: Buffer.from(
+        JSON.stringify([
+          {
+            sn: 'sn-1',
+            name: 'cam',
+            company_code: 'site-1',
+          } as Monitor,
+        ]),
+      ),
+    };
+
+    await (pushService as any).handleAiCameraDeviceUpdateMessage(message);
+
+    expect(mockDeviceMapper.toUpdate).toHaveBeenCalled();
+    expect(mockMcpService.updateDevices).toHaveBeenCalledWith(
+      expect.any(Array),
+      mockDeviceMapper,
+    );
+  });
+
+  it('pushes device delete to CMP', async () => {
+    mockDeviceMapper.toDelete.mockReturnValue([
+      { siteId: 'site-1', deviceSn: 'sn-1' },
+    ]);
+    const message = {
+      content: Buffer.from(
+        JSON.stringify([
+          {
+            sn: 'sn-1',
+            name: 'cam',
+            company_code: 'site-1',
+          } as Monitor,
+        ]),
+      ),
+    };
+
+    await (pushService as any).handleAiCameraDeviceDeleteMessage(message);
+
+    expect(mockDeviceMapper.toDelete).toHaveBeenCalled();
+    expect(mockMcpService.deleteDevices).toHaveBeenCalledWith(
+      expect.any(Array),
+      mockDeviceMapper,
     );
   });
 });

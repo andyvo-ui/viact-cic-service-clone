@@ -33,6 +33,44 @@ export class AiCameraAlertMapper implements McpAlertMapper<
       }));
   }
 
+  toAlertUpdate(source: Detection[] | Detection): McpAlert[] {
+    const detections = Array.isArray(source) ? source : [source];
+    return detections.map((detection) => {
+      const monitor = detection.monitor;
+      const company = detection.company;
+      const siteId = company?.company_code || monitor?.company_code || '';
+      const cicSiteId = company?.cic_site_id
+        ? Number(company.cic_site_id)
+        : undefined;
+      const deviceSn = monitor?.sn || detection.monitor_id || '';
+
+      return {
+        category4S: DEFAULT_CATEGORY,
+        siteId,
+        cicSiteId,
+        deviceSn,
+        pushAt: new Date().toISOString(),
+        alertProperties: {
+          alertId: detection.id,
+          alertType:
+            getAlertMessageIdFromEngine(detection.engine)?.toString() ||
+            detection.engine ||
+            'unknown',
+          alertLevel: 0,
+          alertStatus: 1,
+          alertMessage:
+            getAlertMessageFromEngine(detection.engine) ||
+            this.buildFallbackMessage(detection.engine),
+          alertTime: (detection.timestamp || new Date()).toISOString(),
+        },
+        additionalProperties: {
+          imageUrl: detection.image_url,
+          licensePlate: detection.license_plate,
+        },
+      };
+    });
+  }
+
   private mapDetectionToAlert(detection: Detection): McpAlert {
     const monitor = detection.monitor;
     const company = detection.company;

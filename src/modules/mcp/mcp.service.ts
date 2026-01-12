@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CmpOAuthService } from './cmp-oauth.service';
 import { McpAlertMapper } from './interfaces/mcp-alert-mapper.interface';
+import { McpDeviceMapper } from './interfaces/mcp-device-mapper.interface';
 
 @Injectable()
 export class McpService {
@@ -49,5 +50,48 @@ export class McpService {
       return;
     }
     await this.cmpOAuthService.callApi('/api/v1/alerts/medias', 'POST', medias);
+  }
+
+  async pushDevices<TSource>(
+    source: TSource,
+    mapper: McpDeviceMapper<TSource>,
+  ): Promise<void> {
+    const devices = mapper.toCreate(source);
+    if (!devices.length) {
+      return;
+    }
+    await this.cmpOAuthService.callApi('/api/v1/devices', 'POST', devices);
+  }
+
+  async updateDevices<TSource>(
+    source: TSource,
+    mapper: McpDeviceMapper<TSource>,
+  ): Promise<void> {
+    const updates = mapper.toUpdate(source);
+    for (const update of updates) {
+      await this.cmpOAuthService.callApi(
+        `/api/v1/devices/${update.deviceProperties.deviceSn}`,
+        'PATCH',
+        update,
+        undefined,
+        update.siteId,
+      );
+    }
+  }
+
+  async deleteDevices<TSource>(
+    source: TSource,
+    mapper: McpDeviceMapper<TSource>,
+  ): Promise<void> {
+    const deletions = mapper.toDelete(source);
+    for (const deletion of deletions) {
+      await this.cmpOAuthService.callApi(
+        `/api/v1/devices/${deletion.deviceSn}`,
+        'DELETE',
+        undefined,
+        undefined,
+        deletion.siteId,
+      );
+    }
   }
 }
