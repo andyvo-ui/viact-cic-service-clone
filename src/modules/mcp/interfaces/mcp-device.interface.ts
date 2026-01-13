@@ -5,6 +5,16 @@ export interface McpDeviceProperties {
   deviceName?: string;
   connectionUri?: string;
   location?: string;
+  lockType?: number;
+  locationType?: number;
+  blnState?: number;
+  longitude?: string;
+  latitude?: string;
+  locationDesc?: string;
+  remarks?: string;
+  locationUrl?: string;
+  planX?: string;
+  planY?: string;
 }
 
 export interface McpDevice extends McpBaseData {

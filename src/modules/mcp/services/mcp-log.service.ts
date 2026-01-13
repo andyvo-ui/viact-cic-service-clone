@@ -11,15 +11,8 @@ export class McpLogService {
 
   async log(entry: McpLogEntry): Promise<void> {
     const row: McpLogEntry = {
+      ...entry,
       timestamp: entry.timestamp || new Date().toISOString(),
-      action: entry.action,
-      resource: entry.resource,
-      category4S: entry.category4S,
-      siteId: entry.siteId,
-      cicSiteId: entry.cicSiteId,
-      status: entry.status,
-      errorMessage: entry.errorMessage,
-      payload: entry.payload,
     };
 
     try {

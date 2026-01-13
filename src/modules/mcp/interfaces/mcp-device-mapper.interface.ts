@@ -5,7 +5,7 @@ import {
 } from './mcp-device.interface';
 
 export interface McpDeviceMapper<TSource> {
-  toCreate(source: TSource): McpDevice[];
-  toUpdate(source: TSource): McpDeviceUpdate[];
-  toDelete(source: TSource): McpDeviceDelete[];
+  toCreate(source: TSource): Promise<McpDevice[]>;
+  toUpdate(source: TSource): Promise<McpDeviceUpdate[]>;
+  toDelete(source: TSource): Promise<McpDeviceDelete[]>;
 }

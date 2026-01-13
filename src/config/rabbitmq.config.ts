@@ -78,5 +78,22 @@ export default registerAs('rabbitmq', () => ({
         process.env.CIC_CAMERA_AI_ALERT_LICENSE_PLATE_PUSH_ROUTING_KEY ||
         'ai_camera.alert_license_plates.push',
     },
+    smartGate: {
+      alert_created:
+        process.env.CIC_SMART_GATE_EVENT_LOG_CREATED_ROUTING_KEY ||
+        'smart_gate.alerts.created',
+      alert_updated:
+        process.env.CIC_SMART_GATE_EVENT_LOG_UPDATED_ROUTING_KEY ||
+        'smart_gate.alerts.updated',
+      device_created:
+        process.env.CIC_SMART_GATE_DEVICE_LOG_CREATED_ROUTING_KEY ||
+        'smart_gate.devices.created',
+      device_updated:
+        process.env.CIC_SMART_GATE_DEVICE_LOG_UPDATED_ROUTING_KEY ||
+        'smart_gate.devices.updated',
+      device_deleted:
+        process.env.CIC_SMART_GATE_DEVICE_LOG_DELETED_ROUTING_KEY ||
+        'smart_gate.devices.deleted',
+    },
   },
 }));

@@ -1,0 +1,93 @@
+import { Injectable } from '@nestjs/common';
+import { McpDeviceMapper } from '../../mcp/interfaces/mcp-device-mapper.interface';
+import {
+  McpDevice,
+  McpDeviceDelete,
+  McpDeviceUpdate,
+} from '../../mcp/interfaces/mcp-device.interface';
+import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
+import { ISmartGateDevice } from '../entities/smart-gate-device.entity';
+import { CompanyService } from 'src/modules/company/services/company.service';
+
+@Injectable()
+export class SmartGateDeviceMapper implements McpDeviceMapper<
+  ISmartGateDevice[] | ISmartGateDevice
+> {
+  constructor(private readonly companyService: CompanyService) {}
+
+  async toCreate(
+    source: ISmartGateDevice[] | ISmartGateDevice,
+  ): Promise<McpDevice[]> {
+    const devices = Array.isArray(source) ? source : [source];
+    const companyCodes = devices.map((device) => device.company_code);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+
+    return devices.map((device) =>
+      this.mapDeviceToMcpDevice(device, companyMapping),
+    );
+  }
+
+  async toUpdate(
+    source: ISmartGateDevice[] | ISmartGateDevice,
+  ): Promise<McpDeviceUpdate[]> {
+    const devices = Array.isArray(source) ? source : [source];
+    const companyCodes = devices.map((device) => device.company_code);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+    return devices.map((device) =>
+      this.mapDeviceToMcpDevice(device, companyMapping),
+    );
+  }
+
+  async toDelete(
+    source: ISmartGateDevice[] | ISmartGateDevice,
+  ): Promise<McpDeviceDelete[]> {
+    const devices = Array.isArray(source) ? source : [source];
+    const companyCodes = devices.map((device) => device.company_code);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+    return devices.map((device) => ({
+      category4S: CicDeviceCategory.LOCK_KEY,
+      siteId: device.company_code,
+      cicSiteId: companyMapping[device.company_code]?.cicSiteId,
+      deviceSn: device.imei,
+    }));
+  }
+
+  private mapDeviceToMcpDevice(
+    device: ISmartGateDevice,
+    companyMapping: { [key: string]: { siteId: string; cicSiteId?: number } },
+  ): McpDevice {
+    const siteId = device.company_code;
+    const cicSiteId = companyMapping[siteId]?.cicSiteId;
+    const lockType = 5; // other lock
+    const blnState = 3; // idle
+    const locationType = 1; // gps
+    const longitude = device.object_mapping?.longitude?.toString() || undefined;
+    const latitude = device.object_mapping?.latitude?.toString() || undefined;
+
+    return {
+      category4S: CicDeviceCategory.LOCK_KEY,
+      siteId,
+      cicSiteId,
+      deviceSn: device.imei,
+      pushAt: new Date().toISOString(),
+      deviceProperties: {
+        deviceSn: device.imei,
+        deviceName: device.name,
+        lockType,
+        blnState,
+        locationType,
+        longitude,
+        latitude,
+      },
+    };
+  }
+}

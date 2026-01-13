@@ -21,7 +21,7 @@ export class McpService {
     source: TSource,
     mapper: McpAlertMapper<TSource>,
   ): Promise<void> {
-    const alerts = mapper.toAlert(source);
+    const alerts = await mapper.toAlert(source);
     if (!alerts.length) {
       return;
     }
@@ -51,7 +51,7 @@ export class McpService {
     if (!mapper.toAlertUpdate) {
       return;
     }
-    const updates = mapper.toAlertUpdate(source);
+    const updates = await mapper.toAlertUpdate(source);
     for (const update of updates) {
       if (!update.alertProperties.alertId) {
         continue;
@@ -87,7 +87,7 @@ export class McpService {
     if (!mapper.toAlertMedia) {
       return;
     }
-    const medias = mapper.toAlertMedia(source);
+    const medias = await mapper.toAlertMedia(source);
     if (!medias.length) {
       return;
     }
@@ -118,7 +118,7 @@ export class McpService {
     source: TSource,
     mapper: McpDeviceMapper<TSource>,
   ): Promise<void> {
-    const devices = mapper.toCreate(source);
+    const devices = await mapper.toCreate(source);
     if (!devices.length) {
       return;
     }
@@ -145,7 +145,7 @@ export class McpService {
     source: TSource,
     mapper: McpDeviceMapper<TSource>,
   ): Promise<void> {
-    const updates = mapper.toUpdate(source);
+    const updates = await mapper.toUpdate(source);
     for (const update of updates) {
       try {
         await this.cmpOAuthService.callApi(
@@ -177,7 +177,7 @@ export class McpService {
     source: TSource,
     mapper: McpDeviceMapper<TSource>,
   ): Promise<void> {
-    const deletions = mapper.toDelete(source);
+    const deletions = await mapper.toDelete(source);
     for (const deletion of deletions) {
       try {
         await this.cmpOAuthService.callApi(

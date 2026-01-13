@@ -1,4 +1,4 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsInt,
@@ -10,7 +10,10 @@ import {
   ValidateIf,
   IsNumber,
   MaxLength,
+  IsEnum,
+  IsNotEmpty,
 } from 'class-validator';
+import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 
 export class QueryWithPaginationDto {
   @ApiPropertyOptional({
@@ -43,21 +46,28 @@ export class QueryWithPaginationDto {
 }
 
 export class QueryWithSiteIdAndPaginationDto extends QueryWithPaginationDto {
-  @ApiPropertyOptional({
-    description: 'Site ID (at least one of siteId or cicSiteId is required)',
+  @ApiProperty({
+    description: 'Category 4S',
+    example: CicDeviceCategory.AI_MONITORING,
+  })
+  @IsNotEmpty()
+  @IsEnum(CicDeviceCategory)
+  category: CicDeviceCategory;
+
+  @ApiProperty({
+    description: 'Site ID',
     example: '1693279120646',
   })
-  @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.cicSiteId)
+  @IsNotEmpty()
   @IsString()
   @MaxLength(255)
-  siteId?: string;
+  siteId: string;
 
   @ApiPropertyOptional({
-    description:
-      'CIC Site ID (at least one of siteId or cicSiteId is required)',
+    description: 'CIC Site ID',
     example: 123456,
   })
-  @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.siteId)
+  @IsOptional()
   @Type(() => Number)
   @IsNumber()
   cicSiteId?: number;

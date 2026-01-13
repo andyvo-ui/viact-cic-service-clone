@@ -4,85 +4,109 @@ import { McpAlertMapper } from '../../mcp/interfaces/mcp-alert-mapper.interface'
 import {
   McpAlert,
   McpAlertMedia,
-  McpAlertMessage,
+  McpAlertUpdate,
 } from '../../mcp/interfaces/mcp-alert.interface';
 import {
   getAlertMessageFromEngine,
   getAlertMessageIdFromEngine,
 } from '../constants';
 import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
+import { CompanyService } from 'src/modules/company/services/company.service';
+import { McpAlertMessage } from 'src/modules/mcp/interfaces/mcp-alert-message.interface';
 
 @Injectable()
 export class AiCameraAlertMapper implements McpAlertMapper<
   Detection[] | Detection
 > {
-  toAlert(source: Detection[] | Detection): McpAlert[] {
+  constructor(private readonly companyService: CompanyService) {}
+
+  async toAlert(source: Detection[] | Detection): Promise<McpAlert[]> {
     const detections = Array.isArray(source) ? source : [source];
-    return detections.map((detection) => this.mapDetectionToAlert(detection));
+    const companyCodes = detections
+      .map(
+        (eventLog) =>
+          eventLog.company_code ??
+          eventLog.company?.company_code ??
+          eventLog.monitor?.company_code,
+      )
+      .filter((companyCode) => companyCode !== undefined);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+    return detections.map((detection) =>
+      this.mapDetectionToAlert(detection, companyMapping),
+    );
   }
 
-  toAlertMedia(source: Detection[] | Detection): McpAlertMedia[] {
+  async toAlertMedia(
+    source: Detection[] | Detection,
+  ): Promise<McpAlertMedia[]> {
     const detections = Array.isArray(source) ? source : [source];
+    const companyCodes = detections
+      .map(
+        (eventLog) =>
+          eventLog.company_code ??
+          eventLog.company?.company_code ??
+          eventLog.monitor?.company_code,
+      )
+      .filter((companyCode) => companyCode !== undefined);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+
     return detections
       .filter((detection) => Boolean(detection.video_url))
-      .map((detection) => ({
-        alertId: detection.id,
-        pushAt: new Date().toISOString(),
-        videoUrl: detection.video_url,
-        siteId:
+      .map((detection) => {
+        const siteId =
           detection.company?.company_code ||
           detection.monitor?.company_code ||
-          '',
-        cicSiteId: detection.company?.cic_site_id,
-        category4S: CicDeviceCategory.AI_MONITORING,
-        deviceSn: detection.monitor?.sn || detection.monitor_id || '',
-      }));
-  }
-
-  toAlertUpdate(source: Detection[] | Detection): McpAlert[] {
-    const detections = Array.isArray(source) ? source : [source];
-    return detections.map((detection) => {
-      const monitor = detection.monitor;
-      const company = detection.company;
-      const siteId = company?.company_code || monitor?.company_code || '';
-      const cicSiteId = company?.cic_site_id
-        ? Number(company.cic_site_id)
-        : undefined;
-      const deviceSn = detection.monitor_id;
-
-      return {
-        category4S: CicDeviceCategory.AI_MONITORING,
-        siteId,
-        cicSiteId,
-        deviceSn,
-        pushAt: new Date().toISOString(),
-        alertProperties: {
+          '';
+        return {
           alertId: detection.id,
-          alertType:
-            getAlertMessageIdFromEngine(detection.engine)?.toString() ||
-            detection.engine ||
-            'unknown',
-          alertLevel: 0,
-          alertStatus: 1,
-          alertMessage:
-            getAlertMessageFromEngine(detection.engine) ||
-            this.buildFallbackMessage(detection.engine),
-          alertTime: (detection.timestamp || new Date()).toISOString(),
-        },
-        additionalProperties: {
-          imageUrl: detection.image_url,
-          licensePlate: detection.license_plate,
-        },
-      };
-    });
+          pushAt: new Date().toISOString(),
+          videoUrl: detection.video_url,
+          siteId,
+          cicSiteId: companyMapping[siteId]?.cicSiteId,
+          category4S: CicDeviceCategory.AI_MONITORING,
+          deviceSn: detection.monitor_id,
+        };
+      });
   }
 
-  private mapDetectionToAlert(detection: Detection): McpAlert {
-    const monitor = detection.monitor;
-    const company = detection.company;
-    const siteId = company?.company_code || monitor?.company_code || '';
-    const cicSiteId = company?.cic_site_id;
-    const deviceSn = detection.monitor_id;
+  async toAlertUpdate(
+    source: Detection[] | Detection,
+  ): Promise<McpAlertUpdate[]> {
+    const detections = Array.isArray(source) ? source : [source];
+    const companyCodes = detections
+      .map(
+        (eventLog) =>
+          eventLog.company_code ??
+          eventLog.company?.company_code ??
+          eventLog.monitor?.company_code,
+      )
+      .filter((companyCode) => companyCode !== undefined);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+    return detections.map((detection) =>
+      this.mapDetectionToAlert(detection, companyMapping),
+    );
+  }
+
+  private mapDetectionToAlert(
+    detection: Detection,
+    companyMapping: { [key: string]: { siteId: string; cicSiteId?: number } },
+  ): McpAlert {
+    const siteId =
+      detection.company_code ??
+      detection.company?.company_code ??
+      detection.monitor?.company_code ??
+      '';
+    const cicSiteId = companyMapping[siteId]?.cicSiteId;
+    const deviceSn = detection.monitor_id || '';
     const alertType =
       getAlertMessageIdFromEngine(detection.engine)?.toString() ||
       detection.engine ||
@@ -92,7 +116,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
       getAlertMessageFromEngine(detection.engine) ||
       this.buildFallbackMessage(detection.engine);
 
-    const alertStatus = detection.approved === 'approved' ? 2 : 0;
+    const alertStatus = 0; // default: Unprocessed
     const alertLevel = 0; // default: Notification
 
     return {

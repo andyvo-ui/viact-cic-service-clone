@@ -11,6 +11,7 @@ import { MCPModule } from '../mcp/mcp.module';
 import { AiCameraAlertMapper } from './mappers/ai-camera-alert.mapper';
 import { Company } from '../company/models/company';
 import { AiCameraDeviceMapper } from './mappers/ai-camera-device.mapper';
+import { CompanyModule } from '../company/company.module';
 
 // 17 Safety monitoring system using Artificial Intelligence
 @Module({
@@ -18,6 +19,7 @@ import { AiCameraDeviceMapper } from './mappers/ai-camera-device.mapper';
     SequelizeModule.forFeature([Monitor, Detection, Company]),
     MessageQueueModule,
     MCPModule,
+    CompanyModule,
   ],
   controllers: [AiMonitoringController],
   providers: [

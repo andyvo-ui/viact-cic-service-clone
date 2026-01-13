@@ -11,11 +11,12 @@ import type {
   McpAlertAdditionalProperties,
   McpAlertProperties,
 } from '../../mcp/interfaces/mcp-alert.interface';
+import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 
 export class CicAiCameraAlertDto implements McpAlert {
-  @ApiProperty({ example: 'ai-monitoring' })
+  @ApiProperty({ example: CicDeviceCategory.AI_MONITORING })
   @IsString()
-  category4S: string;
+  category4S: CicDeviceCategory;
 
   @ApiProperty({
     description: 'Site ID',
@@ -37,7 +38,7 @@ export class CicAiCameraAlertDto implements McpAlert {
     description: 'Device Serial Number',
     example: 'ac0003a0551',
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
   deviceSn: string;
 

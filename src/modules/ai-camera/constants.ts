@@ -1,8 +1,4 @@
-export interface AlertMessage {
-  'en-HK': string;
-  'zh-HK': string;
-  'zh-CN': string;
-}
+import { McpAlertMessage } from '../mcp/interfaces/mcp-alert-message.interface';
 
 /**
  * Mapping from engine ID (string) to alert message ID (number)
@@ -192,7 +188,7 @@ export function getEngineIdFromAlertMessage(
   return ALERT_MESSAGE_TO_ENGINE_MAP[alertMessageId];
 }
 
-export const ALERT_MESSAGE_MAP: Record<number, AlertMessage> = {
+export const ALERT_MESSAGE_MAP: Record<number, McpAlertMessage> = {
   1: {
     'en-HK': 'Fatigued driving',
     'zh-HK': '疲勞駕駛',
@@ -280,6 +276,6 @@ export const ALERT_MESSAGE_MAP: Record<number, AlertMessage> = {
   },
 };
 
-export function getAlertMessageFromEngine(engine: string): AlertMessage {
+export function getAlertMessageFromEngine(engine: string): McpAlertMessage {
   return ALERT_MESSAGE_MAP[getAlertMessageIdFromEngine(engine)];
 }

@@ -1,10 +1,5 @@
 import { CicDeviceCategory } from '../enums/device-category.enum';
-
-export interface McpAlertMessage {
-  'en-HK': string;
-  'zh-HK': string;
-  'zh-CN': string;
-}
+import { McpAlertMessage } from './mcp-alert-message.interface';
 
 export interface McpBaseData {
   siteId: string;
@@ -42,7 +37,7 @@ export interface McpAlert extends McpBaseData {
 
 export interface McpAlertUpdate extends McpBaseData {
   pushAt?: string;
-  alertProperties: Partial<McpAlertProperties> & { alertId: string };
+  alertProperties: Partial<McpAlertProperties>;
   additionalProperties?: McpAlertAdditionalProperties;
 }
 

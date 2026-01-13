@@ -7,52 +7,71 @@ import {
   McpDeviceUpdate,
 } from '../../mcp/interfaces/mcp-device.interface';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
+import { CompanyService } from 'src/modules/company/services/company.service';
 
 @Injectable()
 export class AiCameraDeviceMapper implements McpDeviceMapper<
   Monitor[] | Monitor
 > {
-  toCreate(source: Monitor[] | Monitor): McpDevice[] {
+  constructor(private readonly companyService: CompanyService) {}
+
+  async toCreate(source: Monitor[] | Monitor): Promise<McpDevice[]> {
     const monitors = Array.isArray(source) ? source : [source];
-    return monitors.map((monitor) => ({
-      category4S: CicDeviceCategory.AI_MONITORING,
-      siteId: monitor.company_code,
-      cicSiteId: monitor.company?.cic_site_id,
-      deviceSn: monitor.id,
-      pushAt: new Date().toISOString(),
-      deviceProperties: {
-        deviceSn: monitor.id,
-        deviceName: monitor.name,
-        connectionUri: monitor.connection_uri,
-        location: monitor.location,
-      },
-    }));
+    const companyCodes = monitors.map((monitor) => monitor.company_code);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+
+    return monitors.map((monitor) =>
+      this.mapDeviceToMcpDevice(monitor, companyMapping),
+    );
   }
 
-  toUpdate(source: Monitor[] | Monitor): McpDeviceUpdate[] {
+  async toUpdate(source: Monitor[] | Monitor): Promise<McpDeviceUpdate[]> {
     const monitors = Array.isArray(source) ? source : [source];
-    return monitors.map((monitor) => ({
-      category4S: CicDeviceCategory.AI_MONITORING,
-      siteId: monitor.company_code,
-      cicSiteId: monitor.company?.cic_site_id,
-      deviceSn: monitor.id,
-      pushAt: new Date().toISOString(),
-      deviceProperties: {
-        deviceSn: monitor.id,
-        deviceName: monitor.name,
-        connectionUri: monitor.connection_uri,
-        location: monitor.location,
-      },
-    }));
+    const companyCodes = monitors.map((monitor) => monitor.company_code);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+
+    return monitors.map((monitor) =>
+      this.mapDeviceToMcpDevice(monitor, companyMapping),
+    );
   }
 
-  toDelete(source: Monitor[] | Monitor): McpDeviceDelete[] {
+  async toDelete(source: Monitor[] | Monitor): Promise<McpDeviceDelete[]> {
     const monitors = Array.isArray(source) ? source : [source];
-    return monitors.map((monitor) => ({
+    const companyCodes = monitors.map((monitor) => monitor.company_code);
+    const companyMapping =
+      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
+        companyCodes,
+      );
+    return monitors.map((monitor) =>
+      this.mapDeviceToMcpDevice(monitor, companyMapping),
+    );
+  }
+
+  private mapDeviceToMcpDevice(
+    device: Monitor,
+    companyMapping: { [key: string]: { siteId: string; cicSiteId?: number } },
+  ): McpDevice {
+    const siteId = device.company_code;
+    const cicSiteId = companyMapping[siteId]?.cicSiteId;
+
+    return {
       category4S: CicDeviceCategory.AI_MONITORING,
-      siteId: monitor.company_code,
-      cicSiteId: monitor.company?.cic_site_id,
-      deviceSn: monitor.id,
-    }));
+      siteId,
+      cicSiteId,
+      deviceSn: device.id,
+      pushAt: new Date().toISOString(),
+      deviceProperties: {
+        deviceSn: device.id,
+        deviceName: device.name,
+        connectionUri: device.connection_uri,
+        location: device.location,
+      },
+    };
   }
 }
