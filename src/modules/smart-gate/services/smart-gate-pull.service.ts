@@ -5,12 +5,9 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { Op, WhereOptions } from 'sequelize';
+import { WhereOptions } from 'sequelize';
 import { InjectModel } from '@nestjs/sequelize';
-import { PaginationResponseDto } from '../../../common/dto/pagination-response.dto';
 import { PaginationService } from '../../../common/services/pagination.service';
-import { CicSmartGateAlertDto } from '../dto/cic-ai-smart-gate-alert.dto';
-import { QueryWithSiteIdAndTimeAndPaginationDto } from '../../../common/dto/pagination-query.dto';
 import { SmartGateEventLog } from '../entities/smart-gate-event-log.entity';
 import { SmartGateDevice } from '../entities/smart-gate-device.entity';
 import { SmartGateDeviceMapper } from '../mappers/smart-gate-device.mapper';
@@ -34,61 +31,6 @@ export class SmartGatePullService implements DeviceFetchService {
     private readonly smartGateAlertMapper: SmartGateAlertMapper,
     private readonly smartGateDeviceMapper: SmartGateDeviceMapper,
   ) {}
-
-  /**
-   * Query Alerts
-   * @param query Query parameters
-   * @returns Pagination response of CIC Alert DTOs
-   */
-  async queryAlerts(
-    query: QueryWithSiteIdAndTimeAndPaginationDto,
-  ): Promise<PaginationResponseDto<CicSmartGateAlertDto>> {
-    try {
-      const { siteId, pageSize, pageNum, startTime, endTime } = query;
-      const whereClause: Record<string, unknown> = {};
-      if (startTime || endTime) {
-        const timestampCondition: Record<string | symbol, unknown> = {};
-        if (startTime) {
-          timestampCondition[Op.gte as unknown as string] = startTime;
-        }
-
-        if (endTime) {
-          timestampCondition[Op.lte as unknown as string] = endTime;
-        }
-        whereClause.timestamp = timestampCondition;
-      }
-
-      const { count, rows } =
-        await this.smartGateEventLogRepository.findAndCountAll({
-          where: whereClause,
-          order: [['timestamp', 'DESC']],
-          limit: pageSize,
-          offset: (pageNum - 1) * pageSize,
-          include: [
-            {
-              model: SmartGateDevice,
-              as: 'device',
-              where: {
-                company_code: siteId,
-              },
-              attributes: ['id', 'company_code', 'sn', 'imei'],
-            },
-          ],
-        });
-
-      const list = await this.smartGateAlertMapper.toAlert(rows);
-
-      return {
-        list,
-        totalCount: count,
-        pageSize: query.pageSize,
-        pageNum: query.pageNum,
-      };
-    } catch (error) {
-      this.logger.error(`Error queryAiCameraAlerts: ${error}`);
-      throw error;
-    }
-  }
 
   // Device fetch implementations for Device-004/005
   getCategory(): CicDeviceCategory {
