@@ -8,6 +8,7 @@ import {
 } from '../../mcp/interfaces/mcp-device.interface';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { CompanyService } from 'src/modules/company/services/company.service';
+import { encodeDeviceSn } from 'src/modules/device/device.utils';
 
 @Injectable()
 export class AiCameraDeviceMapper implements McpDeviceMapper<
@@ -59,15 +60,16 @@ export class AiCameraDeviceMapper implements McpDeviceMapper<
   ): McpDevice {
     const siteId = device.company_code;
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
+    const deviceSn = encodeDeviceSn(CicDeviceCategory.AI_MONITORING, device.id);
 
     return {
       category4S: CicDeviceCategory.AI_MONITORING,
       siteId,
       cicSiteId,
-      deviceSn: device.id,
+      deviceSn,
       pushAt: new Date().toISOString(),
       deviceProperties: {
-        deviceSn: device.id,
+        deviceSn,
         deviceName: device.name,
         connectionUri: device.connection_uri,
         location: device.location,

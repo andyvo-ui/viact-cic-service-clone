@@ -26,6 +26,7 @@ import { PermitModule } from './modules/permit/permit.module';
 import { CommonModule } from './common/modules/common.module';
 import { GasSensorsModule } from './modules/gas-sensors/gas-sensors.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { DeviceModule } from './modules/device/device.module';
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { AuthModule } from './modules/auth/auth.module';
     PermitModule,
     GasSensorsModule,
     AuthModule,
+    DeviceModule,
   ],
   controllers: [AppController],
   providers: [

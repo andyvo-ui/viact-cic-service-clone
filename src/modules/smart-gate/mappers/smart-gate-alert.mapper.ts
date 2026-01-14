@@ -8,6 +8,7 @@ import { getAlertMessageFromSmartGate } from '../constants';
 import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 import { ISmartGateEventLog } from '../entities/smart-gate-event-log.entity';
 import { CompanyService } from 'src/modules/company/services/company.service';
+import { encodeDeviceSn } from 'src/modules/device/device.utils';
 
 @Injectable()
 export class SmartGateAlertMapper implements McpAlertMapper<
@@ -49,7 +50,10 @@ export class SmartGateAlertMapper implements McpAlertMapper<
   ): McpAlert {
     const siteId = eventLog.company_code;
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
-    const deviceSn = eventLog.device_id;
+    const deviceSn = encodeDeviceSn(
+      CicDeviceCategory.LOCK_KEY,
+      eventLog.device_id,
+    );
     const alertType = eventLog.inout_type;
 
     const alertMessage = getAlertMessageFromSmartGate(eventLog);

@@ -1,21 +1,28 @@
 import { SmartGateAlertMapper } from './../mappers/smart-gate-alert.mapper';
-import { Injectable, Logger } from '@nestjs/common';
-import { CicAiSmartGateDto } from '../dto/cic-ai-smart-gate-device.dto';
-import { Op } from 'sequelize';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { Op, WhereOptions } from 'sequelize';
 import { InjectModel } from '@nestjs/sequelize';
 import { PaginationResponseDto } from '../../../common/dto/pagination-response.dto';
 import { PaginationService } from '../../../common/services/pagination.service';
 import { CicSmartGateAlertDto } from '../dto/cic-ai-smart-gate-alert.dto';
-import {
-  QueryWithSiteIdAndPaginationDto,
-  QueryWithSiteIdAndTimeAndPaginationDto,
-} from '../../../common/dto/pagination-query.dto';
+import { QueryWithSiteIdAndTimeAndPaginationDto } from '../../../common/dto/pagination-query.dto';
 import { SmartGateEventLog } from '../entities/smart-gate-event-log.entity';
 import { SmartGateDevice } from '../entities/smart-gate-device.entity';
 import { SmartGateDeviceMapper } from '../mappers/smart-gate-device.mapper';
+import { DeviceFetchService } from '../../device/device-fetch.service';
+import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
+import { QueryDevicesDto } from '../../device/dto/device-query.dto';
+import { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
+import type { PaginationResult } from '../../../common/services/pagination.service';
+import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
 
 @Injectable()
-export class SmartGatePullService {
+export class SmartGatePullService implements DeviceFetchService {
   private readonly logger = new Logger(SmartGatePullService.name);
 
   constructor(
@@ -27,54 +34,6 @@ export class SmartGatePullService {
     private readonly smartGateAlertMapper: SmartGateAlertMapper,
     private readonly smartGateDeviceMapper: SmartGateDeviceMapper,
   ) {}
-
-  /**
-   * Query devices
-   * @param query Query parameters
-   * @returns Pagination response of CIC Device DTOs
-   */
-  async queryDevices(
-    query: QueryWithSiteIdAndPaginationDto,
-  ): Promise<PaginationResponseDto<CicAiSmartGateDto>> {
-    try {
-      const { siteId, pageSize, pageNum } = query;
-      const whereClause: Record<string, unknown> = {};
-
-      if (siteId) {
-        whereClause.company_code = siteId;
-      }
-
-      const { count, rows } =
-        await this.smartGateDeviceRepository.findAndCountAll({
-          where: whereClause,
-          order: [['created_at', 'DESC']],
-          limit: pageSize,
-          offset: (pageNum - 1) * pageSize,
-          attributes: [
-            'id',
-            'company_code',
-            'sn',
-            'name',
-            'connection_uri',
-            'location',
-            'description',
-            'created_at',
-          ],
-        });
-
-      const list = await this.smartGateDeviceMapper.toCreate(rows);
-
-      return {
-        list,
-        totalCount: count,
-        pageSize: pageSize,
-        pageNum: pageNum,
-      };
-    } catch (error) {
-      this.logger.error(`Error queryDevices: ${error}`);
-      throw error;
-    }
-  }
 
   /**
    * Query Alerts
@@ -129,5 +88,63 @@ export class SmartGatePullService {
       this.logger.error(`Error queryAiCameraAlerts: ${error}`);
       throw error;
     }
+  }
+
+  // Device fetch implementations for Device-004/005
+  getCategory(): CicDeviceCategory {
+    return CicDeviceCategory.LOCK_KEY;
+  }
+
+  async getDevices(
+    query: QueryDevicesDto,
+  ): Promise<PaginationResult<McpDevice>> {
+    const additionalWhere: WhereOptions = {};
+    if (query.siteId) {
+      additionalWhere.company_code = query.siteId;
+    } else if (query.cicSiteId) {
+      additionalWhere.company_code = numberToStringBidirectional(
+        query.cicSiteId,
+      );
+    } else {
+      throw new BadRequestException('Either siteId or cicSiteId is required');
+    }
+
+    if (query.deviceSn) {
+      additionalWhere.imei = query.deviceSn;
+    }
+
+    const pagination =
+      await this.paginationService.paginateWithDto<SmartGateDevice>(
+        this.smartGateDeviceRepository,
+        query,
+        additionalWhere,
+        ['updated_at', 'DESC'],
+        'updated_at',
+      );
+
+    const list: McpDevice[] = await this.smartGateDeviceMapper.toCreate(
+      pagination.list,
+    );
+
+    return {
+      ...pagination,
+      list,
+    };
+  }
+
+  async getDeviceBySn(deviceSn: string): Promise<McpDevice> {
+    const record = await this.smartGateDeviceRepository.findOne({
+      where: { imei: deviceSn },
+    });
+
+    if (!record) {
+      throw new NotFoundException(
+        `Lock and Key device with SN ${deviceSn} not found`,
+      );
+    }
+
+    const [device] = await this.smartGateDeviceMapper.toCreate(record);
+
+    return device;
   }
 }

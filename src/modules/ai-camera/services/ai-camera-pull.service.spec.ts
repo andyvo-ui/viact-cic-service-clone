@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/sequelize';
-import { AiMonitoringService } from './ai-camera.service';
+import { AiMonitoringPullService } from './ai-camera-pull.service';
 import { Monitor } from '../entities/monitor.entity';
 import Detection from '../entities/detection.entity';
 import { PaginationService } from '../../../common/services/pagination.service';
@@ -12,6 +12,7 @@ import { QueryWithSiteIdAndTimeAndPaginationDto } from '../../../common/dto/pagi
 import { QueryAiCameraMeasurementsDto } from '../dto/query-ai-camera-measurements.dto';
 import { QueryAiCameraAlertHandlingStatusDto } from '../dto/query-ai-camera-alert-handling-status.dto';
 import { AiCameraAlertMapper } from '../mappers/ai-camera-alert.mapper';
+import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 
 type MockRepo = {
   findAll: jest.Mock;
@@ -20,7 +21,7 @@ type MockRepo = {
 };
 
 describe('AiMonitoringService (pull)', () => {
-  let pullService: AiMonitoringService;
+  let pullService: AiMonitoringPullService;
   let mockMonitorRepository: MockRepo;
   let mockDetectionRepository: MockRepo;
   let mockMapper: jest.Mocked<AiCameraAlertMapper>;
@@ -91,7 +92,7 @@ describe('AiMonitoringService (pull)', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        AiMonitoringService,
+        AiMonitoringPullService,
         PaginationService,
         {
           provide: getModelToken(Monitor),
@@ -108,12 +109,13 @@ describe('AiMonitoringService (pull)', () => {
       ],
     }).compile();
 
-    pullService = module.get<AiMonitoringService>(AiMonitoringService);
+    pullService = module.get<AiMonitoringPullService>(AiMonitoringPullService);
   });
 
   describe('pull service queries', () => {
     it('returns device pagination', async () => {
       const query: QueryAiCamerasDto = {
+        category4S: CicDeviceCategory.AI_MONITORING,
         siteId: 'site-123',
         cicSiteId: 0,
         machineType: undefined,
@@ -126,7 +128,7 @@ describe('AiMonitoringService (pull)', () => {
         rows: [mockMonitor],
       });
 
-      const result = await pullService.queryAiCameras(query);
+      const result = await pullService.getDevices(query);
       expect(result.totalCount).toBe(1);
       expect(result.list[0]).toBeInstanceOf(CicAiCameraDto);
     });

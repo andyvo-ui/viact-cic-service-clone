@@ -13,6 +13,7 @@ import {
 import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 import { CompanyService } from 'src/modules/company/services/company.service';
 import { McpAlertMessage } from 'src/modules/mcp/interfaces/mcp-alert-message.interface';
+import { encodeDeviceSn } from 'src/modules/device/device.utils';
 
 @Injectable()
 export class AiCameraAlertMapper implements McpAlertMapper<
@@ -70,7 +71,10 @@ export class AiCameraAlertMapper implements McpAlertMapper<
           siteId,
           cicSiteId: companyMapping[siteId]?.cicSiteId,
           category4S: CicDeviceCategory.AI_MONITORING,
-          deviceSn: detection.monitor_id,
+          deviceSn: encodeDeviceSn(
+            CicDeviceCategory.AI_MONITORING,
+            detection.monitor_id,
+          ),
         };
       });
   }
@@ -106,7 +110,10 @@ export class AiCameraAlertMapper implements McpAlertMapper<
       detection.monitor?.company_code ??
       '';
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
-    const deviceSn = detection.monitor_id || '';
+    const deviceSn = encodeDeviceSn(
+      CicDeviceCategory.AI_MONITORING,
+      detection.monitor_id,
+    );
     const alertType =
       getAlertMessageIdFromEngine(detection.engine)?.toString() ||
       detection.engine ||

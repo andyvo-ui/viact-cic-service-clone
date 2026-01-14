@@ -1,9 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { CicAiCameraDto } from '../dto/cic-ai-camera.dto';
-import { Op } from 'sequelize';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { Op, WhereOptions } from 'sequelize';
 import { Monitor } from '../entities/monitor.entity';
 import { InjectModel } from '@nestjs/sequelize';
-import { QueryAiCamerasDto } from '../dto/query-ai-cameras.dto';
 import { PaginationResponseDto } from '../../../common/dto/pagination-response.dto';
 import { PaginationService } from '../../../common/services/pagination.service';
 import { CicAiCameraMeasurementDto } from '../dto/cic-ai-camera-measurement.dto';
@@ -18,10 +16,16 @@ import { CicAiCameraAlertHandlingStatusDto } from '../dto/cic-ai-camera-alert-ha
 import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
 import { AiCameraAlertMapper } from '../mappers/ai-camera-alert.mapper';
 import { Company } from '../../company/models/company';
+import { DeviceFetchService } from '../../device/device-fetch.service';
+import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
+import { QueryDevicesDto } from '../../device/dto/device-query.dto';
+import { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
+import type { PaginationResult } from '../../../common/services/pagination.service';
+import { AiCameraDeviceMapper } from '../mappers/ai-camera-device.mapper';
 
 @Injectable()
-export class AiMonitoringService {
-  private readonly logger = new Logger(AiMonitoringService.name);
+export class AiMonitoringPullService implements DeviceFetchService {
+  private readonly logger = new Logger(AiMonitoringPullService.name);
 
   constructor(
     @InjectModel(Monitor)
@@ -30,60 +34,8 @@ export class AiMonitoringService {
     private readonly detectionRepository: typeof Detection,
     private readonly paginationService: PaginationService,
     private readonly aiCameraAlertMapper: AiCameraAlertMapper,
+    private readonly aiCameraDeviceMapper: AiCameraDeviceMapper,
   ) {}
-
-  /**
-   * Query AI cameras
-   * @param query Query parameters
-   * @returns Pagination response of CIC AI camera DTOs
-   */
-  async queryAiCameras(
-    query: QueryAiCamerasDto,
-  ): Promise<PaginationResponseDto<CicAiCameraDto>> {
-    try {
-      const { siteId, cicSiteId, pageSize, pageNum } = query;
-      const whereClause: Record<string, unknown> = {};
-
-      if (siteId) {
-        whereClause.company_code =
-          siteId || numberToStringBidirectional(cicSiteId ?? 0);
-      }
-
-      // Note: machineType is not used for now
-      // if (machineType) {
-      //   whereClause.machine_type = machineType;
-      // }
-
-      const { count, rows } = await this.monitorRepository.findAndCountAll({
-        where: whereClause,
-        order: [['created_at', 'DESC']],
-        limit: pageSize,
-        offset: (pageNum - 1) * pageSize,
-        attributes: [
-          'id',
-          'company_code',
-          'sn',
-          'name',
-          'connection_uri',
-          'location',
-          'description',
-          'created_at',
-        ],
-      });
-
-      const list = rows.map((monitor) => CicAiCameraDto.fromEntity(monitor));
-
-      return {
-        list,
-        totalCount: count,
-        pageSize: pageSize,
-        pageNum: pageNum,
-      };
-    } catch (error) {
-      this.logger.error(`Error queryDevices: ${error}`);
-      throw error;
-    }
-  }
 
   /**
    * Query AI camera measurements
@@ -259,5 +211,59 @@ export class AiMonitoringService {
       this.logger.error(`Error queryAiCameraAlertHandlingStatus: ${error}`);
       throw error;
     }
+  }
+
+  // Device fetch implementations for Device-004/005
+  getCategory(): CicDeviceCategory {
+    return CicDeviceCategory.AI_MONITORING;
+  }
+
+  async getDevices(
+    query: QueryDevicesDto,
+  ): Promise<PaginationResult<McpDevice>> {
+    const additionalWhere: WhereOptions = {};
+    if (query.siteId) {
+      additionalWhere.company_code = query.siteId;
+    } else if (query.cicSiteId) {
+      additionalWhere.company_code = numberToStringBidirectional(
+        query.cicSiteId,
+      );
+    } else {
+      throw new BadRequestException('Either siteId or cicSiteId is required');
+    }
+
+    if (query.deviceSn) {
+      additionalWhere.id = query.deviceSn;
+    }
+
+    const pagination = await this.paginationService.paginateWithDto<Monitor>(
+      this.monitorRepository,
+      query,
+      additionalWhere,
+      ['updated_at', 'DESC'],
+      'updated_at',
+    );
+    const list: McpDevice[] = await this.aiCameraDeviceMapper.toCreate(
+      pagination.list,
+    );
+
+    return {
+      ...pagination,
+      list,
+    };
+  }
+
+  async getDeviceBySn(deviceSn: string): Promise<McpDevice> {
+    const record = await this.monitorRepository.findOne({
+      where: { id: deviceSn },
+    });
+
+    if (!record) {
+      throw new Error(`AI Monitoring device with SN ${deviceSn} not found`);
+    }
+
+    const [device] = await this.aiCameraDeviceMapper.toCreate(record);
+
+    return device;
   }
 }

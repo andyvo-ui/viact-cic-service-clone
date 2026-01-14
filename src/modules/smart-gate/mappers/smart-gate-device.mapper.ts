@@ -8,6 +8,7 @@ import {
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { ISmartGateDevice } from '../entities/smart-gate-device.entity';
 import { CompanyService } from 'src/modules/company/services/company.service';
+import { encodeDeviceSn } from 'src/modules/device/device.utils';
 
 @Injectable()
 export class SmartGateDeviceMapper implements McpDeviceMapper<
@@ -24,7 +25,6 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
         companyCodes,
       );
-
     return devices.map((device) =>
       this.mapDeviceToMcpDevice(device, companyMapping),
     );
@@ -67,6 +67,7 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
   ): McpDevice {
     const siteId = device.company_code;
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
+    const deviceSn = encodeDeviceSn(CicDeviceCategory.LOCK_KEY, device.imei);
     const lockType = 5; // other lock
     const blnState = 3; // idle
     const locationType = 1; // gps
@@ -77,10 +78,10 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
       category4S: CicDeviceCategory.LOCK_KEY,
       siteId,
       cicSiteId,
-      deviceSn: device.imei,
+      deviceSn,
       pushAt: new Date().toISOString(),
       deviceProperties: {
-        deviceSn: device.imei,
+        deviceSn,
         deviceName: device.name,
         lockType,
         blnState,

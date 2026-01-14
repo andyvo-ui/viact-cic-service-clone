@@ -26,5 +26,6 @@ import { SmartGatePullService } from './services/smart-gate-pull.service';
     SmartGateAlertMapper,
     SmartGateDeviceMapper,
   ],
+  exports: [SmartGatePullService],
 })
 export class SmartGateModule {}

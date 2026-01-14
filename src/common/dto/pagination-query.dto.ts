@@ -52,7 +52,7 @@ export class QueryWithSiteIdAndPaginationDto extends QueryWithPaginationDto {
   })
   @IsNotEmpty()
   @IsEnum(CicDeviceCategory)
-  category: CicDeviceCategory;
+  category4S: CicDeviceCategory;
 
   @ApiProperty({
     description: 'Site ID',

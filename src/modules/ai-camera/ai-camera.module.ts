@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AiMonitoringController } from './controllers/ai-camera.controller';
-import { AiMonitoringService } from './services/ai-camera.service';
+import { AiMonitoringPullService } from './services/ai-camera-pull.service';
 import { AiMonitoringPushService } from './services/ai-camera-push.service';
 import { PaginationService } from '../../common/services/pagination.service';
 import { Monitor } from './entities/monitor.entity';
@@ -21,13 +20,13 @@ import { CompanyModule } from '../company/company.module';
     MCPModule,
     CompanyModule,
   ],
-  controllers: [AiMonitoringController],
   providers: [
-    AiMonitoringService,
+    AiMonitoringPullService,
     AiMonitoringPushService,
     PaginationService,
     AiCameraAlertMapper,
     AiCameraDeviceMapper,
   ],
+  exports: [AiMonitoringPullService],
 })
 export class AiMonitoringModule {}
