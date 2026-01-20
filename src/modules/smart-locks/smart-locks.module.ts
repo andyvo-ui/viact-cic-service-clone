@@ -1,15 +1,17 @@
 import { Module } from '@nestjs/common';
 import { SequelizeModule } from '@nestjs/sequelize';
-import { SmartLocksService } from './services/smart-locks.service';
-import { SmartLocksController } from './smart-locks.controller';
+import { MessageQueueModule } from '../message-queue/message-queue.module';
+import { MCPModule } from '../mcp/mcp.module';
 import { SmartLockDeviceInfo } from './entities/smart_lock_device_info.entity';
 import { SmartLockAlarmEvent } from './entities/smart_lock_alarm_event.entity';
 import { SmartLockEventLogs } from './entities/smart_lock_event_logs.entity';
 import { SmartLockCardMapping } from './entities/smart_lock_card_mapping.entity';
-import { TransformerService } from '../../common/services/transformer.service';
+import { SmartLockPushService } from './services/smart-lock-push.service';
+import { SmartLockPullService } from './services/smart-lock-pull.service';
+import { SmartLockAlertMapper } from './mappers/smart-lock-alert.mapper';
+import { SmartLockDeviceMapper } from './mappers/smart-lock-device.mapper';
 import { PaginationService } from '../../common/services/pagination.service';
-import { MessageQueueModule } from '../message-queue/message-queue.module';
-import { MCPModule } from '../mcp/mcp.module';
+import { CompanyModule } from '../company/company.module';
 
 @Module({
   imports: [
@@ -19,11 +21,17 @@ import { MCPModule } from '../mcp/mcp.module';
       SmartLockEventLogs,
       SmartLockCardMapping,
     ]),
-    MessageQueueModule.forRoot(),
+    MessageQueueModule,
     MCPModule,
+    CompanyModule,
   ],
-  controllers: [SmartLocksController],
-  providers: [SmartLocksService, TransformerService, PaginationService],
-  exports: [SmartLocksService],
+  providers: [
+    SmartLockPushService,
+    SmartLockPullService,
+    SmartLockAlertMapper,
+    SmartLockDeviceMapper,
+    PaginationService,
+  ],
+  exports: [SmartLockPullService],
 })
 export class SmartLocksModule {}

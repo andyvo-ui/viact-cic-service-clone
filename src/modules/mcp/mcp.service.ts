@@ -32,7 +32,7 @@ export class McpService {
         McpLogAction.CREATE,
         McpLogResource.ALERT,
       );
-    } catch (error) {
+    } catch (error: unknown) {
       await this.logDataGroupedBySite(
         alerts,
         McpLogAction.CREATE,
@@ -67,7 +67,7 @@ export class McpService {
           McpLogAction.UPDATE,
           McpLogResource.ALERT,
         );
-      } catch (error) {
+      } catch (error: unknown) {
         await this.logDataGroupedBySite(
           [update],
           McpLogAction.UPDATE,
@@ -102,7 +102,7 @@ export class McpService {
         McpLogAction.CREATE,
         McpLogResource.ALERT_MEDIA,
       );
-    } catch (error) {
+    } catch (error: unknown) {
       await this.logDataGroupedBySite(
         medias,
         McpLogAction.CREATE,
@@ -129,7 +129,7 @@ export class McpService {
         McpLogAction.CREATE,
         McpLogResource.DEVICE,
       );
-    } catch (error) {
+    } catch (error: unknown) {
       await this.logDataGroupedBySite(
         devices,
         McpLogAction.CREATE,
@@ -160,7 +160,7 @@ export class McpService {
           McpLogAction.UPDATE,
           McpLogResource.DEVICE,
         );
-      } catch (error) {
+      } catch (error: unknown) {
         await this.logDataGroupedBySite(
           [update],
           McpLogAction.UPDATE,
@@ -192,7 +192,7 @@ export class McpService {
           McpLogAction.DELETE,
           McpLogResource.DEVICE,
         );
-      } catch (error) {
+      } catch (error: unknown) {
         await this.logDataGroupedBySite(
           [deletion],
           McpLogAction.DELETE,
@@ -225,7 +225,7 @@ export class McpService {
     );
 
     await Promise.all(
-      Object.entries(grouped).map(async ([_, group]) => {
+      Object.entries(grouped).map(async ([, group]) => {
         await this.mcpLogService.log({
           timestamp: new Date().toISOString(),
           action,

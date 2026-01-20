@@ -1,3 +1,5 @@
+import { AlertLevel } from 'src/modules/gas-sensors/constants/alert-type.constant';
+
 /**
  * Alert Type Constants for Smart Locks
  * Based on CIC documentation: 19.7HW-ELK-007
@@ -12,16 +14,6 @@ export enum AlertType {
   OPEN_COVER_MAIN_UNIT = 7, // Open the cover of the main unit
   MOTOR_ABNORMALITY = 8, // Motor abnormality
   OTHERS = 9, // others
-}
-
-/**
- * Alert Level Constants
- * Based on CIC documentation
- */
-export enum AlertLevel {
-  NOTIFICATION = 0, // Notification
-  MAJOR = 1, // Major
-  CRITICAL = 2, // Critical
 }
 
 /**
@@ -169,5 +161,6 @@ export function mapAlarmTypeToAlertType(
 export function getAlertLevel(alertType: number): number {
   // Default to NOTIFICATION (0) as per CIC docs
   // Can be customized based on business logic
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return AlertLevel.NOTIFICATION;
 }

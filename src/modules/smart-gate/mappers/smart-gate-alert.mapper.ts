@@ -50,8 +50,9 @@ export class SmartGateAlertMapper implements McpAlertMapper<
   ): McpAlert {
     const siteId = eventLog.company_code;
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
+    // we encode device sn with smart-gate category
     const deviceSn = encodeDeviceSn(
-      CicDeviceCategory.LOCK_KEY,
+      CicDeviceCategory.SMART_GATE,
       eventLog.device_id,
     );
     const alertType = eventLog.inout_type;
@@ -62,7 +63,8 @@ export class SmartGateAlertMapper implements McpAlertMapper<
     const alertLevel = 0; // default: Notification
 
     return {
-      category4S: CicDeviceCategory.AI_MONITORING,
+      // because CIC does not support smart-gate category, we need to set category4S to others
+      category4S: CicDeviceCategory.OTHERS,
       siteId,
       cicSiteId,
       deviceSn,

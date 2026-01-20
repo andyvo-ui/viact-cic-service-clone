@@ -95,5 +95,22 @@ export default registerAs('rabbitmq', () => ({
         process.env.CIC_SMART_GATE_DEVICE_LOG_DELETED_ROUTING_KEY ||
         'smart_gate.devices.deleted',
     },
+    smartLock: {
+      alert_created:
+        process.env.CIC_SMART_LOCK_ALERT_CREATED_ROUTING_KEY ||
+        'smart_lock.alerts.created',
+      alert_updated:
+        process.env.CIC_SMART_LOCK_ALERT_UPDATED_ROUTING_KEY ||
+        'smart_lock.alerts.updated',
+      device_created:
+        process.env.CIC_SMART_LOCK_DEVICE_CREATED_ROUTING_KEY ||
+        'smart_lock.devices.created',
+      device_updated:
+        process.env.CIC_SMART_LOCK_DEVICE_UPDATED_ROUTING_KEY ||
+        'smart_lock.devices.updated',
+      device_deleted:
+        process.env.CIC_SMART_LOCK_DEVICE_DELETED_ROUTING_KEY ||
+        'smart_lock.devices.deleted',
+    },
   },
 }));

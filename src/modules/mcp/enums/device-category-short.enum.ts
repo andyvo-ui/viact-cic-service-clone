@@ -10,4 +10,5 @@ export const CATEGORY_SHORT_CODE_MAP: Record<CicDeviceCategory, string> = {
   [CicDeviceCategory.SCAFFOLD_COUPLER]: 'SC',
   [CicDeviceCategory.MEWP]: 'MW',
   [CicDeviceCategory.OTHERS]: 'OT',
+  [CicDeviceCategory.SMART_GATE]: 'SG',
 };

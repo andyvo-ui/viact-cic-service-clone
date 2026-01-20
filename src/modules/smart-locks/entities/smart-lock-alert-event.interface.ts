@@ -4,7 +4,7 @@
  * Mapping from SmartLockAlarmEvent entity
  */
 export interface SmartLockAlertEvent {
-  id?: string;
+  id: string;
   asset_id: string; // Device SN
   company_code: string; // Site ID
   gateway_id?: string | null;

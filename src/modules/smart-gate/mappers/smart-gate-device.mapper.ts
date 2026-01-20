@@ -54,10 +54,12 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
         companyCodes,
       );
     return devices.map((device) => ({
-      category4S: CicDeviceCategory.LOCK_KEY,
+      // because CIC does not support smart-gate category, we need to set category4S to others
+      category4S: CicDeviceCategory.OTHERS,
       siteId: device.company_code,
       cicSiteId: companyMapping[device.company_code]?.cicSiteId,
-      deviceSn: device.imei,
+      // we encode device sn with smart-gate category
+      deviceSn: encodeDeviceSn(CicDeviceCategory.SMART_GATE, device.imei),
     }));
   }
 
@@ -67,7 +69,8 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
   ): McpDevice {
     const siteId = device.company_code;
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
-    const deviceSn = encodeDeviceSn(CicDeviceCategory.LOCK_KEY, device.imei);
+    // we encode device sn with smart-gate category
+    const deviceSn = encodeDeviceSn(CicDeviceCategory.SMART_GATE, device.imei);
     const lockType = 5; // other lock
     const blnState = 3; // idle
     const locationType = 1; // gps
@@ -75,7 +78,8 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
     const latitude = device.object_mapping?.latitude?.toString() || undefined;
 
     return {
-      category4S: CicDeviceCategory.LOCK_KEY,
+      // because CIC does not support smart-gate category, we need to set category4S to others
+      category4S: CicDeviceCategory.OTHERS,
       siteId,
       cicSiteId,
       deviceSn,

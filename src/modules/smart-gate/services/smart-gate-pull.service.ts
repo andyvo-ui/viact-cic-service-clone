@@ -32,11 +32,6 @@ export class SmartGatePullService implements DeviceFetchService {
     private readonly smartGateDeviceMapper: SmartGateDeviceMapper,
   ) {}
 
-  // Device fetch implementations for Device-004/005
-  getCategory(): CicDeviceCategory {
-    return CicDeviceCategory.LOCK_KEY;
-  }
-
   async getDevices(
     query: QueryDevicesDto,
   ): Promise<PaginationResult<McpDevice>> {

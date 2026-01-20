@@ -8,4 +8,5 @@ export enum CicDeviceCategory {
   SCAFFOLD_COUPLER = 'scaffold-coupler',
   MEWP = 'mewp',
   OTHERS = 'others',
+  SMART_GATE = 'smart-gate',
 }

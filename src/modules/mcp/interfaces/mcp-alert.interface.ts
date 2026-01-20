@@ -27,6 +27,14 @@ export interface McpAlertAdditionalProperties {
   processTime?: string;
   processPerson?: string;
   processRemarks?: string;
+  gatewayId?: string | null;
+  longitude?: number | string | null;
+  latitude?: number | string | null;
+  speed?: number | null;
+  mileage?: number | null;
+  cells?: string | null;
+  description?: string | null;
+  fileIndex?: string | null;
 }
 
 export interface McpAlert extends McpBaseData {

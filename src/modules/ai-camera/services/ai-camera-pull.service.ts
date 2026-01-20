@@ -27,11 +27,6 @@ export class AiMonitoringPullService implements DeviceFetchService {
     private readonly aiCameraDeviceMapper: AiCameraDeviceMapper,
   ) {}
 
-  // Device fetch implementations for Device-004/005
-  getCategory(): CicDeviceCategory {
-    return CicDeviceCategory.AI_MONITORING;
-  }
-
   async getDevices(
     query: QueryDevicesDto,
   ): Promise<PaginationResult<McpDevice>> {

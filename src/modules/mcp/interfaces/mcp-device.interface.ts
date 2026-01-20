@@ -10,6 +10,7 @@ export interface McpDeviceProperties {
   blnState?: number;
   longitude?: string;
   latitude?: string;
+  description?: string;
   locationDesc?: string;
   remarks?: string;
   locationUrl?: string;
