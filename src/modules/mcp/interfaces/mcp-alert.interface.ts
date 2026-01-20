@@ -35,6 +35,35 @@ export interface McpAlertAdditionalProperties {
   cells?: string | null;
   description?: string | null;
   fileIndex?: string | null;
+  battery?: number | null;
+  heartRate?: number | null;
+  temperature?: number | null;
+  bloodOxygen?: number | null;
+  bloodPressureSystolic?: number | null;
+  bloodPressureDiastolic?: number | null;
+  stepCount?: number | null;
+  calorie?: number | null;
+  distanceTravel?: number | null;
+  fatigue?: number | null;
+  onBody?: boolean | null;
+  watchOff?: boolean | null;
+  helmetOff?: boolean | null;
+  clockIn?: boolean | null;
+  healthAbnormal?: boolean | null;
+  areaIn?: boolean | null;
+  geoFence?: boolean | null;
+  standstill?: boolean | null;
+  fall?: boolean | null;
+  sos?: boolean | null;
+  inBoundary?: string[] | string;
+  restrictedZones?: string[] | string;
+  safetyZones?: string[] | string;
+  standstillEstTime?: number;
+  locationId?: string;
+  workerId?: string | null;
+  floor?: number;
+  rssi?: number | null;
+  mode?: string | null;
 }
 
 export interface McpAlert extends McpBaseData {

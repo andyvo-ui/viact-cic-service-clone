@@ -1,11 +1,11 @@
-import { PushAlertMessageDto } from '../dto/push-alert-request.dto';
+import { AlertMessageDto } from 'src/modules/smart-locks/constants/alert-type.constant';
 import { AlertType } from './alert-type.constant';
 
 /**
  * Alert Message Map
  * Maps alert types to multi-language messages (zh-CN, zh-HK, en-HK)
  */
-export const ALERT_MESSAGE_MAP: Record<number, PushAlertMessageDto> = {
+export const ALERT_MESSAGE_MAP: Record<number, AlertMessageDto> = {
   [AlertType.ABNORMAL_BLOOD_PRESSURE]: {
     'zh-CN': '异常血压',
     'zh-HK': '異常血壓',
@@ -66,7 +66,7 @@ export const ALERT_MESSAGE_MAP: Record<number, PushAlertMessageDto> = {
 /**
  * Default alert message for unknown alert types
  */
-export const DEFAULT_ALERT_MESSAGE: PushAlertMessageDto = {
+export const DEFAULT_ALERT_MESSAGE: AlertMessageDto = {
   'zh-CN': '其他',
   'zh-HK': '其他',
   'en-HK': 'Others',
