@@ -27,6 +27,8 @@ import { CommonModule } from './common/modules/common.module';
 import { GasSensorsModule } from './modules/gas-sensors/gas-sensors.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { DeviceModule } from './modules/device/device.module';
+import { SmartGateModule } from './modules/smart-gate/smart-gate.module';
+import { MCPModule } from './modules/mcp/mcp.module';
 
 @Module({
   imports: [
@@ -66,6 +68,7 @@ import { DeviceModule } from './modules/device/device.module';
       },
     }),
     DatabaseModule,
+    MCPModule,
     // UsersModule, // Comment out example module
     // GasMeterEventsModule,
     SmartWatchesModule,
@@ -73,6 +76,7 @@ import { DeviceModule } from './modules/device/device.module';
     SmartLocksModule,
     PermitModule,
     GasSensorsModule,
+    SmartGateModule,
     AuthModule,
     DeviceModule,
   ],

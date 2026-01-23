@@ -10,9 +10,23 @@ export class McpLogService {
   constructor(private readonly clickHouseService: ClickHouseService) {}
 
   async log(entry: McpLogEntry): Promise<void> {
+    const ts = new Date(entry.timestamp);
+    const timestamp = this.formatTimestamp(ts);
+
     const row: McpLogEntry = {
       ...entry,
-      timestamp: entry.timestamp || new Date().toISOString(),
+      timestamp,
+      siteId: entry.siteId || '',
+      deviceSn: entry.deviceSn || '',
+      category4S: entry.category4S,
+      cicSiteId:
+        entry.cicSiteId === undefined || entry.cicSiteId === null
+          ? undefined
+          : Number(entry.cicSiteId),
+      payload:
+        entry.payload === undefined || entry.payload === null
+          ? ''
+          : JSON.stringify(entry.payload),
     };
 
     try {
@@ -24,5 +38,20 @@ export class McpLogService {
         }`,
       );
     }
+  }
+
+  /**
+   * ClickHouse DateTime64(3) friendly UTC format: YYYY-MM-DD HH:mm:ss.SSS
+   */
+  private formatTimestamp(date: Date): string {
+    const pad = (n: number, width = 2) => n.toString().padStart(width, '0');
+    const year = date.getUTCFullYear();
+    const month = pad(date.getUTCMonth() + 1);
+    const day = pad(date.getUTCDate());
+    const hours = pad(date.getUTCHours());
+    const minutes = pad(date.getUTCMinutes());
+    const seconds = pad(date.getUTCSeconds());
+    const millis = pad(date.getUTCMilliseconds(), 3);
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${millis}`;
   }
 }

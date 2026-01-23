@@ -7,121 +7,34 @@ import { McpService } from '../../mcp/mcp.service';
 import { AiCameraAlertMapper } from '../mappers/ai-camera-alert.mapper';
 import { Monitor } from '../entities/monitor.entity';
 import { AiCameraDeviceMapper } from '../mappers/ai-camera-device.mapper';
+import { McpPushService } from 'src/common/services/mcp-push.service';
 
 @Injectable()
-export class AiMonitoringPushService implements OnModuleInit {
+export class AiMonitoringPushService
+  extends McpPushService
+  implements OnModuleInit
+{
   private readonly logger = new Logger(AiMonitoringPushService.name);
 
   constructor(
     @Inject('IMessageQueueService')
-    private readonly messageQueueService: IMessageQueueService,
-    private readonly configService: ConfigService,
+    readonly messageQueueService: IMessageQueueService,
+    readonly configService: ConfigService,
     private readonly mcpService: McpService,
     private readonly aiCameraAlertMapper: AiCameraAlertMapper,
     private readonly aiCameraDeviceMapper: AiCameraDeviceMapper,
-  ) {}
-
-  async onModuleInit(): Promise<void> {
-    const exchangeName =
-      this.configService.get<string>('rabbitmq.exchange.name') || '';
-    if (!exchangeName) {
-      throw new Error('RabbitMQ exchange name is not configured');
-    }
-
-    const aiCameraRoutingKeys = this.configService.get<IRabbitMQRoutingKey>(
-      'rabbitmq.routingKey.aiCamera',
-    ) as IRabbitMQRoutingKey;
-
-    const alertCreatedRoutingKey = aiCameraRoutingKeys.alert_created;
-    const alertUpdatedRoutingKey = aiCameraRoutingKeys.alert_updated;
-    const deviceCreatedRoutingKey = aiCameraRoutingKeys.device_created;
-    const deviceUpdatedRoutingKey = aiCameraRoutingKeys.device_updated;
-    const deviceDeletedRoutingKey = aiCameraRoutingKeys.device_deleted;
-
-    const maxRetryCount =
-      this.configService.get<number>('rabbitmq.queue.maxRetryCount') || 3;
-    const draftQueueSuffix =
-      this.configService.get<string>('rabbitmq.queue.draftQueueSuffix') ||
-      'draft';
-
-    const subscriptions = [
-      {
-        routingKey: alertCreatedRoutingKey,
-        handler: async (message: {
-          content: Buffer;
-          fields: Record<string, unknown>;
-          properties: Record<string, unknown>;
-        }) => {
-          await this.handleAiCameraAlertPush(message);
-        },
-      },
-      {
-        routingKey: alertUpdatedRoutingKey,
-        handler: async (message: {
-          content: Buffer;
-          fields: Record<string, unknown>;
-          properties: Record<string, unknown>;
-        }) => {
-          await this.handleAiCameraEditAlertPushMessage(message);
-        },
-      },
-      {
-        routingKey: deviceCreatedRoutingKey,
-        handler: async (message: {
-          content: Buffer;
-          fields: Record<string, unknown>;
-          properties: Record<string, unknown>;
-        }) => {
-          await this.handleAiCameraDeviceCreateMessage(message);
-        },
-      },
-      {
-        routingKey: deviceUpdatedRoutingKey,
-        handler: async (message: {
-          content: Buffer;
-          fields: Record<string, unknown>;
-          properties: Record<string, unknown>;
-        }) => {
-          await this.handleAiCameraDeviceUpdateMessage(message);
-        },
-      },
-      {
-        routingKey: deviceDeletedRoutingKey,
-        handler: async (message: {
-          content: Buffer;
-          fields: Record<string, unknown>;
-          properties: Record<string, unknown>;
-        }) => {
-          await this.handleAiCameraDeviceDeleteMessage(message);
-        },
-      },
-    ];
-
-    for (const subscription of subscriptions) {
-      const queueName = this.messageQueueService.getQueueName(
-        subscription.routingKey,
-      );
-
-      await this.messageQueueService.subscribe(
-        {
-          queue: queueName,
-          exchange: exchangeName,
-          routingKey: subscription.routingKey,
-          exchangeType: 'topic',
-          enableRetry: true,
-          maxRetryCount,
-          draftQueueSuffix,
-        },
-        subscription.handler,
-      );
-
-      this.logger.log(
-        `Subscribed to queue ${queueName} (exchange: ${exchangeName}, routingKey: ${subscription.routingKey})`,
-      );
-    }
+  ) {
+    super(configService, messageQueueService);
   }
 
-  private async handleAiCameraAlertPush(message: {
+  async onModuleInit(): Promise<void> {
+    const routingKeys = this.configService.get<IRabbitMQRoutingKey>(
+      'rabbitmq.routingKey.aiCamera',
+    ) as IRabbitMQRoutingKey;
+    await this.initQueue(routingKeys);
+  }
+
+  override async handleAlertCreate(message: {
     content: Buffer;
     fields: Record<string, unknown>;
     properties: Record<string, unknown>;
@@ -137,7 +50,7 @@ export class AiMonitoringPushService implements OnModuleInit {
       await this.mcpService.pushAlerts(content, this.aiCameraAlertMapper);
 
       this.logger.log(
-        `[handleAiCameraAlertPushMessage STEP 1] successfully: ${content
+        `[handleAlertPush STEP 1] successfully: ${content
           .map((detection) => detection.id)
           .join(',')}`,
       );
@@ -153,17 +66,16 @@ export class AiMonitoringPushService implements OnModuleInit {
         );
       }
       this.logger.log(
-        `[handleAiCameraAlertPushMessage STEP 2] successfully: ${detectionsWithVideoUrl.map((detection) => `${detection.id} - ${detection.video_url}`).join(',')}`,
+        `[handleAlertPush STEP 2] successfully: ${detectionsWithVideoUrl.map((detection) => `${detection.id} - ${detection.video_url}`).join(',')}`,
       );
     } catch (error) {
       this.logger.error(
-        `Error handleAiCameraAlertPushMessage: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        `Error handleAlertPush: ${error instanceof Error ? error.message : 'Unknown error'}`,
       );
-      throw error;
     }
   }
 
-  private async handleAiCameraEditAlertPushMessage(message: {
+  override async handleAlertUpdate(message: {
     content: Buffer;
     fields: Record<string, unknown>;
     properties: Record<string, unknown>;
@@ -178,23 +90,23 @@ export class AiMonitoringPushService implements OnModuleInit {
       await this.mcpService.updateAlerts(content, this.aiCameraAlertMapper);
 
       this.logger.log(
-        `handleAiCameraEditAlertPushMessage successfully: ${content
+        `handleAlertEdit successfully: ${content
           .map((detection) => detection.id)
           .join(',')}`,
       );
     } catch (error) {
       this.logger.error(
-        `Error handleAiCameraEditAlertPushMessage: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        `Error handleAlertEdit: ${error instanceof Error ? error.message : 'Unknown error'}`,
       );
-      throw error;
     }
   }
 
-  private async handleAiCameraDeviceCreateMessage(message: {
+  override async handleDeviceCreate(message: {
     content: Buffer;
     fields: Record<string, unknown>;
     properties: Record<string, unknown>;
   }): Promise<void> {
+    this.logger.log(`handleDeviceCreate: ${message.content.toString()}`);
     try {
       const content = JSON.parse(message.content.toString()) as Monitor[];
       if (!content.length) return;
@@ -202,21 +114,20 @@ export class AiMonitoringPushService implements OnModuleInit {
       await this.mcpService.pushDevices(content, this.aiCameraDeviceMapper);
 
       this.logger.log(
-        `handleAiCameraDeviceCreateMessage successfully: ${content
+        `handleDeviceCreate successfully: ${content
           .map((item) => item.sn)
           .join(',')}`,
       );
     } catch (error) {
       this.logger.error(
-        `Error handleAiCameraDeviceCreateMessage: ${
+        `Error handleDeviceCreate: ${
           error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
-      throw error;
     }
   }
 
-  private async handleAiCameraDeviceUpdateMessage(message: {
+  override async handleDeviceUpdate(message: {
     content: Buffer;
     fields: Record<string, unknown>;
     properties: Record<string, unknown>;
@@ -228,21 +139,20 @@ export class AiMonitoringPushService implements OnModuleInit {
       await this.mcpService.updateDevices(content, this.aiCameraDeviceMapper);
 
       this.logger.log(
-        `handleAiCameraDeviceUpdateMessage successfully: ${content
+        `handleDeviceUpdate successfully: ${content
           .map((item) => item.sn)
           .join(',')}`,
       );
     } catch (error) {
       this.logger.error(
-        `Error handleAiCameraDeviceUpdateMessage: ${
+        `Error handleDeviceUpdate: ${
           error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
-      throw error;
     }
   }
 
-  private async handleAiCameraDeviceDeleteMessage(message: {
+  override async handleDeviceDelete(message: {
     content: Buffer;
     fields: Record<string, unknown>;
     properties: Record<string, unknown>;
@@ -254,17 +164,16 @@ export class AiMonitoringPushService implements OnModuleInit {
       await this.mcpService.deleteDevices(content, this.aiCameraDeviceMapper);
 
       this.logger.log(
-        `handleAiCameraDeviceDeleteMessage successfully: ${content
+        `handleDeviceDelete successfully: ${content
           .map((item) => item.sn)
           .join(',')}`,
       );
     } catch (error) {
       this.logger.error(
-        `Error handleAiCameraDeviceDeleteMessage: ${
+        `Error handleDeviceDelete: ${
           error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
-      throw error;
     }
   }
 }

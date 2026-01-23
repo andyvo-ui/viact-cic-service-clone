@@ -9,6 +9,7 @@ import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 import { ISmartGateEventLog } from '../entities/smart-gate-event-log.entity';
 import { CompanyService } from 'src/modules/company/services/company.service';
 import { encodeDeviceSn } from 'src/modules/device/device.utils';
+import moment from 'moment-timezone';
 
 @Injectable()
 export class SmartGateAlertMapper implements McpAlertMapper<
@@ -75,7 +76,7 @@ export class SmartGateAlertMapper implements McpAlertMapper<
         alertLevel,
         alertStatus,
         alertMessage,
-        alertTime: (eventLog.event_time || new Date()).toISOString(),
+        alertTime: moment(eventLog.event_time).toISOString(),
       },
     };
   }

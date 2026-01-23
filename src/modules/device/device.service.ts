@@ -20,6 +20,8 @@ export class DeviceService {
   ) {
     this.fetcherMap = {
       [CicDeviceCategory.AI_MONITORING]: aiMonitoringFetcher,
+      [CicDeviceCategory.TOWER_CRANE]: aiMonitoringFetcher,
+      [CicDeviceCategory.MOBILE_PLANT_OPERATION]: aiMonitoringFetcher,
       [CicDeviceCategory.SMART_GATE]: smartGateFetcher,
     };
   }

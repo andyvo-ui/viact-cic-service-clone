@@ -1,3 +1,4 @@
+import { CicDeviceCategory } from '../mcp/enums/device-category.enum';
 import { McpAlertMessage } from '../mcp/interfaces/mcp-alert-message.interface';
 
 /**
@@ -278,4 +279,17 @@ export const ALERT_MESSAGE_MAP: Record<number, McpAlertMessage> = {
 
 export function getAlertMessageFromEngine(engine: string): McpAlertMessage {
   return ALERT_MESSAGE_MAP[getAlertMessageIdFromEngine(engine)];
+}
+
+export function getAiMonitorCategory4SFromEngine(
+  engine: string | string[],
+): CicDeviceCategory {
+  const engines = Array.isArray(engine) ? engine : [engine];
+  let category4S = CicDeviceCategory.AI_MONITORING;
+  if (engines.includes('danger-zone-tower-crane')) {
+    category4S = CicDeviceCategory.TOWER_CRANE;
+  } else if (engines.includes('danger-zone-dl')) {
+    category4S = CicDeviceCategory.MOBILE_PLANT_OPERATION;
+  }
+  return category4S;
 }

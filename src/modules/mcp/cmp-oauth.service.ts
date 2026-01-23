@@ -103,23 +103,17 @@ export class CmpOAuthService {
    * @param redirectUrl Redirect URL where authorization code will be sent
    * @returns Authorization URL
    */
-  getAuthorizationUrl(redirectUrl: string): string {
-    const domain = this.configService.get<string>('cmp.domain') || '';
-    const clientId = this.configService.get<string>('cmp.clientId');
+  getAuthorizationUrl(): string {
+    const authorizeUrl =
+      this.configService.get<string>('cmp.authorizeUrl') || '';
 
-    if (!domain || !clientId) {
+    if (!authorizeUrl) {
       throw new Error(
-        'CMP_DOMAIN and CMP_CLIENT_ID must be configured to get authorization URL',
+        'CMP_AUTHORIZE_URL and CMP_CLIENT_ID must be configured to get authorization URL',
       );
     }
 
-    const params = new URLSearchParams({
-      response_type: 'code',
-      client_id: clientId,
-      redirect_url: redirectUrl,
-    });
-
-    return `${domain}/oauth/authorize?${params.toString()}`;
+    return `${authorizeUrl}`;
   }
 
   /**
@@ -151,34 +145,23 @@ export class CmpOAuthService {
 
     const refreshPromise = (async () => {
       try {
-        const {
-          clientId,
-          clientSecret,
-          domain: clientDomain,
-        } = await this.getClientCredentials(siteId);
-
-        const domain =
-          clientDomain || this.configService.get<string>('cmp.domain') || '';
+        const { clientId, clientSecret, authorizeUrl } =
+          await this.getClientCredentials(siteId);
         const grantType =
           this.configService.get<string>('cmp.grantType') ||
           'authorization_code';
 
-        if (!clientId || !clientSecret) {
+        if (!clientId || !clientSecret || !authorizeUrl) {
           throw new Error(
-            'CMP_CLIENT_ID and CMP_CLIENT_SECRET must be configured',
+            'the company does not configure the client credentials',
           );
         }
 
-        if (!domain) {
-          throw new Error('CMP_DOMAIN must be configured');
-        }
-
-        this.logger.log(`Fetching new token using ${grantType} grant...`);
-
-        const params = new URLSearchParams();
-        params.append('client_id', clientId);
-        params.append('client_secret', clientSecret);
-        params.append('grant_type', grantType);
+        const params: Record<string, string> = {
+          client_id: clientId,
+          client_secret: clientSecret,
+          grant_type: grantType,
+        };
 
         // Add grant type specific parameters
         if (grantType === 'authorization_code') {
@@ -187,13 +170,13 @@ export class CmpOAuthService {
               'Authorization code is required for authorization_code grant. Please set it using setAuthorizationCode() or get authorization URL using getAuthorizationUrl()',
             );
           }
-          params.append('code', this.authorizationCode);
+          params.code = this.authorizationCode;
         }
         // For client_credentials, no additional parameters needed
 
         const response = await this.axiosInstance.post<TokenResponse>(
-          `${domain}/oauth/token`,
-          params.toString(),
+          authorizeUrl,
+          params,
         );
 
         const tokenData = response.data;
@@ -358,7 +341,9 @@ export class CmpOAuthService {
         ...headers,
       };
 
-      this.logger.log(`Calling CMP API: ${method} ${endpoint}`);
+      this.logger.log(
+        `Calling CMP API: ${method} ${endpoint}, body: ${JSON.stringify(data)}`,
+      );
 
       // Make API call
       const response = await this.axiosInstance.request<T>({
@@ -368,14 +353,16 @@ export class CmpOAuthService {
         headers: requestHeaders,
       });
 
-      this.logger.log(`CMP API success: ${method} ${endpoint}`);
+      this.logger.log(
+        `CMP API success: ${method} ${endpoint}, data: ${JSON.stringify(response.data)}`,
+      );
 
       return response.data;
     } catch (error) {
       this.logger.error(
         `Failed to call CMP API ${method} ${endpoint}: ${
           error instanceof Error ? error.message : 'Unknown error'
-        }`,
+        }, body: ${JSON.stringify((error as unknown as { response?: { data?: unknown } }).response?.data)}`,
       );
       throw error;
     }
@@ -397,9 +384,13 @@ export class CmpOAuthService {
     return undefined;
   }
 
-  private async getClientCredentials(
-    siteId?: string,
-  ): Promise<{ clientId: string; clientSecret: string; domain?: string }> {
+  private async getClientCredentials(siteId?: string): Promise<{
+    clientId?: string;
+    clientSecret?: string;
+    authorizeUrl: string;
+  }> {
+    const authorizeUrl =
+      this.configService.get<string>('cmp.authorizeUrl') || '';
     if (siteId) {
       const record = await this.mcpClientRepo.findOne({
         where: { site_id: siteId },
@@ -408,15 +399,14 @@ export class CmpOAuthService {
         return {
           clientId: record.client_id,
           clientSecret: record.client_secret,
-          domain: record.domain || undefined,
+          authorizeUrl: record.domain
+            ? `${record.domain}/oauth/token`
+            : authorizeUrl,
         };
       }
     }
-
     return {
-      clientId: this.configService.get<string>('cmp.clientId') || '',
-      clientSecret: this.configService.get<string>('cmp.clientSecret') || '',
-      domain: this.configService.get<string>('cmp.domain') || undefined,
+      authorizeUrl,
     };
   }
 }

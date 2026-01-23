@@ -14,6 +14,7 @@ import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { encodeDeviceSn } from '../../device/device.utils';
 import { CompanyService } from '../../company/services/company.service';
 import { AlertStatus } from 'src/modules/mcp/enums/alert-status.enum';
+import moment from 'moment-timezone';
 
 @Injectable()
 export class SmartLockAlertMapper implements McpAlertMapper<
@@ -75,7 +76,7 @@ export class SmartLockAlertMapper implements McpAlertMapper<
         alertLevel,
         alertStatus,
         alertMessage,
-        alertTime: new Date(event.datetime).toISOString(),
+        alertTime: moment(event.datetime).toISOString(),
       },
       additionalProperties: {
         gatewayId: event.gateway_id,

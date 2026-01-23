@@ -59,6 +59,23 @@ export class Monitor extends Model<Monitor> {
   declare location: string; // metadata.locationDesc
 
   @Column({
+    type: DataType.TEXT,
+  })
+  get engines(): string[] {
+    return (this.getDataValue('engines') as unknown as string[])
+      ? (JSON.parse(
+          this.getDataValue('engines') as unknown as string,
+        ) as unknown as string[])
+      : [];
+  }
+  set engines(value: string[]) {
+    this.setDataValue(
+      'engines',
+      JSON.stringify([...value]) as unknown as string[],
+    );
+  }
+
+  @Column({
     type: DataType.STRING(255),
     allowNull: false,
   })

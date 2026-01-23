@@ -17,6 +17,7 @@ import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { encodeDeviceSn } from '../../device/device.utils';
 import { CompanyService } from '../../company/services/company.service';
 import { AlertStatus } from '../../mcp/enums/alert-status.enum';
+import moment from 'moment-timezone';
 
 @Injectable()
 export class SmartWatchAlertMapper implements McpAlertMapper<
@@ -76,7 +77,7 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
         alertLevel: this.getAlertLevel(alertType),
         alertStatus: AlertStatus.UNPROCESSED,
         alertMessage,
-        alertTime: new Date(event.timestamp || new Date()).toISOString(),
+        alertTime: moment(event.timestamp).toISOString(),
       },
       additionalProperties: {
         latitude: event.latitude,

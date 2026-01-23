@@ -31,7 +31,7 @@ export class RabbitMQService implements IMessageQueueService, OnModuleDestroy {
     private readonly configService: ConfigService,
   ) {
     this.queuePrefix =
-      this.configService.get<string>('rabbitmq.queue.prefix') || '';
+      this.configService.get<string>('rabbitmq.prefix') || 'dev';
 
     // Setup single connection status listener to handle re-subscription for all queues
     this.setupReconnectionListener();

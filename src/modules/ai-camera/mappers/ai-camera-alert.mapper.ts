@@ -7,13 +7,14 @@ import {
   McpAlertUpdate,
 } from '../../mcp/interfaces/mcp-alert.interface';
 import {
+  getAiMonitorCategory4SFromEngine,
   getAlertMessageFromEngine,
   getAlertMessageIdFromEngine,
 } from '../constants';
-import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 import { CompanyService } from 'src/modules/company/services/company.service';
 import { McpAlertMessage } from 'src/modules/mcp/interfaces/mcp-alert-message.interface';
 import { encodeDeviceSn } from 'src/modules/device/device.utils';
+import moment from 'moment-timezone';
 
 @Injectable()
 export class AiCameraAlertMapper implements McpAlertMapper<
@@ -60,21 +61,21 @@ export class AiCameraAlertMapper implements McpAlertMapper<
     return detections
       .filter((detection) => Boolean(detection.video_url))
       .map((detection) => {
+        const category4S = getAiMonitorCategory4SFromEngine(detection.engine);
         const siteId =
           detection.company?.company_code ||
           detection.monitor?.company_code ||
           '';
+        const deviceSn = encodeDeviceSn(category4S, detection.monitor_id);
+
         return {
           alertId: detection.id,
           pushAt: new Date().toISOString(),
           videoUrl: detection.video_url,
           siteId,
           cicSiteId: companyMapping[siteId]?.cicSiteId,
-          category4S: CicDeviceCategory.AI_MONITORING,
-          deviceSn: encodeDeviceSn(
-            CicDeviceCategory.AI_MONITORING,
-            detection.monitor_id,
-          ),
+          category4S,
+          deviceSn,
         };
       });
   }
@@ -104,16 +105,14 @@ export class AiCameraAlertMapper implements McpAlertMapper<
     detection: Detection,
     companyMapping: { [key: string]: { siteId: string; cicSiteId?: number } },
   ): McpAlert {
+    const category4S = getAiMonitorCategory4SFromEngine(detection.engine);
     const siteId =
       detection.company_code ??
       detection.company?.company_code ??
       detection.monitor?.company_code ??
       '';
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
-    const deviceSn = encodeDeviceSn(
-      CicDeviceCategory.AI_MONITORING,
-      detection.monitor_id,
-    );
+    const deviceSn = encodeDeviceSn(category4S, detection.monitor_id);
     const alertType =
       getAlertMessageIdFromEngine(detection.engine)?.toString() ||
       detection.engine ||
@@ -127,7 +126,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
     const alertLevel = 0; // default: Notification
 
     return {
-      category4S: CicDeviceCategory.AI_MONITORING,
+      category4S,
       siteId,
       cicSiteId,
       deviceSn,
@@ -138,7 +137,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
         alertLevel,
         alertStatus,
         alertMessage,
-        alertTime: (detection.timestamp || new Date()).toISOString(),
+        alertTime: moment(detection.timestamp).toISOString(),
       },
       additionalProperties: {
         imageUrl: detection.image_url,

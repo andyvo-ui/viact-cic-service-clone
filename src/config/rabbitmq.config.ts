@@ -31,6 +31,7 @@ export default registerAs('rabbitmq', () => ({
       : 2000, // 2 seconds
     exponentialBackoff: process.env.RABBITMQ_RETRY_EXPONENTIAL === 'true',
   },
+  prefix: process.env.RABBITMQ_PREFIX || 'dev', // Queue name prefix (e.g., 'local', 'dev', 'prod')
   // Channel configuration
   channel: {
     prefetch: process.env.RABBITMQ_PREFETCH
@@ -39,7 +40,6 @@ export default registerAs('rabbitmq', () => ({
   },
   // Queue configuration
   queue: {
-    prefix: process.env.RABBITMQ_QUEUE_PREFIX || 'dev', // Queue name prefix (e.g., 'local', 'dev', 'prod')
     durable: process.env.RABBITMQ_QUEUE_DURABLE !== 'false', // default: true
     exclusive: process.env.RABBITMQ_QUEUE_EXCLUSIVE === 'true', // default: false
     autoDelete: process.env.RABBITMQ_QUEUE_AUTO_DELETE === 'true', // default: false
