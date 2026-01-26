@@ -13,7 +13,6 @@ export class QueryDevicesDto extends QueryWithSiteIdAndTimeAndPaginationDto {
 
   @ApiPropertyOptional({
     description: 'Filter by device serial number',
-    example: 'SN-8655078237',
   })
   @IsOptional()
   @IsString()

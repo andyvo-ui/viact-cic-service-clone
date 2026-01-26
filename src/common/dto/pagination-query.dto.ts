@@ -98,7 +98,7 @@ export class QueryWithTimeAndPaginationDto extends QueryWithPaginationDto {
 export class QueryWithSiteIdAndTimeAndPaginationDto extends QueryWithTimeAndPaginationDto {
   @ApiPropertyOptional({
     description: 'Site ID (at least one of siteId or cicSiteId is required)',
-    example: '1693279120646',
+    example: 'XPC',
   })
   @ValidateIf((o: QueryWithSiteIdAndPaginationDto) => !o.cicSiteId)
   @IsString()
