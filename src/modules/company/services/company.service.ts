@@ -3,6 +3,8 @@ import { Company } from '../models/company';
 import { InjectModel } from '@nestjs/sequelize';
 import { ICompany } from '../interfaces/company.interface';
 import { Op } from 'sequelize';
+import { PaginationResponseDto } from '../../../common/dto/pagination-response.dto';
+import { QueryWithPaginationDto } from '../../../common/dto/pagination-query.dto';
 
 @Injectable()
 export class CompanyService {
@@ -34,5 +36,22 @@ export class CompanyService {
       };
       return acc;
     }, {});
+  }
+
+  async findAllBasic(
+    query: QueryWithPaginationDto,
+  ): Promise<PaginationResponseDto<ICompany>> {
+    const { pageNum, pageSize } = query;
+    const { rows, count } = await this.CompanyModel.findAndCountAll({
+      limit: pageSize,
+      offset: (pageNum - 1) * pageSize,
+    });
+
+    return {
+      list: rows.map((row) => row.toJSON()),
+      totalCount: count,
+      pageSize,
+      pageNum,
+    };
   }
 }

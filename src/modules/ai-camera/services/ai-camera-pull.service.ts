@@ -7,7 +7,6 @@ import Detection from '../entities/detection.entity';
 import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
 import { AiCameraAlertMapper } from '../mappers/ai-camera-alert.mapper';
 import { DeviceFetchService } from '../../device/device-fetch.service';
-import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { QueryDevicesDto } from '../../device/dto/device-query.dto';
 import { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
 import type { PaginationResult } from '../../../common/services/pagination.service';

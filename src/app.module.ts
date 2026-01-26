@@ -29,6 +29,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { DeviceModule } from './modules/device/device.module';
 import { SmartGateModule } from './modules/smart-gate/smart-gate.module';
 import { MCPModule } from './modules/mcp/mcp.module';
+import { GeneralModule } from './modules/general/general.module';
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { MCPModule } from './modules/mcp/mcp.module';
     SmartGateModule,
     AuthModule,
     DeviceModule,
+    GeneralModule,
   ],
   controllers: [AppController],
   providers: [

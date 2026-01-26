@@ -1,6 +1,7 @@
 import {
   Column,
   CreatedAt,
+  DataType,
   Model,
   Table,
   UpdatedAt,
@@ -21,8 +22,31 @@ export class Company extends Model implements ICompany {
   name: string;
 
   @ApiPropertyOptional()
-  @Column
+  @Column({
+    allowNull: true,
+  })
   cic_site_id?: number;
+
+  @ApiPropertyOptional()
+  @Column({ allowNull: true })
+  address?: string;
+
+  @Column({
+    type: DataType.TEXT,
+  })
+  get engines(): string[] {
+    return (this.getDataValue('engines') as unknown as string[])
+      ? (JSON.parse(
+          this.getDataValue('engines') as unknown as string,
+        ) as unknown as string[])
+      : [];
+  }
+  set engines(value: string[]) {
+    this.setDataValue(
+      'engines',
+      JSON.stringify([...value]) as unknown as string[],
+    );
+  }
 
   @ApiPropertyOptional()
   @CreatedAt

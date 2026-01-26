@@ -17,7 +17,7 @@ export function setupSwagger(app: INestApplication, port?: number): void {
   const logger = new Logger('Swagger');
 
   const config = new DocumentBuilder()
-    .setTitle('Viact CIC Service API')
+    .setTitle('Viact CIC Supplier Provider Service API')
     .setDescription('API documentation for Viact CIC Service')
     .setVersion('1.0.0')
     .addTag('Application', 'Application endpoints')
