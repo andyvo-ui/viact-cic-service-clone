@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
 import { InjectModel } from '@nestjs/sequelize';
-import { CicMcpClient } from './entities/cic-mcp-client.entity';
+import { CicMcpClient } from '../entities/cic-mcp-client.entity';
 
 interface TokenResponse {
   access_token: string;

@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
 import { IRabbitMQRoutingKey } from '../../../config/rabbitmq.config';
 import Detection from '../entities/detection.entity';
-import { McpService } from '../../mcp/mcp.service';
+import { McpService } from '../../mcp/services/mcp.service';
 import { AiCameraAlertMapper } from '../mappers/ai-camera-alert.mapper';
 import { Monitor } from '../entities/monitor.entity';
 import { AiCameraDeviceMapper } from '../mappers/ai-camera-device.mapper';

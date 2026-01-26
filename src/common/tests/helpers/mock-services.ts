@@ -1,5 +1,5 @@
 import type { IMessageQueueService } from '../../interfaces/message-queue.interface';
-import { CmpOAuthService } from '../../../modules/mcp/cmp-oauth.service';
+import { CmpOAuthService } from '../../../modules/mcp/services/cmp-oauth.service';
 
 /**
  * Create mock IMessageQueueService

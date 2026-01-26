@@ -8,7 +8,7 @@ import { GasSensor } from '../entities/gas-sensor.entity';
 import { PaginationService } from '../../../common/services/pagination.service';
 import { ClickHouseService } from '../../clickhouse/clickhouse.service';
 import { ClickHouseDateTimeService } from '../../../common/services/clickhouse-datetime.service';
-import { CmpOAuthService } from '../../mcp/cmp-oauth.service';
+import { CmpOAuthService } from '../../mcp/services/cmp-oauth.service';
 import {
   createMockGasSensor,
   createMockGasMeterEvent,

@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { CmpOAuthService } from './cmp-oauth.service';
-import { McpAlertMapper } from './interfaces/mcp-alert-mapper.interface';
-import { McpDeviceMapper } from './interfaces/mcp-device-mapper.interface';
-import { McpLogService } from './services/mcp-log.service';
-import { McpBaseData } from './interfaces/mcp-alert.interface';
+import { McpAlertMapper } from '../interfaces/mcp-alert-mapper.interface';
+import { McpDeviceMapper } from '../interfaces/mcp-device-mapper.interface';
+import { McpLogService } from '../services/mcp-log.service';
+import { McpBaseData } from '../interfaces/mcp-alert.interface';
 import {
   McpLogAction,
   McpLogResource,
   McpLogStatus,
-} from './interfaces/mcp-log.interface';
+} from '../interfaces/mcp-log.interface';
 
 @Injectable()
 export class McpService {

@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { IRabbitMQRoutingKey } from '../../../config/rabbitmq.config';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
-import { McpService } from '../../mcp/mcp.service';
+import { McpService } from '../../mcp/services/mcp.service';
 import { SmartWatchAlertMapper } from '../mappers/smart-watch-alert.mapper';
 import { SmartWatchDeviceMapper } from '../mappers/smart-watch-device.mapper';
 import { SmartWatchEvent } from '../entities/smart-watch-event.interface';

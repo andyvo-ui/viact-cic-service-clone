@@ -65,8 +65,8 @@ import {
 } from '../dto/push-alert-request.dto';
 import { LocationType } from '../constants/location-type.constant';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
-import { CmpOAuthService } from '../../mcp/cmp-oauth.service';
 import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.util';
+import { CmpOAuthService } from '../../mcp/services/cmp-oauth.service';
 
 @Injectable()
 export class GasSensorsService implements OnModuleInit {
