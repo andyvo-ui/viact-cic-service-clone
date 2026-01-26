@@ -11,7 +11,7 @@ import { PaginationService } from '../../../common/services/pagination.service';
 import { SmartGateEventLog } from '../entities/smart-gate-event-log.entity';
 import { SmartGateDevice } from '../entities/smart-gate-device.entity';
 import { SmartGateDeviceMapper } from '../mappers/smart-gate-device.mapper';
-import { DeviceFetchService } from '../../device/device-fetch.service';
+import { DeviceFetchService } from '../../device/services/device-fetch.service';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { QueryDevicesDto } from '../../device/dto/device-query.dto';
 import { McpDevice } from '../../mcp/interfaces/mcp-device.interface';

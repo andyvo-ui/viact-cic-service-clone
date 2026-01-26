@@ -4,7 +4,7 @@ import { PaginationService } from '../../../common/services/pagination.service';
 import { SmartLockDeviceInfo } from '../entities/smart_lock_device_info.entity';
 import { SmartLockDeviceMapper } from '../mappers/smart-lock-device.mapper';
 import { QueryDevicesDto } from '../../device/dto/device-query.dto';
-import { DeviceFetchService } from '../../device/device-fetch.service';
+import { DeviceFetchService } from '../../device/services/device-fetch.service';
 import type { PaginationResult } from '../../../common/services/pagination.service';
 import type { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
 import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';

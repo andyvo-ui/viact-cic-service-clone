@@ -6,7 +6,6 @@ import {
   McpDeviceDelete,
   McpDeviceUpdate,
 } from '../../mcp/interfaces/mcp-device.interface';
-import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { CompanyService } from 'src/modules/company/services/company.service';
 import { encodeDeviceSn } from 'src/modules/device/device.utils';
 import { getAiMonitorCategory4SFromEngine } from '../constants';

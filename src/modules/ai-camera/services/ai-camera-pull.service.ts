@@ -6,11 +6,12 @@ import { PaginationService } from '../../../common/services/pagination.service';
 import Detection from '../entities/detection.entity';
 import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
 import { AiCameraAlertMapper } from '../mappers/ai-camera-alert.mapper';
-import { DeviceFetchService } from '../../device/device-fetch.service';
+import { DeviceFetchService } from '../../device/services/device-fetch.service';
 import { QueryDevicesDto } from '../../device/dto/device-query.dto';
 import { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
 import type { PaginationResult } from '../../../common/services/pagination.service';
 import { AiCameraDeviceMapper } from '../mappers/ai-camera-device.mapper';
+import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 
 @Injectable()
 export class AiMonitoringPullService implements DeviceFetchService {
@@ -42,6 +43,12 @@ export class AiMonitoringPullService implements DeviceFetchService {
 
     if (query.deviceSn) {
       additionalWhere.id = query.deviceSn;
+    }
+
+    if (query.category4S === CicDeviceCategory.TOWER_CRANE) {
+      additionalWhere.engines = '["danger-zone-tower-crane"]';
+    } else if (query.category4S === CicDeviceCategory.MOBILE_PLANT_OPERATION) {
+      additionalWhere.engines = '["danger-zone-dl"]';
     }
 
     const pagination = await this.paginationService.paginateWithDto<Monitor>(

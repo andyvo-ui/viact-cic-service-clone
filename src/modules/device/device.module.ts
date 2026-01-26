@@ -1,13 +1,21 @@
 import { Module } from '@nestjs/common';
-import { DeviceController } from './device.controller';
-import { DeviceService } from './device.service';
+import { DeviceController } from './controllers/device.controller';
+import { DeviceService } from './services/device.service';
 import { TransformerService } from '../../common/services/transformer.service';
 import { CompanyModule } from '../company/company.module';
 import { AiMonitoringModule } from '../ai-camera/ai-camera.module';
 import { SmartGateModule } from '../smart-gate/smart-gate.module';
+import { SmartLocksModule } from '../smart-locks/smart-locks.module';
+import { SmartWatchesModule } from '../smart-watches/smart-watches.module';
 
 @Module({
-  imports: [CompanyModule, AiMonitoringModule, SmartGateModule],
+  imports: [
+    CompanyModule,
+    AiMonitoringModule,
+    SmartGateModule,
+    SmartLocksModule,
+    SmartWatchesModule,
+  ],
   controllers: [DeviceController],
   providers: [DeviceService, TransformerService],
 })
