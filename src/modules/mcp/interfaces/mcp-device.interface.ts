@@ -19,17 +19,19 @@ export interface McpDeviceProperties {
 }
 
 export interface McpDevice extends McpBaseData {
+  deviceSn: string; // Override to be required for devices
   pushAt: string;
   deviceProperties: McpDeviceProperties;
   worker?: Record<string, unknown>;
 }
 
 export interface McpDeviceUpdate extends McpBaseData {
+  deviceSn: string; // Override to be required for devices
   pushAt?: string;
   deviceProperties: Partial<McpDeviceProperties> & { deviceSn: string };
   worker?: Record<string, unknown>;
 }
 
 export interface McpDeviceDelete extends McpBaseData {
-  deviceSn: string;
+  deviceSn: string; // Override to be required for devices
 }
