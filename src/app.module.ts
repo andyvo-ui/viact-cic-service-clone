@@ -30,6 +30,7 @@ import { DeviceModule } from './modules/device/device.module';
 import { SmartGateModule } from './modules/smart-gate/smart-gate.module';
 import { MCPModule } from './modules/mcp/mcp.module';
 import { GeneralModule } from './modules/general/general.module';
+import { SoftwareModule } from './modules/software/software.module';
 
 @Module({
   imports: [
@@ -78,6 +79,7 @@ import { GeneralModule } from './modules/general/general.module';
     PermitModule,
     GasSensorsModule,
     SmartGateModule,
+    SoftwareModule,
     AuthModule,
     DeviceModule,
     GeneralModule,

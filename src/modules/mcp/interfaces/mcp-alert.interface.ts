@@ -1,9 +1,10 @@
 import { CicDeviceCategory } from '../enums/device-category.enum';
+import { CicSoftwareCategory } from '../enums/software-category.enum';
 import { McpAlertMessage } from './mcp-alert-message.interface';
 
 export interface McpBaseData {
   siteId: string;
-  category4S: CicDeviceCategory;
+  category4S: CicDeviceCategory | CicSoftwareCategory;
   deviceSn: string;
   cicSiteId?: number;
 }

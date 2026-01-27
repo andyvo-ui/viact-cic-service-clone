@@ -137,6 +137,7 @@ export class PaginationService {
         limit,
         offset,
         order: [orderBy],
+        raw: false,
       });
 
     return {

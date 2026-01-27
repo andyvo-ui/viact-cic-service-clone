@@ -42,6 +42,7 @@ export class TransformerService {
     return plainToInstance(dtoClass, plainObject, {
       excludeExtraneousValues: options?.excludeExtraneousValues ?? true,
       enableImplicitConversion: true,
+      exposeDefaultValues: true, // Include fields with default values
     });
   }
 

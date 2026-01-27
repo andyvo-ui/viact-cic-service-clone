@@ -3,11 +3,14 @@ import { registerAs } from '@nestjs/config';
 export interface IRabbitMQRoutingKey {
   alert_created: string;
   alert_updated: string;
-  device_created: string;
-  device_updated: string;
-  device_deleted: string;
-  alert_video_push: string;
-  alert_license_plate_push: string;
+  device_created?: string;
+  device_updated?: string;
+  device_deleted?: string;
+  software_created?: string;
+  software_updated?: string;
+  software_deleted?: string;
+  alert_video_push?: string;
+  alert_license_plate_push?: string;
 }
 
 export default registerAs('rabbitmq', () => ({
@@ -128,6 +131,23 @@ export default registerAs('rabbitmq', () => ({
       device_deleted:
         process.env.CIC_SMART_WATCH_DEVICE_DELETED_ROUTING_KEY ||
         'smart_watch.devices.deleted',
+    },
+    digitalizedTrackingSystem: {
+      alert_created:
+        process.env.CIC_DIGITALIZED_TRACKING_ALERT_CREATED_ROUTING_KEY ||
+        'digitalized_tracking_system.alerts.created',
+      alert_updated:
+        process.env.CIC_DIGITALIZED_TRACKING_ALERT_UPDATED_ROUTING_KEY ||
+        'digitalized_tracking_system.alerts.updated',
+      software_created:
+        process.env.CIC_DIGITALIZED_TRACKING_SOFTWARE_CREATED_ROUTING_KEY ||
+        'digitalized_tracking_system.softwares.created',
+      software_updated:
+        process.env.CIC_DIGITALIZED_TRACKING_SOFTWARE_UPDATED_ROUTING_KEY ||
+        'digitalized_tracking_system.softwares.updated',
+      software_deleted:
+        process.env.CIC_DIGITALIZED_TRACKING_SOFTWARE_DELETED_ROUTING_KEY ||
+        'digitalized_tracking_system.softwares.deleted',
     },
   },
 }));

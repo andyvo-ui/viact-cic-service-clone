@@ -26,13 +26,23 @@ export abstract class McpPushService {
     const deviceUpdated = routingKeys.device_updated;
     const deviceDeleted = routingKeys.device_deleted;
 
+    // Software routing keys (optional - for software-based modules)
+    const softwareCreated = routingKeys.software_created;
+    const softwareUpdated = routingKeys.software_updated;
+    const softwareDeleted = routingKeys.software_deleted;
+
     const maxRetryCount =
       this.configService.get<number>('rabbitmq.queue.maxRetryCount') || 3;
     const draftQueueSuffix =
       this.configService.get<string>('rabbitmq.queue.draftQueueSuffix') ||
       'draft';
 
-    const subscriptions = [
+    type Subscription = {
+      routingKey: string;
+      handler: (message: { content: Buffer }) => Promise<void>;
+    };
+
+    const subscriptions: Subscription[] = [
       {
         routingKey: alertCreated,
         handler: async (message: { content: Buffer }) =>
@@ -43,21 +53,62 @@ export abstract class McpPushService {
         handler: async (message: { content: Buffer }) =>
           this.handleAlertUpdate(message),
       },
-      {
-        routingKey: deviceCreated,
-        handler: async (message: { content: Buffer }) =>
-          this.handleDeviceCreate(message),
-      },
-      {
-        routingKey: deviceUpdated,
-        handler: async (message: { content: Buffer }) =>
-          this.handleDeviceUpdate(message),
-      },
-      {
-        routingKey: deviceDeleted,
-        handler: async (message: { content: Buffer }) =>
-          this.handleDeviceDelete(message),
-      },
+      // Device subscriptions (if routing keys exist - for device-based modules)
+      ...(deviceCreated
+        ? [
+            {
+              routingKey: deviceCreated,
+              handler: async (message: { content: Buffer }) =>
+                this.handleDeviceCreate(message),
+            },
+          ]
+        : []),
+      ...(deviceUpdated
+        ? [
+            {
+              routingKey: deviceUpdated,
+              handler: async (message: { content: Buffer }) =>
+                this.handleDeviceUpdate(message),
+            },
+          ]
+        : []),
+      ...(deviceDeleted
+        ? [
+            {
+              routingKey: deviceDeleted,
+              handler: async (message: { content: Buffer }) =>
+                this.handleDeviceDelete(message),
+            },
+          ]
+        : []),
+      // Software subscriptions (if routing keys exist - for software-based modules)
+      ...(softwareCreated
+        ? [
+            {
+              routingKey: softwareCreated,
+              handler: async (message: { content: Buffer }) =>
+                this.handleSoftwareCreate(message),
+            },
+          ]
+        : []),
+      ...(softwareUpdated
+        ? [
+            {
+              routingKey: softwareUpdated,
+              handler: async (message: { content: Buffer }) =>
+                this.handleSoftwareUpdate(message),
+            },
+          ]
+        : []),
+      ...(softwareDeleted
+        ? [
+            {
+              routingKey: softwareDeleted,
+              handler: async (message: { content: Buffer }) =>
+                this.handleSoftwareDelete(message),
+            },
+          ]
+        : []),
     ];
 
     for (const subscription of subscriptions) {
@@ -89,4 +140,16 @@ export abstract class McpPushService {
   abstract handleDeviceCreate(message: { content: Buffer }): Promise<void>;
   abstract handleDeviceUpdate(message: { content: Buffer }): Promise<void>;
   abstract handleDeviceDelete(message: { content: Buffer }): Promise<void>;
+
+  // Software methods (optional - default implementation does nothing)
+  // Software-based modules should override these
+  async handleSoftwareCreate(message: { content: Buffer }): Promise<void> {
+    // Default: no-op for device-based modules
+  }
+  async handleSoftwareUpdate(message: { content: Buffer }): Promise<void> {
+    // Default: no-op for device-based modules
+  }
+  async handleSoftwareDelete(message: { content: Buffer }): Promise<void> {
+    // Default: no-op for device-based modules
+  }
 }
