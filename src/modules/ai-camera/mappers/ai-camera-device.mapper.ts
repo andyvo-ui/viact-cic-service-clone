@@ -14,7 +14,7 @@ import { getAiMonitorCategory4SFromEngine } from '../constants';
 export class AiCameraDeviceMapper implements McpDeviceMapper<
   Monitor[] | Monitor
 > {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
 
   async toCreate(source: Monitor[] | Monitor): Promise<McpDevice[]> {
     const monitors = Array.isArray(source) ? source : [source];
@@ -49,9 +49,13 @@ export class AiCameraDeviceMapper implements McpDeviceMapper<
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
         companyCodes,
       );
-    return monitors.map((monitor) =>
-      this.mapDeviceToMcpDevice(monitor, companyMapping),
-    );
+
+    return monitors.map((monitor) => ({
+      category4S: getAiMonitorCategory4SFromEngine(monitor.engines),
+      siteId: monitor.company_code,
+      cicSiteId: companyMapping[monitor.company_code]?.cicSiteId,
+      deviceSn: encodeDeviceSn(getAiMonitorCategory4SFromEngine(monitor.engines), monitor.id),
+    }));
   }
 
   private mapDeviceToMcpDevice(

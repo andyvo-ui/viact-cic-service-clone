@@ -7,6 +7,7 @@ import { AiMonitoringModule } from '../ai-camera/ai-camera.module';
 import { SmartGateModule } from '../smart-gate/smart-gate.module';
 import { SmartLocksModule } from '../smart-locks/smart-locks.module';
 import { SmartWatchesModule } from '../smart-watches/smart-watches.module';
+import { GasSensorsModule } from '../gas-sensors/gas-sensors.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { SmartWatchesModule } from '../smart-watches/smart-watches.module';
     SmartGateModule,
     SmartLocksModule,
     SmartWatchesModule,
+    GasSensorsModule,
   ],
   controllers: [DeviceController],
   providers: [DeviceService, TransformerService],

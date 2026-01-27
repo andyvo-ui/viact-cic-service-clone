@@ -7,9 +7,9 @@ import { McpAlertMessage } from './mcp-alert-message.interface';
  * Used for both devices/alerts and software
  */
 export interface McpBaseData {
+  deviceSn?: string;
   siteId: string;
   category4S: CicDeviceCategory | CicSoftwareCategory;
-  deviceSn?: string;
   cicSiteId?: number;
 }
 
@@ -24,6 +24,8 @@ export interface McpAlertProperties {
 }
 
 export interface McpAlertAdditionalProperties {
+  thresholdMax?: number | null;
+  thresholdMin?: number | null;
   imageUrl?: string;
   triggerPersonnel?: Record<string, unknown> | string;
   alertDistance?: Record<string, unknown>;

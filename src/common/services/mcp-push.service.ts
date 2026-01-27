@@ -25,6 +25,7 @@ export abstract class McpPushService {
     const deviceCreated = routingKeys.device_created;
     const deviceUpdated = routingKeys.device_updated;
     const deviceDeleted = routingKeys.device_deleted;
+    const measurementCreated = routingKeys.measurement_created;
 
     // Software routing keys (optional - for software-based modules)
     const softwareCreated = routingKeys.software_created;
@@ -111,6 +112,14 @@ export abstract class McpPushService {
         : []),
     ];
 
+    if (measurementCreated) {
+      subscriptions.push({
+        routingKey: measurementCreated,
+        handler: async (message: { content: Buffer }) =>
+          this.handleMeasurementCreate(message),
+      });
+    }
+
     for (const subscription of subscriptions) {
       const queueName = this.messageQueueService.getQueueName(
         subscription.routingKey,
@@ -135,14 +144,85 @@ export abstract class McpPushService {
     }
   }
 
-  abstract handleAlertCreate(message: { content: Buffer }): Promise<void>;
-  abstract handleAlertUpdate(message: { content: Buffer }): Promise<void>;
-  abstract handleDeviceCreate(message: { content: Buffer }): Promise<void>;
-  abstract handleDeviceUpdate(message: { content: Buffer }): Promise<void>;
-  abstract handleDeviceDelete(message: { content: Buffer }): Promise<void>;
+  async handleAlertCreate(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleAlertCreate is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleAlertCreate is not implemented in ${this.constructor.name}`,
+    );
+  }
+
+  async handleAlertUpdate(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleAlertUpdate is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleAlertUpdate is not implemented in ${this.constructor.name}`,
+    );
+  }
+
+  async handleDeviceCreate(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleDeviceCreate is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleDeviceCreate is not implemented in ${this.constructor.name}`,
+    );
+  }
+
+  async handleDeviceUpdate(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleDeviceUpdate is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleDeviceUpdate is not implemented in ${this.constructor.name}`,
+    );
+  }
+
+  async handleDeviceDelete(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleDeviceDelete is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleDeviceDelete is not implemented in ${this.constructor.name}`,
+    );
+  }
 
   // Software methods (must be implemented by software-based modules)
-  abstract handleSoftwareCreate(message: { content: Buffer }): Promise<void>;
-  abstract handleSoftwareUpdate(message: { content: Buffer }): Promise<void>;
-  abstract handleSoftwareDelete(message: { content: Buffer }): Promise<void>;
+  async handleSoftwareCreate(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleSoftwareCreate is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleSoftwareCreate is not implemented in ${this.constructor.name}`,
+    );
+  }
+
+  async handleSoftwareUpdate(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleSoftwareUpdate is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleSoftwareUpdate is not implemented in ${this.constructor.name}`,
+    );
+  }
+
+  async handleSoftwareDelete(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleSoftwareDelete is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleSoftwareDelete is not implemented in ${this.constructor.name}`,
+    );
+  }
+
+  async handleMeasurementCreate(message: { content: Buffer }): Promise<void> {
+    this.baseLogger.error(
+      `handleMeasurementCreate is not implemented in ${this.constructor.name}`,
+    );
+    throw new Error(
+      `handleMeasurementCreate is not implemented in ${this.constructor.name}`,
+    );
+  }
 }

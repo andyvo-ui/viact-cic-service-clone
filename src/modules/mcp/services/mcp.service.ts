@@ -19,7 +19,7 @@ export class McpService {
   constructor(
     private readonly cmpOAuthService: CmpOAuthService,
     private readonly mcpLogService: McpLogService,
-  ) {}
+  ) { }
 
   async pushAlerts<TSource>(
     source: TSource,
@@ -32,7 +32,7 @@ export class McpService {
     try {
       await this.cmpOAuthService.callApi('/api/v1/alerts', 'POST', alerts);
       await this.logDataGroupedBySite(
-        alerts,
+        alerts.map(alert => ({ ...alert, deviceSn: alert.deviceSn || '' })),
         McpLogAction.CREATE,
         McpLogResource.ALERT,
       );
@@ -181,24 +181,24 @@ export class McpService {
     source: TSource,
     mapper: McpDeviceMapper<TSource>,
   ): Promise<void> {
-    const deletions = await mapper.toDelete(source);
-    for (const deletion of deletions) {
+    const devices = await mapper.toDelete(source);
+    for (const device of devices) {
       try {
         await this.cmpOAuthService.callApi(
-          `/api/v1/devices/${deletion.deviceSn}`,
+          `/api/v1/devices/${device.deviceSn}`,
           'DELETE',
           undefined,
           undefined,
-          deletion.siteId,
+          device.siteId,
         );
         await this.logDataGroupedBySite(
-          [deletion],
+          [device],
           McpLogAction.DELETE,
           McpLogResource.DEVICE,
         );
       } catch (error: unknown) {
         await this.logDataGroupedBySite(
-          [deletion],
+          [device],
           McpLogAction.DELETE,
           McpLogResource.DEVICE,
           McpLogStatus.ERROR,
@@ -350,7 +350,7 @@ export class McpService {
    * @param overrideCategory4S - Optional category4S to override entry's category (used for software)
    */
   private async logDataGroupedBySite(
-    entries: McpBaseData[],
+    entries: (McpBaseData & { deviceSn?: string })[],
     action: McpLogAction,
     resource: McpLogResource,
     status: McpLogStatus = McpLogStatus.SUCCESS,
@@ -367,7 +367,7 @@ export class McpService {
         acc[key].push(entry);
         return acc;
       },
-      {} as Record<string, McpBaseData[]>,
+      {} as Record<string, (McpBaseData & { deviceSn?: string })[]>,
     );
 
     await Promise.all(

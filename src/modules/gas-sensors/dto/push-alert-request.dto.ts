@@ -15,18 +15,18 @@ import { Type } from 'class-transformer';
  * Based on documentation
  */
 export enum PushAlertType {
-  HUMIDITY_ALERT = 1,
-  TEMPERATURE_ALERT = 2,
-  CO_ALERT = 3,
-  CO2_ALERT = 4,
-  O2_ALERT = 5,
-  HCHO_ALERT = 6,
-  TVOC_ALERT = 7,
-  PM2_ALERT = 8,
-  PM10_ALERT = 9,
-  H2S_ALERT = 10,
-  CH4_ALERT = 11,
-  OTHERS = 9999,
+  HUMIDITY_ALERT = 'humidity',
+  TEMPERATURE_ALERT = 'temperature',
+  CO_ALERT = 'co',
+  CO2_ALERT = 'co2',
+  O2_ALERT = 'o2',
+  HCHO_ALERT = 'hcho',
+  TVOC_ALERT = 'tvoc',
+  PM2_ALERT = 'pm25',
+  PM10_ALERT = 'pm10',
+  H2S_ALERT = 'h2s',
+  CH4_ALERT = 'ch4',
+  OTHERS = 'others',
 }
 
 /**
@@ -188,13 +188,13 @@ export class PushAlertRequestDto {
   alertLevel: number;
 
   @ApiProperty({
-    description: 'Alert Type (1-11, 9999)',
-    example: 1,
+    description: 'Alert Type',
+    example: 'h2s',
     enum: PushAlertType,
   })
   @IsNotEmpty()
-  @IsInt()
-  alertType: number;
+  @IsString()
+  alertType: string;
 
   @ApiProperty({
     description: 'Alert Message (multilingual)',

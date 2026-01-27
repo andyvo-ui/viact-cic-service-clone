@@ -1,3 +1,4 @@
+import { CicDeviceCategory } from '../enums/device-category.enum';
 import { McpBaseData } from './mcp-alert.interface';
 
 export interface McpDeviceProperties {
@@ -19,19 +20,22 @@ export interface McpDeviceProperties {
 }
 
 export interface McpDevice extends McpBaseData {
-  deviceSn: string; // Override to be required for devices
   pushAt: string;
   deviceProperties: McpDeviceProperties;
   worker?: Record<string, unknown>;
+  machineProperties?: Record<string, unknown>;
+  additionalProperties?: Record<string, unknown>;
 }
 
 export interface McpDeviceUpdate extends McpBaseData {
-  deviceSn: string; // Override to be required for devices
   pushAt?: string;
   deviceProperties: Partial<McpDeviceProperties> & { deviceSn: string };
   worker?: Record<string, unknown>;
 }
 
-export interface McpDeviceDelete extends McpBaseData {
-  deviceSn: string; // Override to be required for devices
+export interface McpDeviceDelete {
+  deviceSn: string;
+  siteId: string;
+  category4S: CicDeviceCategory;
+  cicSiteId?: number;
 }

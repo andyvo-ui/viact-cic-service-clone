@@ -24,6 +24,7 @@
 export interface GasMeterAlertEvent {
   id: string;
   event_id: string | null;
+  alertMessage?: string;
   messages: string | string[];
   company_code: string | null;
   created_at: Date | string | null;
@@ -32,6 +33,7 @@ export interface GasMeterAlertEvent {
   break_rule_value: number | null;
   level: string;
   source: string;
+  alert_rules?: { fact: string, operator: string, value: number }[];
 }
 
 /**
@@ -53,4 +55,6 @@ export interface GasMeterAlertEventWithDevice extends GasMeterAlertEvent {
   temperature_reading: number | null;
   humidity_reading: number | null;
   ch2o_reading: number | null;
+  latitude: number | null;
+  longitude: number | null;
 }

@@ -94,14 +94,16 @@ export class GasSensorsService implements OnModuleInit {
   }
 
   async onModuleInit(): Promise<void> {
-    await this.subscribeToDevicePushQueue();
-    await this.subscribeToMeasurementPushQueue();
-    await this.subscribeToAlertPushQueue();
+    // Push functionality has been moved to GasSensorPushService
+    // Commenting out push queue subscriptions - kept for reference
+    // await this.subscribeToDevicePushQueue();
+    // await this.subscribeToMeasurementPushQueue();
+    // await this.subscribeToAlertPushQueue();
 
-    const activeQueues = this.messageQueueService.getSubscribers();
-    this.logger.log(
-      `Active message queue subscribers (${activeQueues.length}): ${activeQueues.join(', ')}`,
-    );
+    // const activeQueues = this.messageQueueService.getSubscribers();
+    // this.logger.log(
+    //   `Active message queue subscribers (${activeQueues.length}): ${activeQueues.join(', ')}`,
+    // );
   }
 
   /**

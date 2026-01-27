@@ -11,6 +11,7 @@ export interface IRabbitMQRoutingKey {
   software_deleted?: string;
   alert_video_push?: string;
   alert_license_plate_push?: string;
+  measurement_created: string;
 }
 
 export default registerAs('rabbitmq', () => ({
@@ -165,6 +166,26 @@ export default registerAs('rabbitmq', () => ({
       software_deleted:
         process.env.CIC_PERMIT_SOFTWARE_DELETED_ROUTING_KEY ||
         'permit.softwares.deleted',
+    },
+    gasSensor: {
+      alert_created:
+        process.env.CIC_GAS_SENSOR_ALERT_CREATED_ROUTING_KEY ||
+        'gas_sensor.alerts.created',
+      alert_updated:
+        process.env.CIC_GAS_SENSOR_ALERT_UPDATED_ROUTING_KEY ||
+        'gas_sensor.alerts.updated',
+      device_created:
+        process.env.CIC_GAS_SENSOR_DEVICE_CREATED_ROUTING_KEY ||
+        'gas_sensor.devices.created',
+      device_updated:
+        process.env.CIC_GAS_SENSOR_DEVICE_UPDATED_ROUTING_KEY ||
+        'gas_sensor.devices.updated',
+      device_deleted:
+        process.env.CIC_GAS_SENSOR_DEVICE_DELETED_ROUTING_KEY ||
+        'gas_sensor.devices.deleted',
+      measurement_created:
+        process.env.CIC_GAS_SENSOR_MEASUREMENT_PUSH_ROUTING_KEY ||
+        'gas_sensor.measurements.created',
     },
   },
 }));
