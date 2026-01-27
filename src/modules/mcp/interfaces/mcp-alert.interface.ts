@@ -2,10 +2,14 @@ import { CicDeviceCategory } from '../enums/device-category.enum';
 import { CicSoftwareCategory } from '../enums/software-category.enum';
 import { McpAlertMessage } from './mcp-alert-message.interface';
 
+/**
+ * Base data structure for MCP (Master Control Panel) entities
+ * Used for both devices/alerts and software
+ */
 export interface McpBaseData {
   siteId: string;
   category4S: CicDeviceCategory | CicSoftwareCategory;
-  deviceSn: string;
+  deviceSn?: string;
   cicSiteId?: number;
 }
 
@@ -68,18 +72,21 @@ export interface McpAlertAdditionalProperties {
 }
 
 export interface McpAlert extends McpBaseData {
+  deviceSn: string; // Override to be required for alerts
   pushAt: string;
   alertProperties: McpAlertProperties;
   additionalProperties?: McpAlertAdditionalProperties;
 }
 
 export interface McpAlertUpdate extends McpBaseData {
+  deviceSn: string; // Override to be required for alerts
   pushAt?: string;
   alertProperties: Partial<McpAlertProperties>;
   additionalProperties?: McpAlertAdditionalProperties;
 }
 
 export interface McpAlertMedia extends McpBaseData {
+  deviceSn: string; // Override to be required for alerts
   alertId: string;
   pushAt: string;
   videoUrl: string;

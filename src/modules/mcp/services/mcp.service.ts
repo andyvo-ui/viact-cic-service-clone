@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CmpOAuthService } from './cmp-oauth.service';
 import { McpAlertMapper } from '../interfaces/mcp-alert-mapper.interface';
 import { McpDeviceMapper } from '../interfaces/mcp-device-mapper.interface';
@@ -6,23 +6,14 @@ import { McpSoftwareMapper } from '../interfaces/mcp-software-mapper.interface';
 import { McpLogService } from '../services/mcp-log.service';
 import { McpBaseData } from '../interfaces/mcp-alert.interface';
 import {
-  type McpSoftware,
-  type McpSoftwareUpdate,
-  type McpSoftwareDelete,
-  type McpSoftwareBaseData,
-} from '../interfaces/mcp-software.interface';
-import {
   McpLogAction,
   McpLogResource,
   McpLogStatus,
 } from '../interfaces/mcp-log.interface';
 import { CicSoftwareCategory } from '../enums/software-category.enum';
 import { CicDeviceCategory } from '../enums/device-category.enum';
-
 @Injectable()
 export class McpService {
-  private readonly logger = new Logger(McpService.name);
-
   constructor(
     private readonly cmpOAuthService: CmpOAuthService,
     private readonly mcpLogService: McpLogService,
@@ -216,46 +207,28 @@ export class McpService {
     }
   }
 
-  // ==================== SOFTWARE METHODS ====================
-
-  /**
-   * Push software data to CMP
-   * API: POST /api/v1/software/{category4S}
-   * Based on CIC SSSS API Software-001
-   */
   async pushSoftware<TSource>(
     source: TSource,
     mapper: McpSoftwareMapper<TSource>,
+    category4S: CicSoftwareCategory,
   ): Promise<void> {
     const software = await mapper.toCreate(source);
     if (!software.length) {
       return;
     }
     try {
-      // Group by category4S since endpoint requires it
-      const grouped = software.reduce(
-        (acc, item) => {
-          const key = String(item.category4S);
-          if (!acc[key]) acc[key] = [];
-          acc[key].push(item);
-          return acc;
-        },
-        {} as Record<string, McpSoftware[]>,
+      await this.cmpOAuthService.callApi(
+        `/api/v1/software/${category4S}`,
+        'POST',
+        software,
       );
-
-      // Push each category separately
-      for (const [category4S, items] of Object.entries(grouped)) {
-        await this.cmpOAuthService.callApi(
-          `/api/v1/software/${category4S}`,
-          'POST',
-          items,
-        );
-      }
-
       await this.logDataGroupedBySite(
         software,
         McpLogAction.CREATE,
         McpLogResource.SOFTWARE,
+        McpLogStatus.SUCCESS,
+        undefined,
+        category4S,
       );
     } catch (error: unknown) {
       await this.logDataGroupedBySite(
@@ -264,41 +237,45 @@ export class McpService {
         McpLogResource.SOFTWARE,
         McpLogStatus.ERROR,
         error instanceof Error ? error.message : 'Unknown error',
+        category4S,
       );
       throw error;
     }
   }
 
-  /**
-   * Update software data in CMP
-   * API: PATCH /api/v1/software/{category4S}/{id}
-   * Based on CIC SSSS API Software-002
-   */
   async updateSoftware<TSource>(
     source: TSource,
     mapper: McpSoftwareMapper<TSource>,
+    category4S: CicSoftwareCategory,
   ): Promise<void> {
+    if (!mapper.toUpdate) {
+      return;
+    }
     const updates = await mapper.toUpdate(source);
     for (const update of updates) {
-      // Get ID from software properties (epermitId, machineId, trainingId, etc.)
-      const softwareId = this.getSoftwareId(update);
-      if (!softwareId) {
-        this.logger.warn('Software ID not found in update payload, skipping');
+      if (!update.id) {
         continue;
       }
-
       try {
+        // Extract properties to send (exclude id and metadata fields)
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { id, siteId, cicSiteId, category4S: _, ...rest } = update;
+        const payload = { siteId, cicSiteId, ...rest };
+
         await this.cmpOAuthService.callApi(
-          `/api/v1/software/${update.category4S}/${softwareId}`,
+          `/api/v1/software/${category4S}/${id}`,
           'PATCH',
-          update,
+          payload,
           undefined,
-          update.siteId,
+          siteId,
         );
         await this.logDataGroupedBySite(
           [update],
           McpLogAction.UPDATE,
           McpLogResource.SOFTWARE,
+          McpLogStatus.SUCCESS,
+          undefined,
+          category4S,
         );
       } catch (error: unknown) {
         await this.logDataGroupedBySite(
@@ -307,32 +284,26 @@ export class McpService {
           McpLogResource.SOFTWARE,
           McpLogStatus.ERROR,
           error instanceof Error ? error.message : 'Unknown error',
+          category4S,
         );
         throw error;
       }
     }
   }
 
-  /**
-   * Delete software data from CMP
-   * API: DELETE /api/v1/software/{category4S}/{id}
-   * Based on CIC SSSS API Software-003
-   */
   async deleteSoftware<TSource>(
     source: TSource,
     mapper: McpSoftwareMapper<TSource>,
+    category4S: CicSoftwareCategory,
   ): Promise<void> {
+    if (!mapper.toDelete) {
+      return;
+    }
     const deletions = await mapper.toDelete(source);
     for (const deletion of deletions) {
-      const softwareId = this.getSoftwareId(deletion);
-      if (!softwareId) {
-        this.logger.warn('Software ID not found in deletion payload, skipping');
-        continue;
-      }
-
       try {
         await this.cmpOAuthService.callApi(
-          `/api/v1/software/${deletion.category4S}/${softwareId}`,
+          `/api/v1/software/${category4S}/${deletion.id}`,
           'DELETE',
           undefined,
           undefined,
@@ -342,6 +313,9 @@ export class McpService {
           [deletion],
           McpLogAction.DELETE,
           McpLogResource.SOFTWARE,
+          McpLogStatus.SUCCESS,
+          undefined,
+          category4S,
         );
       } catch (error: unknown) {
         await this.logDataGroupedBySite(
@@ -350,6 +324,7 @@ export class McpService {
           McpLogResource.SOFTWARE,
           McpLogStatus.ERROR,
           error instanceof Error ? error.message : 'Unknown error',
+          category4S,
         );
         throw error;
       }
@@ -357,84 +332,50 @@ export class McpService {
   }
 
   /**
-   * Extract software ID from payload based on category type
-   * According to CIC docs, software ID is in properties, not at top level:
-   * - digitalised-tracking-system: plantToolProperties.machineId
-   * - e-permit: epermitProperties.epermitId
-   * - vr-training: vrTrainingProperties.trainingId
+   * Log data grouped by site
+   * Used for all MCP resources: devices, alerts, and software
+   * @param entries - Array of MCP base data entries
+   * @param action - Log action (CREATE, UPDATE, DELETE)
+   * @param resource - Resource type (DEVICE, ALERT, SOFTWARE, etc.)
+   * @param status - Log status (SUCCESS or ERROR)
+   * @param errorMessage - Optional error message
+   * @param overrideCategory4S - Optional category4S to override entry's category (used for software)
    */
-  private getSoftwareId(
-    data: McpSoftwareUpdate | McpSoftwareDelete | McpSoftware,
-  ): string | null {
-    // Software ID is always in softwareProperties
-    if ('softwareProperties' in data && data.softwareProperties) {
-      const props = data.softwareProperties;
-      // Try different ID fields based on category4S
-      // Type-safe access: check each property type
-      if ('machineId' in props && typeof props.machineId === 'string') {
-        return props.machineId;
-      }
-      if ('epermitId' in props && typeof props.epermitId === 'string') {
-        return props.epermitId;
-      }
-      if ('trainingId' in props && typeof props.trainingId === 'string') {
-        return props.trainingId;
-      }
-    }
-    return null;
-  }
-
-  // ==================== PRIVATE HELPER ====================
-
   private async logDataGroupedBySite(
-    entries: (McpBaseData | McpSoftwareBaseData)[],
+    entries: McpBaseData[],
     action: McpLogAction,
     resource: McpLogResource,
     status: McpLogStatus = McpLogStatus.SUCCESS,
     errorMessage?: string,
+    overrideCategory4S?: string,
   ): Promise<void> {
     const grouped = entries.reduce(
       (acc, entry) => {
-        const key = `${entry.category4S ?? ''}:${entry.siteId ?? ''}:${entry.cicSiteId ?? ''}`;
+        const category = overrideCategory4S ?? entry.category4S ?? '';
+        const key = `${category}:${entry.siteId ?? ''}:${entry.cicSiteId ?? ''}`;
         if (!acc[key]) {
           acc[key] = [];
         }
         acc[key].push(entry);
         return acc;
       },
-      {} as Record<string, (McpBaseData | McpSoftwareBaseData)[]>,
+      {} as Record<string, McpBaseData[]>,
     );
 
     await Promise.all(
       Object.entries(grouped).map(async ([, group]) => {
-        const firstEntry: McpBaseData | McpSoftwareBaseData = group[0];
-        // Extract deviceSn/softwareId based on entry type
-        // For devices: deviceSn is at top level
-        // For software: ID is in softwareProperties (softwareProperties.machineId, softwareProperties.epermitId, etc.)
-        let identifier = '';
-        if ('deviceSn' in firstEntry && firstEntry.deviceSn) {
-          identifier = firstEntry.deviceSn;
-        } else {
-          // For software, extract ID from softwareProperties
-          identifier =
-            this.getSoftwareId(
-              firstEntry as McpSoftwareUpdate | McpSoftwareDelete | McpSoftware,
-            ) || '';
-        }
-        // Extract category4S with proper type
-        // TypeScript needs assertion because union type narrowing doesn't work here
-        // Both McpBaseData and McpSoftwareBaseData have category4S, but TypeScript
-        // can't properly narrow the union type, so we use assertion for type safety
-        const category4S = firstEntry.category4S as unknown as
-          | CicDeviceCategory
-          | CicSoftwareCategory;
+        const firstEntry = group[0];
+        if (!firstEntry) return;
+
         await this.mcpLogService.log({
           timestamp: new Date().toISOString(),
           action,
           resource,
-          category4S,
+          category4S: overrideCategory4S
+            ? (overrideCategory4S as CicSoftwareCategory | CicDeviceCategory)
+            : firstEntry.category4S,
           siteId: firstEntry.siteId,
-          deviceSn: identifier,
+          deviceSn: firstEntry.deviceSn ?? '',
           cicSiteId: firstEntry.cicSiteId
             ? Number(firstEntry.cicSiteId)
             : undefined,

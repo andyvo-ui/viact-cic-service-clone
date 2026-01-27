@@ -1,35 +1,66 @@
 import {
   McpSoftware,
-  McpSoftwareUpdate,
   McpSoftwareDelete,
+  McpSoftwareUpdate,
 } from './mcp-software.interface';
 
 /**
- * Software Mapper Interface
- * Similar to McpDeviceMapper but for software-based systems
+ * Mapper interface for transforming source data to MCP Software API format
  *
- * Used by modules like digitalized-tracking-system that don't have
- * physical IoT devices but have software/data management systems
+ * Example implementation for E-Permit:
+ *
+ * ```typescript
+ * class EPermitMapper implements McpSoftwareMapper<SourceData> {
+ *   async toCreate(source: SourceData): Promise<McpSoftware[]> {
+ *     return [{
+ *       siteId: source.siteId,
+ *       cicSiteId: source.cicSiteId,
+ *       category4S: CicSoftwareCategory.E_PERMIT,
+ *       epermitProperties: {
+ *         epermitId: source.id,
+ *         epermitName: source.name,
+ *         epermitUrl: source.pdfUrl,
+ *         epermitStatus: source.status,
+ *         expirationTime: source.expiryDate,
+ *         createTime: source.createdAt
+ *       }
+ *     }];
+ *   }
+ *
+ *   async toUpdate(source: SourceData): Promise<McpSoftwareUpdate[]> {
+ *     return [{
+ *       id: source.epermitId,
+ *       siteId: source.siteId,
+ *       cicSiteId: source.cicSiteId,
+ *       category4S: CicSoftwareCategory.E_PERMIT,
+ *       epermitProperties: {
+ *         epermitName: source.name,
+ *         epermitStatus: source.status
+ *       }
+ *     }];
+ *   }
+ *
+ *   async toDelete(source: SourceData): Promise<McpSoftwareDelete[]> {
+ *     return [{
+ *       id: source.epermitId,
+ *       siteId: source.siteId,
+ *       category4S: CicSoftwareCategory.E_PERMIT
+ *     }];
+ *   }
+ * }
+ * ```
+ *
+ * Usage with McpService:
+ *
+ * ```typescript
+ * const mapper = new EPermitMapper();
+ * await mcpService.pushSoftware(sourceData, mapper, CicSoftwareCategory.E_PERMIT);
+ * await mcpService.updateSoftware(sourceData, mapper, CicSoftwareCategory.E_PERMIT);
+ * await mcpService.deleteSoftware(sourceData, mapper, CicSoftwareCategory.E_PERMIT);
+ * ```
  */
 export interface McpSoftwareMapper<TSource> {
-  /**
-   * Map source data to MCP Software format for CREATE operation
-   * @param source Source entity (e.g., Inventory, or array of entities)
-   * @returns Array of MCP Software objects
-   */
   toCreate(source: TSource): Promise<McpSoftware[]>;
-
-  /**
-   * Map source data to MCP Software format for UPDATE operation
-   * @param source Source entity (e.g., Inventory, or array of entities)
-   * @returns Array of MCP Software Update objects
-   */
-  toUpdate(source: TSource): Promise<McpSoftwareUpdate[]>;
-
-  /**
-   * Map source data to MCP Software format for DELETE operation
-   * @param source Source entity (e.g., Inventory, or array of entities)
-   * @returns Array of MCP Software Delete objects
-   */
-  toDelete(source: TSource): Promise<McpSoftwareDelete[]>;
+  toUpdate?(source: TSource): Promise<McpSoftwareUpdate[]>;
+  toDelete?(source: TSource): Promise<McpSoftwareDelete[]>;
 }
