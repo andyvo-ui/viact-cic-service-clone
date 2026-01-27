@@ -1,10 +1,11 @@
 import { CicDeviceCategory } from '../enums/device-category.enum';
+import { CicSoftwareCategory } from '../enums/software-category.enum';
 
 export interface McpLogEntry {
   timestamp: string;
   action: McpLogAction;
   resource: McpLogResource;
-  category4S: CicDeviceCategory;
+  category4S: CicDeviceCategory | CicSoftwareCategory;
   siteId: string;
   deviceSn: string;
   cicSiteId?: number;
@@ -23,6 +24,7 @@ export enum McpLogResource {
   ALERT = 'alert',
   ALERT_MEDIA = 'alert_media',
   DEVICE = 'device',
+  SOFTWARE = 'software',
 }
 
 export enum McpLogStatus {
