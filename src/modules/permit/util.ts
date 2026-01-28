@@ -183,6 +183,9 @@ export const getPermitAlertMessage = (
       return buildAlertMessage(`Permit revoked (${statusText})`);
     }
 
+    case PermitLogTypes.EXPIRED:
+      return buildAlertMessage('Permit expired');
+
     default:
       return buildAlertMessage('Permit activity updated');
   }
