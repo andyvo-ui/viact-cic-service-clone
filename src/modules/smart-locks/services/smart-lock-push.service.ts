@@ -148,4 +148,22 @@ export class SmartLockPushService
       );
     }
   }
+
+  override async handleSoftwareCreate(message: {
+    content: Buffer;
+  }): Promise<void> {
+    throw new Error('Not implemented for smart lock module');
+  }
+
+  override async handleSoftwareUpdate(message: {
+    content: Buffer;
+  }): Promise<void> {
+    throw new Error('Not implemented for smart lock module');
+  }
+
+  override async handleSoftwareDelete(message: {
+    content: Buffer;
+  }): Promise<void> {
+    throw new Error('Not implemented for smart lock module');
+  }
 }

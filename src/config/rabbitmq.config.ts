@@ -149,5 +149,22 @@ export default registerAs('rabbitmq', () => ({
         process.env.CIC_DIGITALIZED_TRACKING_SOFTWARE_DELETED_ROUTING_KEY ||
         'digitalized_tracking_system.softwares.deleted',
     },
+    permit: {
+      alert_created:
+        process.env.CIC_PERMIT_ALERT_CREATED_ROUTING_KEY ||
+        'permit.alerts.created',
+      alert_updated:
+        process.env.CIC_PERMIT_ALERT_UPDATED_ROUTING_KEY ||
+        'permit.alerts.updated',
+      software_created:
+        process.env.CIC_PERMIT_SOFTWARE_CREATED_ROUTING_KEY ||
+        'permit.softwares.created',
+      software_updated:
+        process.env.CIC_PERMIT_SOFTWARE_UPDATED_ROUTING_KEY ||
+        'permit.softwares.updated',
+      software_deleted:
+        process.env.CIC_PERMIT_SOFTWARE_DELETED_ROUTING_KEY ||
+        'permit.softwares.deleted',
+    },
   },
 }));

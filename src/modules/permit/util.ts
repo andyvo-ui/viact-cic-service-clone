@@ -13,6 +13,7 @@ import {
   StatusChangedPermitLog,
 } from './interface';
 import { PermitLog } from './entities/permit_log.entity';
+import { EPermitStatus } from '../mcp/enums/epermit-status.enum';
 
 /**
  * Maps CicPermitStatus to PermitStatus
@@ -61,6 +62,42 @@ export function getViactPermitStatus(
 export const getPermitPdfFile = (pId: string) => {
   return `${process.env.APP_URL}/api/v1.0.0/measurementTypes/E_Permit/permit-pdf/${pId}`;
 };
+
+/**
+ * Maps internal PermitStatus to CIC EPermitStatus enum
+ * Used for transforming Permit entities to McpSoftware format
+ *
+ * Mapping logic:
+ * - OPEN → APPLIED_FOR (permit has been created/applied for)
+ * - WORK_STARTED → UNDER_APPROVAL (work has started, under review)
+ * - CLOSED → EFFECTIVE (permit is active and effective)
+ * - REJECTED → REJECTED (permit was rejected)
+ * - REVOKED → CANCELLED (permit was revoked/cancelled)
+ * - EXPIRED → EXPIRED_NOT_CANCELLED (permit has expired)
+ * - DELETED → CANCELLED (deleted permits treated as cancelled)
+ * - CANCELLED → CANCELLED (permit was cancelled)
+ * - EXTENSION → EFFECTIVE (extension means permit is still active)
+ *
+ * @param status - Internal PermitStatus enum value
+ * @returns Corresponding EPermitStatus enum value
+ */
+export function mapPermitStatusToEPermitStatus(
+  status: PermitStatus,
+): EPermitStatus {
+  const statusMap: Record<PermitStatus, EPermitStatus> = {
+    [PermitStatus.OPEN]: EPermitStatus.APPLIED_FOR,
+    [PermitStatus.WORK_STARTED]: EPermitStatus.UNDER_APPROVAL,
+    [PermitStatus.CLOSED]: EPermitStatus.EFFECTIVE,
+    [PermitStatus.REJECTED]: EPermitStatus.REJECTED,
+    [PermitStatus.REVOKED]: EPermitStatus.CANCELLED,
+    [PermitStatus.EXPIRED]: EPermitStatus.EXPIRED_NOT_CANCELLED,
+    [PermitStatus.DELETED]: EPermitStatus.CANCELLED,
+    [PermitStatus.CANCELLED]: EPermitStatus.CANCELLED,
+    [PermitStatus.EXTENSION]: EPermitStatus.EFFECTIVE,
+  };
+
+  return statusMap[status];
+}
 
 const buildAlertMessage = (message: string): Record<string, string> => {
   return {

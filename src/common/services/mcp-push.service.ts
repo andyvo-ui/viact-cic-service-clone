@@ -141,15 +141,8 @@ export abstract class McpPushService {
   abstract handleDeviceUpdate(message: { content: Buffer }): Promise<void>;
   abstract handleDeviceDelete(message: { content: Buffer }): Promise<void>;
 
-  // Software methods (optional - default implementation does nothing)
-  // Software-based modules should override these
-  async handleSoftwareCreate(message: { content: Buffer }): Promise<void> {
-    // Default: no-op for device-based modules
-  }
-  async handleSoftwareUpdate(message: { content: Buffer }): Promise<void> {
-    // Default: no-op for device-based modules
-  }
-  async handleSoftwareDelete(message: { content: Buffer }): Promise<void> {
-    // Default: no-op for device-based modules
-  }
+  // Software methods (must be implemented by software-based modules)
+  abstract handleSoftwareCreate(message: { content: Buffer }): Promise<void>;
+  abstract handleSoftwareUpdate(message: { content: Buffer }): Promise<void>;
+  abstract handleSoftwareDelete(message: { content: Buffer }): Promise<void>;
 }

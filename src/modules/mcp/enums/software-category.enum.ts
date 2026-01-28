@@ -16,5 +16,5 @@ export enum CicSoftwareCategory {
   /**
    * VR Training System
    */
-  VR_TRAINING = 'vr-training',
+  // VR_TRAINING = 'vr-training',
 }
