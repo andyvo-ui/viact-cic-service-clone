@@ -4,7 +4,9 @@ import { IRabbitMQRoutingKey } from '../../../config/rabbitmq.config';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
 import { McpService } from '../../mcp/services/mcp.service';
 import { PermitSoftwareMapper } from '../mappers/permit-software.mapper';
+import { PermitAlertMapper } from '../mappers/permit-alert.mapper';
 import { Permit } from '../entities/permit.entity';
+import { PermitLog } from '../entities/permit_log.entity';
 import { McpPushService } from '../../../common/services/mcp-push.service';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 
@@ -32,6 +34,7 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
     readonly configService: ConfigService,
     private readonly mcpService: McpService,
     private readonly softwareMapper: PermitSoftwareMapper,
+    private readonly alertMapper: PermitAlertMapper,
   ) {
     super(configService, messageQueueService);
   }
@@ -150,19 +153,36 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
   }
 
   /**
-   * Alert handlers - NOT IMPLEMENTED for permit module
-   * Permits are software-based, not alert-based
+   * Handle alert creation events from RabbitMQ
+   * Transforms PermitLog entities to McpAlert format and pushes to MCP API
+   *
+   * Triggered by: permit.alerts.created routing key
+   * Alert Types: EXPIRATION (1), STATUS_CHANGE (2), OTHERS (9)
+   *
+   * @param message RabbitMQ message containing PermitLog[] in JSON format
    */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   override async handleAlertCreate(message: {
     content: Buffer;
   }): Promise<void> {
-    this.logger.error(
-      'handleAlertCreate not implemented for PermitPushService',
-    );
-    throw new Error(
-      'handleAlertCreate not implemented for permit module - permits are software-based, not alert-based',
-    );
+    try {
+      const content = JSON.parse(message.content.toString()) as PermitLog[];
+      if (!content.length) return;
+
+      await this.mcpService.pushAlerts(content, this.alertMapper);
+
+      this.logger.log(
+        `handleAlertCreate successfully: ${content
+          .map((item) => item.id)
+          .join(',')}`,
+      );
+    } catch (error: unknown) {
+      this.logger.error(
+        `Error handleAlertCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
+      throw error;
+    }
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

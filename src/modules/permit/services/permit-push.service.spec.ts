@@ -105,7 +105,13 @@ describe('PermitPushService - handleAlertCreate', () => {
       await service.handleAlertCreate(message);
 
       expect(mcpService.pushAlerts).toHaveBeenCalledWith(
-        [mockPermitLog],
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: 'log-123',
+            permit_id: 456,
+            type: PermitLogTypes.EXPIRED,
+          }),
+        ]),
         alertMapper,
       );
       expect(mcpService.pushAlerts).toHaveBeenCalledTimes(1);
@@ -119,7 +125,13 @@ describe('PermitPushService - handleAlertCreate', () => {
 
       await service.handleAlertCreate(message);
 
-      expect(mcpService.pushAlerts).toHaveBeenCalledWith(logs, alertMapper);
+      expect(mcpService.pushAlerts).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'log-123' }),
+          expect.objectContaining({ id: 'log-456' }),
+        ]),
+        alertMapper,
+      );
     });
 
     it('should return early if content array is empty', async () => {
