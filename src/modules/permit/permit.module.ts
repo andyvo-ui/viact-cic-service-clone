@@ -13,6 +13,7 @@ import { PermitPushService } from './services/permit-push.service';
 import { PermitSoftwareMapper } from './mappers/permit-software.mapper';
 import { PermitAlertMapper } from './mappers/permit-alert.mapper';
 import { CompanyModule } from '../company/company.module';
+import { PaginationService } from '../../common/services/pagination.service';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { CompanyModule } from '../company/company.module';
     PermitPushService,
     PermitSoftwareMapper,
     PermitAlertMapper,
+    PaginationService,
   ],
   exports: [PermitService, PermitPullService],
 })
