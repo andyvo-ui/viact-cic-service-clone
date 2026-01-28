@@ -5,8 +5,8 @@ import type { IMessageQueueService } from '../../../common/interfaces/message-qu
 import { McpService } from '../../mcp/services/mcp.service';
 import { PermitSoftwareMapper } from '../mappers/permit-software.mapper';
 import { Permit } from '../entities/permit.entity';
-import { McpPushService } from 'src/common/services/mcp-push.service';
-import { CicSoftwareCategory } from 'src/modules/mcp/enums/software-category.enum';
+import { McpPushService } from '../../../common/services/mcp-push.service';
+import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 
 /**
  * PermitPushService handles RabbitMQ message queue subscriptions for permit software events
