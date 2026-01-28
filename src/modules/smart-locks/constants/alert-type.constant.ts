@@ -161,6 +161,6 @@ export function mapAlarmTypeToAlertType(
 export function getAlertLevel(alertType: number): number {
   // Default to NOTIFICATION (0) as per CIC docs
   // Can be customized based on business logic
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+
   return AlertLevel.NOTIFICATION;
 }

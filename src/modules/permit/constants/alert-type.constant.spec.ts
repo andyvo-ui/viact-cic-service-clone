@@ -14,7 +14,9 @@ describe('PermitAlertType', () => {
   });
 
   it('should have exactly 3 alert types', () => {
-    const types = Object.keys(PermitAlertType).filter(key => isNaN(Number(key)));
+    const types = Object.keys(PermitAlertType).filter((key) =>
+      isNaN(Number(key)),
+    );
     expect(types.length).toBe(3);
   });
 });

@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import moment from 'moment-timezone';
 import { McpAlertMapper } from '../../mcp/interfaces/mcp-alert-mapper.interface';
-import type { McpAlert } from '../../mcp/interfaces/mcp-alert.interface';
+import type {
+  McpAlert,
+  McpAlertAdditionalProperties,
+} from '../../mcp/interfaces/mcp-alert.interface';
+import type { McpAlertMessage } from '../../mcp/interfaces/mcp-alert-message.interface';
 import { AlertLevel } from '../../mcp/enums/alert-level.enum';
 import { AlertStatus } from '../../mcp/enums/alert-status.enum';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
@@ -23,7 +27,9 @@ import { getPermitAlertMessage } from '../util';
  * Permits are categorized as SOFTWARE (E_PERMIT), not devices.
  */
 @Injectable()
-export class PermitAlertMapper implements McpAlertMapper<PermitLog[] | PermitLog> {
+export class PermitAlertMapper implements McpAlertMapper<
+  PermitLog[] | PermitLog
+> {
   constructor(private readonly companyService: CompanyService) {}
 
   /**
@@ -45,9 +51,11 @@ export class PermitAlertMapper implements McpAlertMapper<PermitLog[] | PermitLog
         companyCodes,
       );
 
-    return logs.map((log) =>
-      this.mapLogToAlert(log, companyMapping[log.permit?.company_code]),
-    );
+    return logs.map((log) => {
+      const companyCode = log.permit?.company_code;
+      const mapping = companyCode ? companyMapping[companyCode] : undefined;
+      return this.mapLogToAlert(log, mapping);
+    });
   }
 
   /**
@@ -74,13 +82,10 @@ export class PermitAlertMapper implements McpAlertMapper<PermitLog[] | PermitLog
         alertType: this.getAlertType(log.type).toString(),
         alertLevel: this.getAlertLevel(log.type),
         alertStatus: AlertStatus.UNPROCESSED,
-        alertMessage: getPermitAlertMessage(log),
+        alertMessage: getPermitAlertMessage(log) as McpAlertMessage,
         alertTime: moment(log.timestamps * 1000).toISOString(), // Convert seconds to ms
       },
-      additionalProperties: {
-        expirationTime: permit.valid_end_time?.toISOString(),
-        permitStatus: permit.status,
-      },
+      additionalProperties: this.buildAdditionalProperties(permit),
     };
   }
 
@@ -116,5 +121,24 @@ export class PermitAlertMapper implements McpAlertMapper<PermitLog[] | PermitLog
       default:
         return AlertLevel.NOTIFICATION; // Everything else is notification
     }
+  }
+
+  /**
+   * Build additional properties for permit alerts
+   * Uses description field to store permit-specific data
+   *
+   * @param permit Permit entity
+   * @returns McpAlertAdditionalProperties with permit data in description
+   */
+  private buildAdditionalProperties(permit: {
+    valid_end_time?: Date;
+    status: string;
+  }): McpAlertAdditionalProperties {
+    return {
+      description: JSON.stringify({
+        expirationTime: permit.valid_end_time?.toISOString(),
+        permitStatus: permit.status,
+      }),
+    };
   }
 }

@@ -1,8 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PermitAlertMapper } from './permit-alert.mapper';
-import { CompanyService } from '../../../common/services/company.service';
-import { PermitLogTypes } from '../entities/permit_log.entity';
-import { PermitStatus } from '../entities/permit.entity';
+import { CompanyService } from '../../company/services/company.service';
+import { PermitLogTypes, PermitStatus } from '../interface';
 import { AlertLevel } from '../../mcp/enums/alert-level.enum';
 import { AlertStatus } from '../../mcp/enums/alert-status.enum';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
@@ -176,7 +175,11 @@ describe('PermitAlertMapper', () => {
 
       const result = await mapper.toAlert(mockPermitLog);
 
-      expect(result[0].additionalProperties).toMatchObject({
+      expect(result[0].additionalProperties).toHaveProperty('description');
+      const description = JSON.parse(
+        result[0].additionalProperties!.description!,
+      ) as { expirationTime: string; permitStatus: string };
+      expect(description).toMatchObject({
         expirationTime: '2024-01-27T00:00:00.000Z',
         permitStatus: PermitStatus.EXPIRED,
       });
