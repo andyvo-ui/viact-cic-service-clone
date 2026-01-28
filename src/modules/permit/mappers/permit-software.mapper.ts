@@ -10,6 +10,7 @@ import { Permit } from '../entities/permit.entity';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 import { CompanyService } from '../../company/services/company.service';
 import { mapPermitStatusToEPermitStatus, getPermitPdfFile } from '../util';
+import { uniq } from 'lodash';
 
 /**
  * Maps Permit entities to MCP Software format
@@ -28,10 +29,12 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
    */
   async toCreate(source: Permit[] | Permit): Promise<McpSoftware[]> {
     const permits = Array.isArray(source) ? source : [source];
-    const companyCodes = permits.map((permit) => permit.company_code);
+    const uniqueCompanyCodes = uniq(
+      permits.map((permit) => permit.company_code),
+    );
     const companyMapping =
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
-        companyCodes,
+        uniqueCompanyCodes,
       );
 
     return permits.map((permit) =>
@@ -53,7 +56,7 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
       );
 
     return permits.map((permit) => {
-      const software = this.mapPermitToSoftware(
+      const software = this.mapPermitToSoftwareUpdate(
         permit,
         companyMapping[permit.company_code],
       );
@@ -104,9 +107,12 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
       epermitId: permit.pId,
       epermitName: permit.name,
       epermitUrl: permit.file_url || getPermitPdfFile(permit.pId),
-      epermitStatus: mapPermitStatusToEPermitStatus(permit.status),
-      expirationTime: permit.valid_end_time?.toISOString() || '',
-      createTime: permit.created_at?.toISOString() || '',
+      epermitStatus: mapPermitStatusToEPermitStatus(
+        permit.status,
+        permit.is_draft,
+      ),
+      expirationTime: permit?.valid_end_time?.toISOString() || '',
+      createTime: permit?.created_at?.toISOString() || '',
     };
 
     return {
@@ -114,6 +120,33 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
       siteId,
       cicSiteId: mapping?.cicSiteId,
       pushAt: new Date().toISOString(),
+      epermitProperties,
+    };
+  }
+
+  private mapPermitToSoftwareUpdate(
+    permit: Permit,
+    mapping?: { siteId: string; cicSiteId?: number },
+  ): McpSoftwareUpdate {
+    const siteId = mapping?.siteId || permit.company_code;
+
+    // Build E-Permit specific properties
+    const epermitProperties: EPermitProperties = {
+      epermitName: permit.name,
+      epermitUrl: permit.file_url || getPermitPdfFile(permit.pId),
+      epermitStatus: mapPermitStatusToEPermitStatus(
+        permit.status,
+        permit.is_draft,
+      ),
+      expirationTime: permit?.valid_end_time?.toISOString() || '',
+      createTime: permit?.created_at?.toISOString() || '',
+    };
+
+    return {
+      id: permit.pId,
+      category4S: CicSoftwareCategory.E_PERMIT,
+      siteId,
+      cicSiteId: mapping?.cicSiteId,
       epermitProperties,
     };
   }

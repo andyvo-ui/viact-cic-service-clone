@@ -35,59 +35,74 @@ export class SoftwareDto {
   @Expose()
   pushAt: string;
 
-  // softwareProperties contains data based on category4S
-  // For e-permit: contains EPermitPropertiesDto
-  // For digitalised-tracking-system: contains PlantToolPropertiesDto
-  // For vr-training: contains VrTrainingPropertiesDto
-  @ApiProperty({
-    description: 'Software properties - structure varies by category4S',
-    oneOf: [
-      { $ref: '#/components/schemas/EPermitPropertiesDto' },
-      { $ref: '#/components/schemas/PlantToolPropertiesDto' },
-      { $ref: '#/components/schemas/VrTrainingPropertiesDto' },
-    ],
+  // E-Permit properties - only present when category4S is 'e-permit'
+  @ApiPropertyOptional({
+    description: 'E-Permit properties (only for e-permit category)',
+    type: () => EPermitPropertiesDto,
   })
   @Expose()
   @Transform(({ obj }: { obj?: Record<string, unknown> }) => {
-    // Transform softwareProperties based on category4S
-    if (!obj) {
-      return obj;
+    if (!obj || obj.category4S !== CicSoftwareCategory.E_PERMIT) {
+      return undefined;
     }
-    const category4S = obj.category4S as CicSoftwareCategory;
-    const softwareProps = obj.softwareProperties as
+    const props = obj.epermitProperties as Record<string, unknown> | undefined;
+    if (!props || typeof props !== 'object') {
+      return undefined;
+    }
+    return plainToInstance(EPermitPropertiesDto, props, {
+      excludeExtraneousValues: true,
+      enableImplicitConversion: true,
+    });
+  })
+  epermitProperties?: EPermitPropertiesDto;
+
+  // Plant/Tool properties - only present when category4S is 'digitalised-tracking-system'
+  @ApiPropertyOptional({
+    description:
+      'Plant/Tool properties (only for digitalised-tracking-system category)',
+    type: () => PlantToolPropertiesDto,
+  })
+  @Expose()
+  @Transform(({ obj }: { obj?: Record<string, unknown> }) => {
+    if (
+      !obj ||
+      obj.category4S !== CicSoftwareCategory.DIGITALISED_TRACKING_SYSTEM
+    ) {
+      return undefined;
+    }
+    const props = obj.plantToolProperties as
       | Record<string, unknown>
       | undefined;
-
-    if (!softwareProps || typeof softwareProps !== 'object') {
-      return softwareProps;
+    if (!props || typeof props !== 'object') {
+      return undefined;
     }
-
-    // Transform to appropriate DTO based on category4S
-    switch (category4S) {
-      case CicSoftwareCategory.E_PERMIT:
-        return plainToInstance(EPermitPropertiesDto, softwareProps, {
-          excludeExtraneousValues: true,
-          enableImplicitConversion: true,
-        });
-      case CicSoftwareCategory.DIGITALISED_TRACKING_SYSTEM:
-        return plainToInstance(PlantToolPropertiesDto, softwareProps, {
-          excludeExtraneousValues: true,
-          enableImplicitConversion: true,
-        });
-      case CicSoftwareCategory.VR_TRAINING:
-        return plainToInstance(VrTrainingPropertiesDto, softwareProps, {
-          excludeExtraneousValues: true,
-          enableImplicitConversion: true,
-        });
-      default:
-        return softwareProps; // Return as-is for unknown types
-    }
+    return plainToInstance(PlantToolPropertiesDto, props, {
+      excludeExtraneousValues: true,
+      enableImplicitConversion: true,
+    });
   })
-  softwareProperties:
-    | EPermitPropertiesDto
-    | PlantToolPropertiesDto
-    | VrTrainingPropertiesDto
-    | Record<string, any>;
+  plantToolProperties?: PlantToolPropertiesDto;
+
+  // VR Training properties - only present when category4S is 'vr-training'
+  @ApiPropertyOptional({
+    description: 'VR Training properties (only for vr-training category)',
+    type: () => VrTrainingPropertiesDto,
+  })
+  @Expose()
+  @Transform(({ obj }: { obj?: Record<string, unknown> }) => {
+    if (!obj || obj.category4S !== CicSoftwareCategory.VR_TRAINING) {
+      return undefined;
+    }
+    const props = obj.trainingProperties as Record<string, unknown> | undefined;
+    if (!props || typeof props !== 'object') {
+      return undefined;
+    }
+    return plainToInstance(VrTrainingPropertiesDto, props, {
+      excludeExtraneousValues: true,
+      enableImplicitConversion: true,
+    });
+  })
+  trainingProperties?: VrTrainingPropertiesDto;
 }
 
 export class GetSoftwareResponseDto implements ApiResponse<SoftwareDto> {

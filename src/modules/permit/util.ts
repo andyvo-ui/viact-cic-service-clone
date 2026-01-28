@@ -14,6 +14,7 @@ import {
 } from './interface';
 import { PermitLog } from './entities/permit_log.entity';
 import { EPermitStatus } from '../mcp/enums/epermit-status.enum';
+import type { McpAlertMessage } from '../mcp/interfaces/mcp-alert-message.interface';
 
 /**
  * Maps CicPermitStatus to PermitStatus
@@ -83,6 +84,7 @@ export const getPermitPdfFile = (pId: string) => {
  */
 export function mapPermitStatusToEPermitStatus(
   status: PermitStatus,
+  isDraft: boolean = false,
 ): EPermitStatus {
   const statusMap: Record<PermitStatus, EPermitStatus> = {
     [PermitStatus.OPEN]: EPermitStatus.APPLIED_FOR,
@@ -96,48 +98,98 @@ export function mapPermitStatusToEPermitStatus(
     [PermitStatus.EXTENSION]: EPermitStatus.EFFECTIVE,
   };
 
+  if (isDraft) {
+    return EPermitStatus.DRAFT;
+  }
+
   return statusMap[status];
 }
 
-const buildAlertMessage = (message: string): Record<string, string> => {
+/**
+ * Builds a multi-language alert message with all 3 required languages
+ * @param enHK - English (Hong Kong) message
+ * @param zhHK - Traditional Chinese (Hong Kong) message
+ * @param zhCN - Simplified Chinese (China) message
+ * @returns McpAlertMessage with all required language keys
+ */
+const buildAlertMessage = (
+  enHK: string,
+  zhHK: string,
+  zhCN: string,
+): McpAlertMessage => {
   return {
-    'en-HK': message,
-    'zh-HK': message,
-    'zh-CN': message,
+    'en-HK': enHK,
+    'zh-HK': zhHK,
+    'zh-CN': zhCN,
   };
 };
 
+/**
+ * Generates multi-language alert message for permit log
+ * Ensures all 3 required languages are always present: en-HK, zh-HK, zh-CN
+ * @param permitLog - The permit log entity
+ * @returns McpAlertMessage with all required language keys
+ */
 export const getPermitAlertMessage = (
   permitLog: PermitLog,
-): Record<string, string> => {
+): McpAlertMessage => {
   const { type, log } = permitLog;
 
   switch (type) {
     case PermitLogTypes.CREATE_PERMIT:
-      return buildAlertMessage('Permit created');
+      return buildAlertMessage(
+        'Permit created',
+        '許可證已創建',
+        '许可证已创建',
+      );
 
     case PermitLogTypes.FILL_IN: {
       const data = log as FillInPermitLog | null;
       const fields = data?.fields?.join(', ');
+      if (fields) {
+        return buildAlertMessage(
+          `Permit form updated: ${fields}`,
+          `許可證表格已更新: ${fields}`,
+          `许可证表格已更新: ${fields}`,
+        );
+      }
       return buildAlertMessage(
-        fields ? `Permit form updated: ${fields}` : 'Permit form updated',
+        'Permit form updated',
+        '許可證表格已更新',
+        '许可证表格已更新',
       );
     }
 
     case PermitLogTypes.SEND_PERMIT: {
       const data = log as SendPermitLog | null;
       const receivers = data?.receivers?.join(', ');
+      if (receivers) {
+        return buildAlertMessage(
+          `Permit sent to: ${receivers}`,
+          `許可證已發送至: ${receivers}`,
+          `许可证已发送至: ${receivers}`,
+        );
+      }
       return buildAlertMessage(
-        receivers
-          ? `Permit sent to: ${receivers}`
-          : 'Permit sent to recipients',
+        'Permit sent to recipients',
+        '許可證已發送至收件人',
+        '许可证已发送至收件人',
       );
     }
 
     case PermitLogTypes.COMMENT_PERMIT: {
       const data = log as CommentPermitLog | null;
+      if (data?.text) {
+        return buildAlertMessage(
+          `New comment: ${data.text}`,
+          `新評論: ${data.text}`,
+          `新评论: ${data.text}`,
+        );
+      }
       return buildAlertMessage(
-        data?.text ? `New comment: ${data.text}` : 'New comment on permit',
+        'New comment on permit',
+        '許可證新評論',
+        '许可证新评论',
       );
     }
 
@@ -147,46 +199,79 @@ export const getPermitAlertMessage = (
         ? PermitText[data.from_status]
         : 'Unknown';
       const toText = data?.to_status ? PermitText[data.to_status] : 'Unknown';
-      return buildAlertMessage(`Status changed from ${fromText} to ${toText}`);
+      return buildAlertMessage(
+        `Status changed from ${fromText} to ${toText}`,
+        `狀態已從 ${fromText} 更改為 ${toText}`,
+        `状态已从 ${fromText} 更改为 ${toText}`,
+      );
     }
 
     case PermitLogTypes.CHANGED_VALID_TIME: {
       const data = log as ChangedValidTimePermitLog | null;
+      const timeRange = `${data?.valid_start_time?.toISOString?.() ?? ''} - ${
+        data?.valid_end_time?.toISOString?.() ?? ''
+      }`.trim();
       return buildAlertMessage(
-        `Valid time updated: ${data?.valid_start_time?.toISOString?.() ?? ''} - ${
-          data?.valid_end_time?.toISOString?.() ?? ''
-        }`.trim(),
+        `Valid time updated: ${timeRange}`,
+        `有效時間已更新: ${timeRange}`,
+        `有效时间已更新: ${timeRange}`,
       );
     }
 
     case PermitLogTypes.CHANGED_LOCATION: {
       const data = log as ChangedLocationPermitLog | null;
+      if (data?.address) {
+        return buildAlertMessage(
+          `Permit location updated: ${data.address}`,
+          `許可證位置已更新: ${data.address}`,
+          `许可证位置已更新: ${data.address}`,
+        );
+      }
       return buildAlertMessage(
-        data?.address
-          ? `Permit location updated: ${data.address}`
-          : 'Permit location updated',
+        'Permit location updated',
+        '許可證位置已更新',
+        '许可证位置已更新',
       );
     }
 
     case PermitLogTypes.ATTACHMENT: {
       const data = log as AttachmentPermitLog | null;
+      if (data?.file_name) {
+        return buildAlertMessage(
+          `New attachment added: ${data.file_name}`,
+          `已添加新附件: ${data.file_name}`,
+          `已添加新附件: ${data.file_name}`,
+        );
+      }
       return buildAlertMessage(
-        data?.file_name
-          ? `New attachment added: ${data.file_name}`
-          : 'New attachment added',
+        'New attachment added',
+        '已添加新附件',
+        '已添加新附件',
       );
     }
 
     case PermitLogTypes.REVOKE: {
       const data = log as RevokePermitLog | null;
       const statusText = data?.status ? PermitText[data.status] : 'Revoked';
-      return buildAlertMessage(`Permit revoked (${statusText})`);
+      return buildAlertMessage(
+        `Permit revoked (${statusText})`,
+        `許可證已撤銷 (${statusText})`,
+        `许可证已撤销 (${statusText})`,
+      );
     }
 
     case PermitLogTypes.EXPIRED:
-      return buildAlertMessage('Permit expired');
+      return buildAlertMessage(
+        'Permit expired',
+        '許可證已過期',
+        '许可证已过期',
+      );
 
     default:
-      return buildAlertMessage('Permit activity updated');
+      return buildAlertMessage(
+        'Permit activity updated',
+        '許可證活動已更新',
+        '许可证活动已更新',
+      );
   }
 };

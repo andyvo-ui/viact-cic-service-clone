@@ -5,7 +5,6 @@ import type {
   McpAlert,
   McpAlertAdditionalProperties,
 } from '../../mcp/interfaces/mcp-alert.interface';
-import type { McpAlertMessage } from '../../mcp/interfaces/mcp-alert-message.interface';
 import { AlertLevel } from '../../mcp/enums/alert-level.enum';
 import { AlertStatus } from '../../mcp/enums/alert-status.enum';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
@@ -14,6 +13,8 @@ import { PermitLog } from '../entities/permit_log.entity';
 import { PermitLogTypes } from '../interface';
 import { PermitAlertType } from '../constants/alert-type.constant';
 import { getPermitAlertMessage } from '../util';
+import { InjectModel } from '@nestjs/sequelize';
+import { Permit } from '../entities/permit.entity';
 
 /**
  * PermitAlertMapper transforms PermitLog entities into McpAlert format
@@ -30,7 +31,11 @@ import { getPermitAlertMessage } from '../util';
 export class PermitAlertMapper implements McpAlertMapper<
   PermitLog[] | PermitLog
 > {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(
+    private readonly companyService: CompanyService,
+    @InjectModel(Permit)
+    private readonly permitRepo: typeof Permit,
+  ) {}
 
   /**
    * Transform PermitLog(s) to McpAlert array
@@ -51,11 +56,13 @@ export class PermitAlertMapper implements McpAlertMapper<
         companyCodes,
       );
 
-    return logs.map((log) => {
-      const companyCode = log.permit?.company_code;
-      const mapping = companyCode ? companyMapping[companyCode] : undefined;
-      return this.mapLogToAlert(log, mapping);
-    });
+    return Promise.all(
+      logs.map(async (log) => {
+        const companyCode = log.permit?.company_code;
+        const mapping = companyCode ? companyMapping[companyCode] : undefined;
+        return await this.mapLogToAlert(log, mapping);
+      }),
+    );
   }
 
   /**
@@ -65,11 +72,15 @@ export class PermitAlertMapper implements McpAlertMapper<
    * @param mapping Company code to CIC site ID mapping
    * @returns McpAlert formatted for MCP API
    */
-  private mapLogToAlert(
+  private async mapLogToAlert(
     log: PermitLog,
     mapping?: { siteId: string; cicSiteId?: number },
-  ): McpAlert {
-    const permit = log.permit!;
+  ): Promise<McpAlert> {
+    let permit = log.permit!;
+
+    if (!permit) {
+      permit = (await this.permitRepo.findByPk(log.permit_id)) as Permit;
+    }
 
     return {
       category4S: CicSoftwareCategory.E_PERMIT, // Permits are software, not devices
@@ -81,8 +92,8 @@ export class PermitAlertMapper implements McpAlertMapper<
         alertId: log.id,
         alertType: this.getAlertType(log.type).toString(),
         alertLevel: this.getAlertLevel(log.type),
-        alertStatus: AlertStatus.UNPROCESSED,
-        alertMessage: getPermitAlertMessage(log) as unknown as McpAlertMessage,
+        alertStatus: AlertStatus.PROCESSED,
+        alertMessage: getPermitAlertMessage(log),
         alertTime: moment(log.timestamps * 1000).toISOString(), // Convert seconds to ms
       },
       additionalProperties: this.buildAdditionalProperties(permit),

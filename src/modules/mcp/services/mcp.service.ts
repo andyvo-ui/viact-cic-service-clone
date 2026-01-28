@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CmpOAuthService } from './cmp-oauth.service';
 import { McpAlertMapper } from '../interfaces/mcp-alert-mapper.interface';
 import { McpDeviceMapper } from '../interfaces/mcp-device-mapper.interface';
@@ -14,6 +14,7 @@ import { CicSoftwareCategory } from '../enums/software-category.enum';
 import { CicDeviceCategory } from '../enums/device-category.enum';
 @Injectable()
 export class McpService {
+  private readonly logger = new Logger(McpService.name);
   constructor(
     private readonly cmpOAuthService: CmpOAuthService,
     private readonly mcpLogService: McpLogService,

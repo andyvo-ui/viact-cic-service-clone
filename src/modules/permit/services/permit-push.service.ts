@@ -60,19 +60,14 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
     content: Buffer;
   }): Promise<void> {
     try {
-      const content = JSON.parse(message.content.toString()) as Permit[];
-      if (!content.length) return;
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const content = JSON.parse(message.content.toString());
 
       await this.mcpService.pushSoftware(
-        content,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        new Permit(content),
         this.softwareMapper,
         CicSoftwareCategory.E_PERMIT,
-      );
-
-      this.logger.log(
-        `handleSoftwareCreate successfully: ${content
-          .map((item) => item.pId)
-          .join(',')}`,
       );
     } catch (error: unknown) {
       this.logger.error(
@@ -94,19 +89,14 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
     content: Buffer;
   }): Promise<void> {
     try {
-      const content = JSON.parse(message.content.toString()) as Permit[];
-      if (!content.length) return;
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const content = JSON.parse(message.content.toString());
 
       await this.mcpService.updateSoftware(
-        content,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        new Permit(content),
         this.softwareMapper,
         CicSoftwareCategory.E_PERMIT,
-      );
-
-      this.logger.log(
-        `handleSoftwareUpdate successfully: ${content
-          .map((item) => item.pId)
-          .join(',')}`,
       );
     } catch (error: unknown) {
       this.logger.error(
@@ -128,19 +118,14 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
     content: Buffer;
   }): Promise<void> {
     try {
-      const content = JSON.parse(message.content.toString()) as Permit[];
-      if (!content.length) return;
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const content = JSON.parse(message.content.toString());
 
       await this.mcpService.deleteSoftware(
-        content,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        new Permit(content),
         this.softwareMapper,
         CicSoftwareCategory.E_PERMIT,
-      );
-
-      this.logger.log(
-        `handleSoftwareDelete successfully: ${content
-          .map((item) => item.pId)
-          .join(',')}`,
       );
     } catch (error: unknown) {
       this.logger.error(
@@ -165,15 +150,15 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
     content: Buffer;
   }): Promise<void> {
     try {
-      const content = JSON.parse(message.content.toString()) as PermitLog[];
-      if (!content.length) return;
-
-      await this.mcpService.pushAlerts(content, this.alertMapper);
-
-      this.logger.log(
-        `handleAlertCreate successfully: ${content
-          .map((item) => item.id)
-          .join(',')}`,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const content = JSON.parse(message.content.toString());
+      if (!Array.isArray(content) || content.length === 0) {
+        return;
+      }
+      await this.mcpService.pushAlerts(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        content.map((log) => new PermitLog(log)),
+        this.alertMapper,
       );
     } catch (error: unknown) {
       this.logger.error(
