@@ -9,7 +9,9 @@ import { PermitUser } from './entities/permit_user.entity';
 import { PermitLog } from './entities/permit_log.entity';
 import { MCPModule } from '../mcp/mcp.module';
 import { PermitPullService } from './services/permit-pull.service';
+import { PermitPushService } from './services/permit-push.service';
 import { PermitSoftwareMapper } from './mappers/permit-software.mapper';
+import { PermitAlertMapper } from './mappers/permit-alert.mapper';
 import { CompanyModule } from '../company/company.module';
 
 @Module({
@@ -25,7 +27,13 @@ import { CompanyModule } from '../company/company.module';
     CompanyModule,
   ],
   controllers: [PermitController],
-  providers: [PermitService, PermitPullService, PermitSoftwareMapper],
+  providers: [
+    PermitService,
+    PermitPullService,
+    PermitPushService,
+    PermitSoftwareMapper,
+    PermitAlertMapper,
+  ],
   exports: [PermitService, PermitPullService],
 })
 export class PermitModule {}
