@@ -185,15 +185,14 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  override async handleAlertUpdate(message: {
+  override async handleAlertUpdate(_message: {
     content: Buffer;
   }): Promise<void> {
     this.logger.error(
       'handleAlertUpdate not implemented for PermitPushService',
     );
     throw new Error(
-      'handleAlertUpdate not implemented for permit module - permits are software-based, not alert-based',
+      'handleAlertUpdate not implemented for permit module - only handleAlertCreate is implemented',
     );
   }
 
@@ -201,8 +200,7 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
    * Device handlers - NOT IMPLEMENTED for permit module
    * Permits are software-based, not device-based
    */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  override async handleDeviceCreate(message: {
+  override async handleDeviceCreate(_message: {
     content: Buffer;
   }): Promise<void> {
     this.logger.error(
@@ -213,8 +211,7 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
     );
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  override async handleDeviceUpdate(message: {
+  override async handleDeviceUpdate(_message: {
     content: Buffer;
   }): Promise<void> {
     this.logger.error(
@@ -225,8 +222,7 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
     );
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  override async handleDeviceDelete(message: {
+  override async handleDeviceDelete(_message: {
     content: Buffer;
   }): Promise<void> {
     this.logger.error(
