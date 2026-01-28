@@ -44,11 +44,9 @@ describe('PermitPushService Integration - Alert Flow', () => {
     };
 
     const mockCompanyService = {
-      findAndMapCompanyCodeWithCicSiteId: jest
-        .fn()
-        .mockResolvedValue({
-          'SITE-INT': { siteId: 'SITE-INT', cicSiteId: 888 },
-        }),
+      findAndMapCompanyCodeWithCicSiteId: jest.fn().mockResolvedValue({
+        'SITE-INT': { siteId: 'SITE-INT', cicSiteId: 888 },
+      }),
     };
 
     const mockMessageQueueService = {
