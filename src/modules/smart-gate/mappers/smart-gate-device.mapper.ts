@@ -71,11 +71,9 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
     // we encode device sn with smart-gate category
     const deviceSn = encodeDeviceSn(CicDeviceCategory.SMART_GATE, device.imei);
-    const lockType = 5; // other lock
-    const blnState = 3; // idle
     const locationType = 1; // gps
-    const longitude = device.object_mapping?.longitude?.toString() || undefined;
-    const latitude = device.object_mapping?.latitude?.toString() || undefined;
+    const longitude = device.object_mapping?.longitude?.toString() || '';
+    const latitude = device.object_mapping?.latitude?.toString() || '';
 
     return {
       // because CIC does not support smart-gate category, we need to set category4S to others
@@ -87,8 +85,6 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
       deviceProperties: {
         deviceSn,
         deviceName: device.name,
-        lockType,
-        blnState,
         locationType,
         longitude,
         latitude,

@@ -40,7 +40,7 @@ export interface McpSoftwareDelete extends McpBaseData {
  * E-Permit specific properties (Appendix C aligned)
  */
 export interface EPermitProperties {
-  epermitId: string;
+  epermitId?: string;
   epermitName: string;
   epermitUrl: string;
   epermitStatus: EPermitStatus;

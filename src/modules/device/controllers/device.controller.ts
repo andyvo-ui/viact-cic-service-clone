@@ -1,11 +1,14 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { BaseController } from '../../common/controllers/base.controller';
-import { TransformerService } from '../../common/services/transformer.service';
-import { DeviceService } from './device.service';
-import { DeviceDto, GetDeviceResponseDto } from './dto/get-device-response.dto';
-import { QueryDevicesDto } from './dto/device-query.dto';
-import { ListDeviceResponseDto } from './dto/list-device-response.dto';
+import { BaseController } from '../../../common/controllers/base.controller';
+import { TransformerService } from '../../../common/services/transformer.service';
+import { DeviceService } from '../services/device.service';
+import {
+  DeviceDto,
+  GetDeviceResponseDto,
+} from '../dto/get-device-response.dto';
+import { QueryDevicesDto } from '../dto/device-query.dto';
+import { ListDeviceResponseDto } from '../dto/list-device-response.dto';
 
 @ApiTags('Device Pull APIs')
 @Controller('api/v1')

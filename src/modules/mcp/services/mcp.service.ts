@@ -16,7 +16,6 @@ import { CicDeviceCategory } from '../enums/device-category.enum';
 @Injectable()
 export class McpService {
   private readonly logger = new Logger(McpService.name);
-
   constructor(
     private readonly cmpOAuthService: CmpOAuthService,
     private readonly mcpLogService: McpLogService,

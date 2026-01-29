@@ -136,6 +136,83 @@ export class SoftwareDto {
     );
   })
   additionalProperties?: SoftwareAdditionalPropertiesDto;
+
+  // Legacy fields for backward compatibility (mapped from softwareProperties)
+  // E-Permit properties - only present when category4S is 'e-permit'
+  @ApiPropertyOptional({
+    description: 'E-Permit properties (only for e-permit category)',
+    type: () => EPermitPropertiesDto,
+  })
+  @Expose()
+  @Transform(({ obj }: { obj?: Record<string, unknown> }) => {
+    if (!obj || obj.category4S !== CicSoftwareCategory.E_PERMIT) {
+      return undefined;
+    }
+    // Try epermitProperties first, fallback to softwareProperties
+    const props =
+      (obj.epermitProperties as Record<string, unknown> | undefined) ||
+      (obj.softwareProperties as Record<string, unknown> | undefined);
+    if (!props || typeof props !== 'object') {
+      return undefined;
+    }
+    return plainToInstance(EPermitPropertiesDto, props, {
+      excludeExtraneousValues: true,
+      enableImplicitConversion: true,
+    });
+  })
+  epermitProperties?: EPermitPropertiesDto;
+
+  // Plant/Tool properties - only present when category4S is 'digitalised-tracking-system'
+  @ApiPropertyOptional({
+    description:
+      'Plant/Tool properties (only for digitalised-tracking-system category)',
+    type: () => PlantToolPropertiesDto,
+  })
+  @Expose()
+  @Transform(({ obj }: { obj?: Record<string, unknown> }) => {
+    if (
+      !obj ||
+      obj.category4S !== CicSoftwareCategory.DIGITALISED_TRACKING_SYSTEM
+    ) {
+      return undefined;
+    }
+    // Try plantToolProperties first, fallback to softwareProperties
+    const props =
+      (obj.plantToolProperties as Record<string, unknown> | undefined) ||
+      (obj.softwareProperties as Record<string, unknown> | undefined);
+    if (!props || typeof props !== 'object') {
+      return undefined;
+    }
+    return plainToInstance(PlantToolPropertiesDto, props, {
+      excludeExtraneousValues: true,
+      enableImplicitConversion: true,
+    });
+  })
+  plantToolProperties?: PlantToolPropertiesDto;
+
+  // VR Training properties - only present when category4S is 'vr-training'
+  @ApiPropertyOptional({
+    description: 'VR Training properties (only for vr-training category)',
+    type: () => VrTrainingPropertiesDto,
+  })
+  @Expose()
+  @Transform(({ obj }: { obj?: Record<string, unknown> }) => {
+    if (!obj || obj.category4S !== CicSoftwareCategory.VR_TRAINING) {
+      return undefined;
+    }
+    // Try trainingProperties first, fallback to softwareProperties
+    const props =
+      (obj.trainingProperties as Record<string, unknown> | undefined) ||
+      (obj.softwareProperties as Record<string, unknown> | undefined);
+    if (!props || typeof props !== 'object') {
+      return undefined;
+    }
+    return plainToInstance(VrTrainingPropertiesDto, props, {
+      excludeExtraneousValues: true,
+      enableImplicitConversion: true,
+    });
+  })
+  trainingProperties?: VrTrainingPropertiesDto;
 }
 
 export class GetSoftwareResponseDto implements ApiResponse<SoftwareDto> {

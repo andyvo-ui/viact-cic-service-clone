@@ -141,7 +141,7 @@ export class PaginationService {
       });
 
     return {
-      list: records,
+      list: records.map((record) => (record.toJSON ? record.toJSON() : record)),
       totalCount,
       pageSize,
       pageNum,

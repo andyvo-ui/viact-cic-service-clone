@@ -158,8 +158,8 @@ export class PlantToolAlertMapper implements McpAlertMapper<
       additionalProperties: {
         // NotifyRecipient information not available in source data
         notifyRecipient: {
-          name: null, // not available
-          phone: null, // not available
+          name: 'N/A', // not available
+          phone: 'N/A', // not available
         },
       },
     };

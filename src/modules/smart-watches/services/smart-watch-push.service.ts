@@ -142,4 +142,22 @@ export class SmartWatchPushService
       );
     }
   }
+
+  override async handleSoftwareCreate(message: {
+    content: Buffer;
+  }): Promise<void> {
+    throw new Error('Not implemented for smart watch module');
+  }
+
+  override async handleSoftwareUpdate(message: {
+    content: Buffer;
+  }): Promise<void> {
+    throw new Error('Not implemented for smart watch module');
+  }
+
+  override async handleSoftwareDelete(message: {
+    content: Buffer;
+  }): Promise<void> {
+    throw new Error('Not implemented for smart watch module');
+  }
 }

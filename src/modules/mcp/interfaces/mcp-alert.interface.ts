@@ -25,7 +25,6 @@ export interface McpAlertProperties {
 
 export interface McpAlertAdditionalProperties {
   imageUrl?: string;
-  notifyRecipient?: Record<string, unknown>;
   triggerPersonnel?: Record<string, unknown> | string;
   alertDistance?: Record<string, unknown>;
   licensePlate?: string;
@@ -69,6 +68,10 @@ export interface McpAlertAdditionalProperties {
   floor?: number;
   rssi?: number | null;
   mode?: string | null;
+  notifyRecipient?: {
+    name: string;
+    phone: string;
+  };
 }
 
 export interface McpAlert extends McpBaseData {

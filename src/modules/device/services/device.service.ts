@@ -1,12 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { CicDeviceCategory } from '../mcp/enums/device-category.enum';
-import { McpDevice } from '../mcp/interfaces/mcp-device.interface';
-import type { PaginationResult } from '../../common/services/pagination.service';
-import { QueryDevicesDto } from './dto/device-query.dto';
-import { decodeDeviceSn } from './device.utils';
+import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
+import { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
+import type { PaginationResult } from '../../../common/services/pagination.service';
+import { QueryDevicesDto } from '../dto/device-query.dto';
+import { decodeDeviceSn } from '../device.utils';
 import { DeviceFetchService } from './device-fetch.service';
-import { AiMonitoringPullService } from '../ai-camera/services/ai-camera-pull.service';
-import { SmartGatePullService } from '../smart-gate/services/smart-gate-pull.service';
+import { AiMonitoringPullService } from '../../ai-camera/services/ai-camera-pull.service';
+import { SmartGatePullService } from '../../smart-gate/services/smart-gate-pull.service';
+import { SmartLockPullService } from '../../smart-locks/services/smart-lock-pull.service';
+import { SmartWatchPullService } from '../../smart-watches/services/smart-watch-pull.service';
 
 @Injectable()
 export class DeviceService {
@@ -17,12 +19,16 @@ export class DeviceService {
   constructor(
     private readonly aiMonitoringFetcher: AiMonitoringPullService,
     private readonly smartGateFetcher: SmartGatePullService,
+    private readonly smartLockFetcher: SmartLockPullService,
+    private readonly smartWatchFetcher: SmartWatchPullService,
   ) {
     this.fetcherMap = {
       [CicDeviceCategory.AI_MONITORING]: aiMonitoringFetcher,
       [CicDeviceCategory.TOWER_CRANE]: aiMonitoringFetcher,
       [CicDeviceCategory.MOBILE_PLANT_OPERATION]: aiMonitoringFetcher,
       [CicDeviceCategory.SMART_GATE]: smartGateFetcher,
+      [CicDeviceCategory.LOCK_KEY]: smartLockFetcher,
+      [CicDeviceCategory.SMART_MONITORING_DEVICE]: smartWatchFetcher,
     };
   }
 

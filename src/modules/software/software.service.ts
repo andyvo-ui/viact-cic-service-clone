@@ -4,6 +4,7 @@ import { McpSoftware } from '../mcp/interfaces/mcp-software.interface';
 import { QuerySoftwareDto } from './dto/query-software.dto';
 import { SoftwareFetchService } from './software-fetch.service';
 import { DigitalizedTrackingPullService } from '../digitalized-tracking-system/services/digitalized-tracking-pull.service';
+import { PermitPullService } from '../permit/services/permit-pull.service';
 
 /**
  * Software Service
@@ -18,13 +19,14 @@ export class SoftwareService {
 
   constructor(
     private readonly digitalizedTrackingFetcher: DigitalizedTrackingPullService,
+    private readonly permitPullService: PermitPullService,
   ) {
     // Map software categories to their respective fetcher services
     this.fetcherMap = {
       [CicSoftwareCategory.DIGITALISED_TRACKING_SYSTEM]:
         digitalizedTrackingFetcher,
+      [CicSoftwareCategory.E_PERMIT]: permitPullService,
       // Add other software types as needed:
-      // [CicSoftwareCategory.E_PERMIT]: ePermitFetcher,
       // [CicSoftwareCategory.VR_TRAINING]: vrTrainingFetcher,
     };
   }
