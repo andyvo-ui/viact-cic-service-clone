@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { PermitPushService } from './permit-push.service';
@@ -8,9 +9,8 @@ import { PermitLogTypes, PermitStatus } from '../interface';
 
 describe('PermitPushService - handleAlertCreate', () => {
   let service: PermitPushService;
-  let mcpService: jest.Mocked<McpService>;
-  let alertMapper: jest.Mocked<PermitAlertMapper>;
-  let messageQueueService: any;
+  let mcpService: McpService;
+  let alertMapper: PermitAlertMapper;
 
   const mockPermitLog = {
     id: 'log-123',
@@ -93,7 +93,6 @@ describe('PermitPushService - handleAlertCreate', () => {
     service = module.get<PermitPushService>(PermitPushService);
     mcpService = module.get(McpService);
     alertMapper = module.get(PermitAlertMapper);
-    messageQueueService = module.get('IMessageQueueService');
   });
 
   describe('handleAlertCreate', () => {
@@ -175,7 +174,7 @@ describe('PermitPushService - handleAlertCreate', () => {
     it('should throw error and log on pushAlerts failure', async () => {
       const errorSpy = jest.spyOn(service['logger'], 'error');
       const testError = new Error('MCP API error');
-      mcpService.pushAlerts.mockRejectedValueOnce(testError);
+      (mcpService.pushAlerts as jest.Mock).mockRejectedValueOnce(testError);
 
       const message = {
         content: Buffer.from(JSON.stringify([mockPermitLog])),

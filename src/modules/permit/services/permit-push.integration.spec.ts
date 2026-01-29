@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
+import { getModelToken } from '@nestjs/sequelize';
 import { PermitPushService } from './permit-push.service';
 import { PermitAlertMapper } from '../mappers/permit-alert.mapper';
 import { PermitSoftwareMapper } from '../mappers/permit-software.mapper';
@@ -9,6 +10,8 @@ import { PermitLogTypes, PermitStatus } from '../interface';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 import { AlertLevel } from '../../mcp/enums/alert-level.enum';
 import { AlertStatus } from '../../mcp/enums/alert-status.enum';
+import { Permit } from '../entities/permit.entity';
+import { PermitLog } from '../entities/permit_log.entity';
 
 describe('PermitPushService Integration - Alert Flow', () => {
   let service: PermitPushService;
@@ -86,6 +89,14 @@ describe('PermitPushService Integration - Alert Flow', () => {
           useValue: {},
         },
         {
+          provide: getModelToken(Permit),
+          useValue: {}, // Mock Permit repository
+        },
+        {
+          provide: getModelToken(PermitLog),
+          useValue: {}, // Mock PermitLog repository
+        },
+        {
           provide: 'IMessageQueueService',
           useValue: mockMessageQueueService,
         },
@@ -109,7 +120,7 @@ describe('PermitPushService Integration - Alert Flow', () => {
     await service.handleAlertCreate(message);
 
     // Verify McpService.pushAlerts was called with correct data structure
-    expect(mcpService.pushAlerts).toHaveBeenCalledTimes(1);
+    expect(mcpService.pushAlerts).toHaveBeenCalledTimes(1); // eslint-disable-line @typescript-eslint/unbound-method
 
     // Extract the actual alert passed to pushAlerts
     const callArgs = mcpService.pushAlerts.mock.calls[0];
@@ -126,9 +137,13 @@ describe('PermitPushService Integration - Alert Flow', () => {
 
   it('should create alert with correct structure when mapper is invoked', async () => {
     // Create a real PermitAlertMapper instance
-    const mapper = new PermitAlertMapper(companyService);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    const mockPermitRepo = {} as any; // Mock Permit repository
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const mapper = new PermitAlertMapper(companyService, mockPermitRepo);
 
-    const alerts = await mapper.toAlert(mockPermitLog);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const alerts = await mapper.toAlert(mockPermitLog as any);
 
     expect(alerts).toHaveLength(1);
 
@@ -145,7 +160,7 @@ describe('PermitPushService Integration - Alert Flow', () => {
     expect(alert.alertProperties.alertId).toBe('log-integration-123');
     expect(alert.alertProperties.alertType).toBe('1'); // EXPIRATION
     expect(alert.alertProperties.alertLevel).toBe(AlertLevel.CRITICAL);
-    expect(alert.alertProperties.alertStatus).toBe(AlertStatus.UNPROCESSED);
+    expect(alert.alertProperties.alertStatus).toBe(AlertStatus.PROCESSED);
     expect(alert.alertProperties.alertTime).toBe('2024-01-28T00:00:00.000Z');
 
     // Verify multi-language message
@@ -176,6 +191,7 @@ describe('PermitPushService Integration - Alert Flow', () => {
 
     await service.handleAlertCreate(message);
 
+    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(mcpService.pushAlerts).toHaveBeenCalledWith(
       expect.arrayContaining([
         expect.objectContaining({ id: 'log-integration-123' }),

@@ -6,7 +6,6 @@ import { McpService } from '../../mcp/services/mcp.service';
 import { PermitSoftwareMapper } from '../mappers/permit-software.mapper';
 import { PermitAlertMapper } from '../mappers/permit-alert.mapper';
 import { Permit } from '../entities/permit.entity';
-import { PermitLog } from '../entities/permit_log.entity';
 import { McpPushService } from '../../../common/services/mcp-push.service';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 
@@ -155,10 +154,11 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
       if (!Array.isArray(content) || content.length === 0) {
         return;
       }
-      await this.mcpService.pushAlerts(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        content.map((log) => new PermitLog(log)),
-        this.alertMapper,
+      // Pass plain objects directly - mapper will handle the transformation
+      await this.mcpService.pushAlerts(content, this.alertMapper);
+
+      this.logger.log(
+        `handleAlertCreate successfully: ${content.map((log: { id?: string }) => log.id).join(',')}`,
       );
     } catch (error: unknown) {
       this.logger.error(

@@ -61,7 +61,6 @@ export class SoftwareController extends BaseController {
       category4S as CicSoftwareCategory,
       query,
     );
-
     return this.transformPaginationResponse(SoftwareDto, result, 'success');
   }
 
