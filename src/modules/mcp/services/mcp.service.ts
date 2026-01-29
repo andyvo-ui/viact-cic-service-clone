@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CmpOAuthService } from './cmp-oauth.service';
 import { McpAlertMapper } from '../interfaces/mcp-alert-mapper.interface';
 import { McpDeviceMapper } from '../interfaces/mcp-device-mapper.interface';
 import { McpSoftwareMapper } from '../interfaces/mcp-software-mapper.interface';
+import { McpSoftware } from '../interfaces/mcp-software.interface';
 import { McpLogService } from '../services/mcp-log.service';
 import { McpBaseData } from '../interfaces/mcp-alert.interface';
 import {
@@ -14,6 +15,8 @@ import { CicSoftwareCategory } from '../enums/software-category.enum';
 import { CicDeviceCategory } from '../enums/device-category.enum';
 @Injectable()
 export class McpService {
+  private readonly logger = new Logger(McpService.name);
+
   constructor(
     private readonly cmpOAuthService: CmpOAuthService,
     private readonly mcpLogService: McpLogService,
@@ -212,7 +215,13 @@ export class McpService {
     mapper: McpSoftwareMapper<TSource>,
     category4S: CicSoftwareCategory,
   ): Promise<void> {
-    const software = await mapper.toCreate(source);
+    // Use toPush if available (for format conversion), otherwise use toCreate
+    const mapperWithPush = mapper as McpSoftwareMapper<TSource> & {
+      toPush?: (source: TSource) => Promise<McpSoftware[]>;
+    };
+    const software = mapperWithPush.toPush
+      ? await mapperWithPush.toPush(source)
+      : await mapper.toCreate(source);
     if (!software.length) {
       return;
     }

@@ -31,6 +31,7 @@ import { SmartGateModule } from './modules/smart-gate/smart-gate.module';
 import { MCPModule } from './modules/mcp/mcp.module';
 import { GeneralModule } from './modules/general/general.module';
 import { SoftwareModule } from './modules/software/software.module';
+import { DigitalizedTrackingSystemModule } from './modules/digitalized-tracking-system/digitalized-tracking-system.module';
 
 @Module({
   imports: [
@@ -83,6 +84,7 @@ import { SoftwareModule } from './modules/software/software.module';
     AuthModule,
     DeviceModule,
     GeneralModule,
+    DigitalizedTrackingSystemModule,
   ],
   controllers: [AppController],
   providers: [

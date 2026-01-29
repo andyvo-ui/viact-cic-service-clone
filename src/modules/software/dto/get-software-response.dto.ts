@@ -9,6 +9,34 @@ import {
 } from './software-properties.dto';
 
 /**
+ * Additional Properties DTO for Software
+ */
+export class SoftwareAdditionalPropertiesDto {
+  @ApiPropertyOptional({
+    description: 'QR Code',
+    example: '2d8a0cdb-4136-4b09-b6d7-9e7926f01743',
+  })
+  @Expose()
+  qrCode?: string | null;
+
+  @ApiPropertyOptional({ description: 'Location Description' })
+  @Expose()
+  locationDesc?: string | null;
+
+  @ApiPropertyOptional({ description: 'Remark' })
+  @Expose()
+  remark?: string | null;
+
+  @ApiPropertyOptional({ description: 'Size' })
+  @Expose()
+  size?: string | null;
+
+  @ApiPropertyOptional({ description: 'Operation Manual' })
+  @Expose()
+  operationManual?: string | null;
+}
+
+/**
  * Generic Software DTO
  * Structure varies based on category4S
  */
@@ -88,6 +116,26 @@ export class SoftwareDto {
     | PlantToolPropertiesDto
     | VrTrainingPropertiesDto
     | Record<string, any>;
+
+  @ApiPropertyOptional({
+    description: 'Additional properties (qrCode, locationDesc, remark, etc.)',
+    type: SoftwareAdditionalPropertiesDto,
+  })
+  @Expose()
+  @Transform(({ obj }: { obj?: Record<string, unknown> }) => {
+    if (!obj || !obj.additionalProperties) {
+      return obj?.additionalProperties;
+    }
+    return plainToInstance(
+      SoftwareAdditionalPropertiesDto,
+      obj.additionalProperties,
+      {
+        excludeExtraneousValues: true,
+        enableImplicitConversion: true,
+      },
+    );
+  })
+  additionalProperties?: SoftwareAdditionalPropertiesDto;
 }
 
 export class GetSoftwareResponseDto implements ApiResponse<SoftwareDto> {
