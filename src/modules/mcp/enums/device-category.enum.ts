@@ -9,4 +9,5 @@ export enum CicDeviceCategory {
   MEWP = 'mewp',
   OTHERS = 'others',
   SMART_GATE = 'smart-gate',
+  DIGITALISED_TRACKING_SYSTEM = 'digitalised-tracking-system',
 }

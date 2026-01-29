@@ -11,4 +11,5 @@ export const CATEGORY_SHORT_CODE_MAP: Record<CicDeviceCategory, string> = {
   [CicDeviceCategory.MEWP]: 'MW',
   [CicDeviceCategory.OTHERS]: 'OT',
   [CicDeviceCategory.SMART_GATE]: 'SG',
+  [CicDeviceCategory.DIGITALISED_TRACKING_SYSTEM]: 'DT',
 };

@@ -32,6 +32,7 @@ import { MCPModule } from './modules/mcp/mcp.module';
 import { GeneralModule } from './modules/general/general.module';
 import { SoftwareModule } from './modules/software/software.module';
 import { DigitalizedTrackingSystemModule } from './modules/digitalized-tracking-system/digitalized-tracking-system.module';
+import { AlertsModule } from './modules/alerts/alerts.module';
 
 @Module({
   imports: [
@@ -85,6 +86,7 @@ import { DigitalizedTrackingSystemModule } from './modules/digitalized-tracking-
     DeviceModule,
     GeneralModule,
     DigitalizedTrackingSystemModule,
+    AlertsModule,
   ],
   controllers: [AppController],
   providers: [

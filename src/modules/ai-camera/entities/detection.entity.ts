@@ -39,9 +39,9 @@ export default class Detection extends Model<Detection> {
   @Column
   declare video_url: string;
 
-  @ForeignKey(() => Company)
-  @Column
-  declare company_code?: string;
+  // @ForeignKey(() => Company)
+  // @Column
+  // declare company_code?: string;
 
   @BelongsTo(() => Monitor, {
     foreignKey: 'monitor_id',
@@ -50,12 +50,12 @@ export default class Detection extends Model<Detection> {
   })
   declare monitor?: Monitor | null;
 
-  @HasOne(() => Company, {
-    sourceKey: 'company_code',
-    foreignKey: 'company_code',
-    as: 'company',
-  })
-  declare company?: Company | null;
+  // @HasOne(() => Company, {
+  //   sourceKey: 'company_code',
+  //   foreignKey: 'company_code',
+  //   as: 'company',
+  // })
+  // declare company?: Company | null;
 
   @Column
   declare license_plate: string;

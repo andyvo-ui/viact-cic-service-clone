@@ -20,15 +20,13 @@ import moment from 'moment-timezone';
 export class AiCameraAlertMapper implements McpAlertMapper<
   Detection[] | Detection
 > {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
 
   async toAlert(source: Detection[] | Detection): Promise<McpAlert[]> {
     const detections = Array.isArray(source) ? source : [source];
     const companyCodes = detections
       .map(
         (eventLog) =>
-          eventLog.company_code ??
-          eventLog.company?.company_code ??
           eventLog.monitor?.company_code,
       )
       .filter((companyCode) => companyCode !== undefined);
@@ -48,8 +46,6 @@ export class AiCameraAlertMapper implements McpAlertMapper<
     const companyCodes = detections
       .map(
         (eventLog) =>
-          eventLog.company_code ??
-          eventLog.company?.company_code ??
           eventLog.monitor?.company_code,
       )
       .filter((companyCode) => companyCode !== undefined);
@@ -63,7 +59,6 @@ export class AiCameraAlertMapper implements McpAlertMapper<
       .map((detection) => {
         const category4S = getAiMonitorCategory4SFromEngine(detection.engine);
         const siteId =
-          detection.company?.company_code ||
           detection.monitor?.company_code ||
           '';
         const deviceSn = encodeDeviceSn(category4S, detection.monitor_id);
@@ -87,8 +82,6 @@ export class AiCameraAlertMapper implements McpAlertMapper<
     const companyCodes = detections
       .map(
         (eventLog) =>
-          eventLog.company_code ??
-          eventLog.company?.company_code ??
           eventLog.monitor?.company_code,
       )
       .filter((companyCode) => companyCode !== undefined);
@@ -107,16 +100,11 @@ export class AiCameraAlertMapper implements McpAlertMapper<
   ): McpAlert {
     const category4S = getAiMonitorCategory4SFromEngine(detection.engine);
     const siteId =
-      detection.company_code ??
-      detection.company?.company_code ??
       detection.monitor?.company_code ??
       '';
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
     const deviceSn = encodeDeviceSn(category4S, detection.monitor_id);
-    const alertType =
-      getAlertMessageIdFromEngine(detection.engine)?.toString() ||
-      detection.engine ||
-      'unknown';
+    const alertType = detection.engine || 'unknown';
 
     const alertMessage =
       getAlertMessageFromEngine(detection.engine) ||
