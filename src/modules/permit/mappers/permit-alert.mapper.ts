@@ -90,7 +90,7 @@ export class PermitAlertMapper implements McpAlertMapper<
       pushAt: new Date().toISOString(),
       alertProperties: {
         alertId: log.id,
-        alertType: this.getAlertType(log.type).toString(),
+        alertType: this.getAlertType(log.type),
         alertLevel: this.getAlertLevel(log.type),
         alertStatus: AlertStatus.PROCESSED,
         alertMessage: getPermitAlertMessage(log),
