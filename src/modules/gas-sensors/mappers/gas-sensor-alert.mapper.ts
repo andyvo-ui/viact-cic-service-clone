@@ -143,6 +143,7 @@ export class GasSensorAlertMapper
     return {
       ...alert,
       ...event,
+      id: alert.id,
     };
   }
 
