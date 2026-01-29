@@ -6,7 +6,7 @@
  * Flow:
  * 1. Publish message to RabbitMQ exchange with routing key
  * 2. DigitalizedTrackingPushService.handleAlertCreate/Update receives message
- * 3. Parse InventoryReminder[] from message
+ * 3. Parse InventoryAlert[] from message
  * 4. Map to McpAlert using PlantToolAlertMapper
  * 5. Push to MCP API via McpService
  * 
@@ -35,28 +35,66 @@ const ROUTING_KEYS = {
 };
 
 /**
- * Sample InventoryReminder objects
+ * Sample InventoryAlert objects
  * These should match the structure expected by PlantToolAlertMapper
- * Data copied from dev database
+ * Based on inventory_alerts table schema
  */
-const sampleReminder1 = {
-  id: '2c0839b4-1224-4898-8cd1-b2a17a1a99zz',
-  inventoryId: '2d8a0cdb-4136-4b09-b6d7-9e7926f01743',
-  time: 1, // '1' in DB -> 1 (number)
-  type: 'hour', // 'hour' in DB
-  is_sent: false, // '0' in DB -> false (boolean)
-  created_at: '2026-01-19T06:32:54.000Z', // '2026-01-19 06:32:54' -> ISO format
-  updated_at: '2026-01-19T06:32:54.000Z', // '2026-01-19 06:32:54' -> ISO format
+const sampleAlert1 = {
+  id: '2c0839b4-1224-4898-8cd1-b2a17a1a99',
+  inventoryId: 'fc0535f1-c68b-4931-890a-b5b6c636a165',
+  reminderId: null, // Optional: reference to InventoryReminder if exists
+  alert_type: 'reminder', // 'reminder' or 'expired'
+  title: 'ShenLong17 check reminder',
+  message: 'Check reminders for ShenLong17',
+  company_code: 'XPC',
+  equipmentId: 'ShenLong17',
+  category: 'forklift',
+  status: 'Checking Required', // INVENTORY_STATUS enum: 'Checking Required', 'Checking', 'Checked', 'Expired', 'Lost'
+  reminder_time: 1, // Optional: reminder time value
+  reminder_type: 'hour', // Optional: 'hour', 'day', 'week', 'month'
+  cert_from: '2024-01-01T00:00:00.000Z',
+  cert_to: '2025-12-31T23:59:59.000Z',
+  created_at: '2026-01-19T06:32:54.000Z',
+  updated_at: '2026-01-19T06:32:54.000Z',
 };
 
-const sampleReminder2 = {
-  id: 'afbf258d-2722-449c-b69a-5eaf52c847zz',
-  inventoryId: '2d8a0cdb-4136-4b09-b6d7-9e7926f01743',
-  time: 1, // '1' in DB -> 1 (number)
-  type: 'day', // 'day' in DB
-  is_sent: false, // '0' in DB -> false (boolean)
-  created_at: '2024-07-26T03:38:03.000Z', // '2024-07-26 03:38:03' -> ISO format
-  updated_at: '2024-07-26T03:38:03.000Z', // '2024-07-26 03:38:03' -> ISO format
+const sampleAlert2 = {
+  id: 'afbf258d-2722-449c-b69a-5eaf52c847',
+  inventoryId: 'fc0535f1-c68b-4931-890a-b5b6c636a165',
+  reminderId: null,
+  alert_type: 'expired', // Certificate expiration
+  title: 'ShenLong17 was expired',
+  message: 'Certificate Expiration for ShenLong17',
+  company_code: 'XPC',
+  equipmentId: 'ShenLong17',
+  category: 'forklift',
+  status: 'Expired', // INVENTORY_STATUS enum: 'Checking Required', 'Checking', 'Checked', 'Expired', 'Lost'
+  reminder_time: null,
+  reminder_type: null,
+  cert_from: '2023-01-01T00:00:00.000Z',
+  cert_to: '2024-12-31T23:59:59.000Z', // Already expired
+  created_at: '2024-07-26T03:38:03.000Z',
+  updated_at: '2024-07-26T03:38:03.000Z',
+};
+
+// Sample alert for failure-inspect-on-time (reminder type but overdue)
+const sampleAlert3 = {
+  id: 'failure-inspect-alert-0',
+  inventoryId: 'fc0535f1-c68b-4931-890a-b5b6c636a165',
+  reminderId: null,
+  alert_type: 'reminder', // Will be mapped to 'failure-inspect-on-time' because cert_to is expired
+  title: 'ShenLong17 failure to inspect',
+  message: 'Failure to inspect within the prescribed time limit for ShenLong17',
+  company_code: 'XPC',
+  equipmentId: 'ShenLong17',
+  category: 'forklift',
+  status: 'Expired', // INVENTORY_STATUS enum: 'Checking Required', 'Checking', 'Checked', 'Expired', 'Lost'
+  reminder_time: 1,
+  reminder_type: 'day',
+  cert_from: '2023-01-01T00:00:00.000Z',
+  cert_to: '2024-01-01T00:00:00.000Z', // Expired (past date)
+  created_at: '2024-07-26T03:38:03.000Z',
+  updated_at: '2024-07-26T03:38:03.000Z',
 };
 
 /**
@@ -99,12 +137,15 @@ async function sendMessage(action = 'create') {
     const routingKey = ROUTING_KEYS[mappedAction] || ROUTING_KEYS.created;
     console.log(`📤 Routing key: ${routingKey}`);
 
-    // Prepare message payload (array of InventoryReminder objects)
-    const reminders = [sampleReminder1, sampleReminder2];
-    const message = JSON.stringify(reminders);
+    // Prepare message payload (array of InventoryAlert objects)
+    // sampleAlert1: reminder -> check-reminders (not overdue)
+    // sampleAlert2: expired -> certificate-expiration
+    // sampleAlert3: reminder -> failure-inspect-on-time (overdue)
+    const alerts = [sampleAlert1, sampleAlert2, sampleAlert3];
+    const message = JSON.stringify(alerts);
 
-    console.log(`\n📦 Message payload (${reminders.length} reminder items):`);
-    console.log(JSON.stringify(reminders, null, 2));
+    console.log(`\n📦 Message payload (${alerts.length} alert items):`);
+    console.log(JSON.stringify(alerts, null, 2));
 
     // Publish message
     const sent = channel.publish(
@@ -121,7 +162,7 @@ async function sendMessage(action = 'create') {
       console.log(`   Exchange: ${FULL_EXCHANGE_NAME}`);
       console.log(`   Routing Key: ${routingKey}`);
       console.log(`   Action: ${action}`);
-      console.log(`   Reminder Count: ${reminders.length}`);
+      console.log(`   Alert Count: ${alerts.length}`);
     } else {
       console.error('\n❌ Failed to send message (exchange might be full)');
       process.exit(1);

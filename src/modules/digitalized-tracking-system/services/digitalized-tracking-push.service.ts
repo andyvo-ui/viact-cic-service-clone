@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
 import { IRabbitMQRoutingKey } from '../../../config/rabbitmq.config';
 import Inventory from '../entities/inventory.entity';
-import InventoryReminder from '../entities/inventory-reminder.entity';
+import InventoryAlert from '../entities/inventory-alert.entity';
 import { McpService } from '../../mcp/services/mcp.service';
 import { PlantToolAlertMapper } from '../mappers/plant-tool-alert.mapper';
 import { PlantToolSoftwareMapper } from '../mappers/plant-tool-software.mapper';
@@ -43,7 +43,7 @@ export class DigitalizedTrackingPushService
     try {
       const content = JSON.parse(
         message.content.toString(),
-      ) as InventoryReminder[];
+      ) as InventoryAlert[];
 
       if (content.length === 0) {
         return;
@@ -67,7 +67,7 @@ export class DigitalizedTrackingPushService
     try {
       const content = JSON.parse(
         message.content.toString(),
-      ) as InventoryReminder[];
+      ) as InventoryAlert[];
 
       if (content.length === 0) {
         return;

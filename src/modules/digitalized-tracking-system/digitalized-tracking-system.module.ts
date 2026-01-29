@@ -4,6 +4,7 @@ import { DigitalizedTrackingPushService } from './services/digitalized-tracking-
 import { PaginationService } from '../../common/services/pagination.service';
 import Inventory from './entities/inventory.entity';
 import InventoryReminder from './entities/inventory-reminder.entity';
+import InventoryAlert from './entities/inventory-alert.entity';
 import InventoryHistory from './entities/inventory-history.entity';
 import InventoryCertificate from './entities/inventory-certificate.entity';
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -22,6 +23,7 @@ import { ObjectMapping } from '../objects-mapping/models/object_mapping.model';
     SequelizeModule.forFeature([
       Inventory,
       InventoryReminder,
+      InventoryAlert,
       InventoryHistory,
       InventoryCertificate,
       Company,
