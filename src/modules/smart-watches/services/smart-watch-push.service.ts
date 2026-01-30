@@ -7,7 +7,7 @@ import { CmpOAuthService } from '../../mcp/services/cmp-oauth.service';
 import { SmartWatchAlertMapper } from '../mappers/smart-watch-alert.mapper';
 import { SmartWatchDeviceMapper } from '../mappers/smart-watch-device.mapper';
 import { SmartWatchMeasurementMapper } from '../mappers/smart-watch-measurement.mapper';
-import { SmartWatchEvent } from '../entities/smart-watch-event.interface';
+import { SmartWatchEvent, SmartWatchEventAlert } from '../entities/smart-watch-event.interface';
 import { SmartWatch } from '../entities/smart_watch.entity';
 import { McpPushService } from 'src/common/services/mcp-push.service';
 
@@ -41,10 +41,9 @@ export class SmartWatchPushService
     content: Buffer;
   }): Promise<void> {
     try {
-      const content = JSON.parse(
-        message.content.toString(),
-      ) as SmartWatchEvent[];
+      const content = JSON.parse(message.content.toString()) as SmartWatchEventAlert[];
       if (!content.length) return;
+
       await this.mcpService.pushAlerts(content, this.alertMapper);
       this.logger.log(
         `handleAlertCreate successfully: ${content
@@ -65,7 +64,7 @@ export class SmartWatchPushService
     try {
       const content = JSON.parse(
         message.content.toString(),
-      ) as SmartWatchEvent[];
+      ) as SmartWatchEventAlert[];
       if (!content.length) return;
       await this.mcpService.updateAlerts(content, this.alertMapper);
       this.logger.log(
@@ -152,8 +151,6 @@ export class SmartWatchPushService
         await this.measurementMapper.toCmpMeasurements(events);
       if (!measurements.length) return;
 
-      console.log(measurements, 'measurements');
-
       await this.cmpOAuthService.callApi(
         '/api/v1/measurements',
         'POST',
@@ -177,6 +174,7 @@ export class SmartWatchPushService
     const messageContent = JSON.parse(message.content.toString()) as
       | SmartWatchEvent
       | SmartWatchEvent[];
+
     return Array.isArray(messageContent) ? messageContent : [messageContent];
   }
 }

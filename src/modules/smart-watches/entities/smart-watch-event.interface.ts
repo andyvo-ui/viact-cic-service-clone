@@ -52,6 +52,7 @@ export interface SmartWatchEventAlert {
   event_id: string;
   event_types: string[] | string;
   trigger_time: Date | string;
+  alert_message?: string;
 
   // will include the event data
   sn: string; 

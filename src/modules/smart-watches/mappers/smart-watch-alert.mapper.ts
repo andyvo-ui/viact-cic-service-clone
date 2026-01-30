@@ -4,7 +4,7 @@ import {
   McpAlert,
   McpAlertUpdate,
 } from '../../mcp/interfaces/mcp-alert.interface';
-import { SmartWatchEvent } from '../entities/smart-watch-event.interface';
+import { SmartWatchEvent, SmartWatchEventAlert } from '../entities/smart-watch-event.interface';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { encodeDeviceSn } from '../../device/device.utils';
 import { CompanyService } from '../../company/services/company.service';
@@ -13,14 +13,13 @@ import moment from 'moment-timezone';
 
 @Injectable()
 export class SmartWatchAlertMapper implements McpAlertMapper<
-  SmartWatchEvent[] | SmartWatchEvent
+  SmartWatchEventAlert[] | SmartWatchEventAlert
 > {
   constructor(private readonly companyService: CompanyService) { }
 
   async toAlert(
-    source: SmartWatchEvent[] | SmartWatchEvent,
+    source: SmartWatchEventAlert[] | SmartWatchEventAlert,
   ): Promise<McpAlert[]> {
-    console.log(source);
     const events = Array.isArray(source) ? source : [source];
     const companyCodes = events.map((event) => event.company_code);
     const companyMapping =
@@ -28,12 +27,12 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
         companyCodes,
       );
     return events.map((event) =>
-      this.mapEventToAlert(event, companyMapping[event.company_code]),
+      this.mapToCMPAlert(event, companyMapping[event.company_code]),
     );
   }
 
   async toAlertUpdate(
-    source: SmartWatchEvent[] | SmartWatchEvent,
+    source: SmartWatchEventAlert[] | SmartWatchEventAlert,
   ): Promise<McpAlertUpdate[]> {
     const events = Array.isArray(source) ? source : [source];
     const companyCodes = events.map((event) => event.company_code);
@@ -42,17 +41,17 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
         companyCodes,
       );
     return events.map((event) =>
-      this.mapEventToAlert(event, companyMapping[event.company_code]),
+      this.mapToCMPAlert(event, companyMapping[event.company_code]),
     );
   }
 
-  private mapEventToAlert(
-    event: SmartWatchEvent,
+  private mapToCMPAlert(
+    event: SmartWatchEventAlert,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpAlert {
-    const alertType = event.event || 'other';
+    const alertType = event.event_types[0];
     const alertMessage = {
-      'en-HK': 'N/A',
+      'en-HK': event.alert_message || 'N/A',
       'zh-HK': 'N/A',
       'zh-CN': 'N/A',
     };
@@ -74,7 +73,7 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
         alertLevel: event.alert_level || 0,
         alertStatus: AlertStatus.UNPROCESSED,
         alertMessage,
-        alertTime: moment(event.timestamp).toISOString(),
+        alertTime: moment(event.trigger_time, 'YYYY-MM-DD HH:mm:ss').toISOString(),
       },
       additionalProperties: {
         latitude: event.latitude,
