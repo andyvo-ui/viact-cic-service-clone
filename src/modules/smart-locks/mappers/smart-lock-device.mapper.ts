@@ -19,7 +19,7 @@ import { CompanyService } from '../../company/services/company.service';
 export class SmartLockDeviceMapper implements McpDeviceMapper<
   SmartLockDeviceInfo[] | SmartLockDeviceInfo
 > {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
   async toCreate(
     source: SmartLockDeviceInfo[] | SmartLockDeviceInfo,
   ): Promise<McpDevice[]> {
@@ -94,15 +94,11 @@ export class SmartLockDeviceMapper implements McpDeviceMapper<
         lockType,
         blnState,
         locationType,
-        longitude:
-          device.longitude !== undefined
-            ? device.longitude.toString()
-            : undefined,
-        latitude:
-          device.latitude !== undefined
-            ? device.latitude.toString()
-            : undefined,
         description: device.description,
+      },
+      additionalProperties: {
+        longitude: device.longitude ? String(device.longitude) : '0',
+        latitude: device.latitude ? String(device.latitude) : '0',
       },
     };
   }

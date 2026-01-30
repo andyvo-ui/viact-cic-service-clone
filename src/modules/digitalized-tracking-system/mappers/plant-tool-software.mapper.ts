@@ -82,12 +82,10 @@ export class PlantToolSoftwareMapper implements McpSoftwareMapper<
         objectMappings[inventory.id],
         certificates[inventory.id] || [],
       );
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { softwareProperties, pushAt, ...rest } = software;
+      const { pushAt, ...rest } = software;
       return {
         ...rest,
         id: String(inventory.equipmentId),
-        plantToolProperties: softwareProperties,
       };
     });
   }
@@ -312,7 +310,7 @@ export class PlantToolSoftwareMapper implements McpSoftwareMapper<
       cicSiteId,
       pushAt: toISOStringWithTimezone(updatedAt),
 
-      softwareProperties: {
+      plantToolProperties: {
         deviceSn: finalMachineId,
         machineId: finalMachineId,
         deviceStatus: mapInventoryStatusToDeviceStatus(inventory.status),
@@ -364,12 +362,8 @@ export class PlantToolSoftwareMapper implements McpSoftwareMapper<
     const software = await this.toCreate(source);
 
     return software.map((item) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { softwareProperties, pushAt, ...rest } = item;
-      return {
-        ...rest,
-        plantToolProperties: softwareProperties,
-      };
+      const { pushAt, ...rest } = item;
+      return { ...rest };
     });
   }
 
