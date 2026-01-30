@@ -69,6 +69,43 @@ export class DevicePropertiesDto {
   })
   @Expose()
   locationDesc?: string;
+
+  @ApiPropertyOptional({
+    description: 'Timestamp of device expiration (ISO 8601)',
+    example: '1970-01-01T00:00:00Z',
+  })
+  @Expose()
+  expirationTime?: string;
+
+  @ApiPropertyOptional({
+    description: 'Type of coupler (1: 兩分, 2: 七仔, 3: 吊繩)',
+    example: 0,
+  })
+  @Expose()
+  deviceType?: number;
+
+  @ApiPropertyOptional({
+    description: 'Direction of the device',
+    example: 'N/A',
+  })
+  @Expose()
+  direction?: string;
+}
+
+export class AdditionalPropertiesDto {
+  @ApiPropertyOptional({
+    description: 'Description of device location',
+    example: 'North side scaffold',
+  })
+  @Expose()
+  locationDesc?: string;
+
+  @ApiPropertyOptional({
+    description: 'Additional remarks about the coupler',
+    example: 'In good condition',
+  })
+  @Expose()
+  remark?: string;
 }
 
 export class WorkerDto {
@@ -109,6 +146,11 @@ export class DeviceDto {
   @Expose()
   @Type(() => DevicePropertiesDto)
   deviceProperties: DevicePropertiesDto;
+
+  @ApiPropertyOptional({ type: AdditionalPropertiesDto })
+  @Expose()
+  @Type(() => AdditionalPropertiesDto)
+  additionalProperties?: AdditionalPropertiesDto;
 
   @ApiPropertyOptional({ type: WorkerDto })
   @Expose()

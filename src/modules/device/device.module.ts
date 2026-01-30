@@ -8,6 +8,7 @@ import { SmartGateModule } from '../smart-gate/smart-gate.module';
 import { SmartLocksModule } from '../smart-locks/smart-locks.module';
 import { SmartWatchesModule } from '../smart-watches/smart-watches.module';
 import { GasSensorsModule } from '../gas-sensors/gas-sensors.module';
+import { ScaffoldModule } from '../scaffold/scaffold.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { GasSensorsModule } from '../gas-sensors/gas-sensors.module';
     SmartLocksModule,
     SmartWatchesModule,
     GasSensorsModule,
+    ScaffoldModule,
   ],
   controllers: [DeviceController],
   providers: [DeviceService, TransformerService],

@@ -10,6 +10,7 @@ import { SmartGatePullService } from '../../smart-gate/services/smart-gate-pull.
 import { SmartLockPullService } from '../../smart-locks/services/smart-lock-pull.service';
 import { SmartWatchPullService } from '../../smart-watches/services/smart-watch-pull.service';
 import { GasSensorPullService } from '../../gas-sensors/services/gas-sensor-pull.service';
+import { ScaffoldPullService } from '../../scaffold/services/scaffold-pull.service';
 
 @Injectable()
 export class DeviceService {
@@ -23,6 +24,7 @@ export class DeviceService {
     private readonly smartLockFetcher: SmartLockPullService,
     private readonly smartWatchFetcher: SmartWatchPullService,
     private readonly gasSensorFetcher: GasSensorPullService,
+    private readonly scaffoldFetcher: ScaffoldPullService,
   ) {
     this.fetcherMap = {
       [CicDeviceCategory.AI_MONITORING]: aiMonitoringFetcher,
@@ -32,6 +34,7 @@ export class DeviceService {
       [CicDeviceCategory.LOCK_KEY]: smartLockFetcher,
       [CicDeviceCategory.SMART_MONITORING_DEVICE]: smartWatchFetcher,
       [CicDeviceCategory.CONFINED_SPACE]: gasSensorFetcher,
+      [CicDeviceCategory.SCAFFOLD_COUPLER]: scaffoldFetcher,
     };
   }
 

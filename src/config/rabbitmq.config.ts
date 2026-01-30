@@ -136,6 +136,20 @@ export default registerAs('rabbitmq', () => ({
         process.env.CIC_SMART_WATCH_MEASUREMENT_CREATED_ROUTING_KEY ||
         'smart_watch.measurements.created',
     },
+    scaffold: {
+      device_created:
+        process.env.CIC_SCAFFOLD_DEVICE_CREATED_ROUTING_KEY ||
+        'scaffold.devices.created',
+      device_updated:
+        process.env.CIC_SCAFFOLD_DEVICE_UPDATED_ROUTING_KEY ||
+        'scaffold.devices.updated',
+      device_deleted:
+        process.env.CIC_SCAFFOLD_DEVICE_DELETED_ROUTING_KEY ||
+        'scaffold.devices.deleted',
+      measurement_created:
+        process.env.CIC_SCAFFOLD_MEASUREMENT_CREATED_ROUTING_KEY ||
+        'scaffold.measurements.created',
+    },
     digitalizedTrackingSystem: {
       alert_created:
         process.env.CIC_DIGITALIZED_TRACKING_ALERT_CREATED_ROUTING_KEY ||

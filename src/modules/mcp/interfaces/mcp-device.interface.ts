@@ -17,6 +17,10 @@ export interface McpDeviceProperties {
   locationUrl?: string;
   planX?: string;
   planY?: string;
+  // Scaffold-coupler specific fields
+  expirationTime?: string;
+  deviceType?: number;
+  direction?: string;
 }
 
 export interface McpDevice extends McpBaseData {
