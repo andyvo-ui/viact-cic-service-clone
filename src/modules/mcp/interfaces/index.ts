@@ -13,3 +13,6 @@ export * from './mcp-software-mapper.interface';
 
 // Log interfaces
 export * from './mcp-log.interface';
+
+// CMP Measurement interfaces
+export * from './cmp-measurement.interface';

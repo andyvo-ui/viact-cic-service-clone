@@ -132,6 +132,9 @@ export default registerAs('rabbitmq', () => ({
       device_deleted:
         process.env.CIC_SMART_WATCH_DEVICE_DELETED_ROUTING_KEY ||
         'smart_watch.devices.deleted',
+      measurement_created:
+        process.env.CIC_SMART_WATCH_MEASUREMENT_CREATED_ROUTING_KEY ||
+        'smart_watch.measurements.created',
     },
     digitalizedTrackingSystem: {
       alert_created:

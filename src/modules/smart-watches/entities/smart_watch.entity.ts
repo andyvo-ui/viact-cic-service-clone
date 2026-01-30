@@ -47,4 +47,10 @@ export class SmartWatch extends Model<SmartWatch> {
   @UpdatedAt
   @Column
   updated_at: Date;
+  
+  worker?: {
+    id: string;
+    name: string;
+    phone: string;
+  }
 }

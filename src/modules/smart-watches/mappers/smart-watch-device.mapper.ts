@@ -14,7 +14,7 @@ import { CompanyService } from '../../company/services/company.service';
 export class SmartWatchDeviceMapper implements McpDeviceMapper<
   SmartWatch[] | SmartWatch
 > {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
 
   async toCreate(source: SmartWatch[] | SmartWatch): Promise<McpDevice[]> {
     const devices = Array.isArray(source) ? source : [source];
@@ -81,12 +81,15 @@ export class SmartWatchDeviceMapper implements McpDeviceMapper<
       category4S: CicDeviceCategory.SMART_MONITORING_DEVICE,
       siteId,
       cicSiteId: mapping?.cicSiteId,
-      deviceSn,
       pushAt: new Date().toISOString(),
       deviceProperties: {
         deviceSn,
         deviceName: device.name,
-        description: device.description,
+      },
+      worker: {
+        workerId: device.worker?.id ?? 'N/A',
+        workerName: device.worker?.name ?? 'N/A',
+        phone: device.worker?.phone ?? 'N/A',
       },
     };
   }

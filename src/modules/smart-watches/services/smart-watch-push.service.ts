@@ -3,8 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { IRabbitMQRoutingKey } from '../../../config/rabbitmq.config';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
 import { McpService } from '../../mcp/services/mcp.service';
+import { CmpOAuthService } from '../../mcp/services/cmp-oauth.service';
 import { SmartWatchAlertMapper } from '../mappers/smart-watch-alert.mapper';
 import { SmartWatchDeviceMapper } from '../mappers/smart-watch-device.mapper';
+import { SmartWatchMeasurementMapper } from '../mappers/smart-watch-measurement.mapper';
 import { SmartWatchEvent } from '../entities/smart-watch-event.interface';
 import { SmartWatch } from '../entities/smart_watch.entity';
 import { McpPushService } from 'src/common/services/mcp-push.service';
@@ -12,8 +14,7 @@ import { McpPushService } from 'src/common/services/mcp-push.service';
 @Injectable()
 export class SmartWatchPushService
   extends McpPushService
-  implements OnModuleInit
-{
+  implements OnModuleInit {
   private readonly logger = new Logger(SmartWatchPushService.name);
 
   constructor(
@@ -21,8 +22,10 @@ export class SmartWatchPushService
     readonly messageQueueService: IMessageQueueService,
     readonly configService: ConfigService,
     private readonly mcpService: McpService,
+    private readonly cmpOAuthService: CmpOAuthService,
     private readonly alertMapper: SmartWatchAlertMapper,
     private readonly deviceMapper: SmartWatchDeviceMapper,
+    private readonly measurementMapper: SmartWatchMeasurementMapper,
   ) {
     super(configService, messageQueueService);
   }
@@ -50,8 +53,7 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertCreate: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertCreate: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -73,8 +75,7 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertUpdate: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertUpdate: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -94,8 +95,7 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceCreate: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceCreate: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -115,8 +115,7 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceUpdate: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceUpdate: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -136,28 +135,48 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceDelete: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceDelete: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
   }
 
-  override async handleSoftwareCreate(message: {
+  override async handleMeasurementCreate(message: {
     content: Buffer;
   }): Promise<void> {
-    throw new Error('Not implemented for smart watch module');
+    try {
+      const events = this.parseMeasurementMessage(message);
+      if (!events.length) return;
+
+      const measurements =
+        await this.measurementMapper.toCmpMeasurements(events);
+      if (!measurements.length) return;
+
+      console.log(measurements, 'measurements');
+
+      await this.cmpOAuthService.callApi(
+        '/api/v1/measurements',
+        'POST',
+        measurements,
+      );
+
+      this.logger.log(
+        `handleMeasurementCreate successfully: ${measurements.length} device measurement group(s)`,
+      );
+    } catch (error: unknown) {
+      this.logger.error(
+        `Error handleMeasurementCreate: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+      throw error;
+    }
   }
 
-  override async handleSoftwareUpdate(message: {
+  private parseMeasurementMessage(message: {
     content: Buffer;
-  }): Promise<void> {
-    throw new Error('Not implemented for smart watch module');
-  }
-
-  override async handleSoftwareDelete(message: {
-    content: Buffer;
-  }): Promise<void> {
-    throw new Error('Not implemented for smart watch module');
+  }): SmartWatchEvent[] {
+    const messageContent = JSON.parse(message.content.toString()) as
+      | SmartWatchEvent
+      | SmartWatchEvent[];
+    return Array.isArray(messageContent) ? messageContent : [messageContent];
   }
 }

@@ -5,14 +5,6 @@ import {
   McpAlertUpdate,
 } from '../../mcp/interfaces/mcp-alert.interface';
 import { SmartWatchEvent } from '../entities/smart-watch-event.interface';
-import {
-  AlertType,
-  mapEventTypeToAlertType,
-} from '../constants/alert-type.constant';
-import {
-  ALERT_MESSAGE_MAP,
-  DEFAULT_ALERT_MESSAGE,
-} from '../constants/alert-message.constant';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { encodeDeviceSn } from '../../device/device.utils';
 import { CompanyService } from '../../company/services/company.service';
@@ -23,11 +15,12 @@ import moment from 'moment-timezone';
 export class SmartWatchAlertMapper implements McpAlertMapper<
   SmartWatchEvent[] | SmartWatchEvent
 > {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
 
   async toAlert(
     source: SmartWatchEvent[] | SmartWatchEvent,
   ): Promise<McpAlert[]> {
+    console.log(source);
     const events = Array.isArray(source) ? source : [source];
     const companyCodes = events.map((event) => event.company_code);
     const companyMapping =
@@ -57,8 +50,12 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
     event: SmartWatchEvent,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpAlert {
-    const alertType = mapEventTypeToAlertType(event.event || '');
-    const alertMessage = ALERT_MESSAGE_MAP[alertType] || DEFAULT_ALERT_MESSAGE;
+    const alertType = event.event || 'other';
+    const alertMessage = {
+      'en-HK': 'N/A',
+      'zh-HK': 'N/A',
+      'zh-CN': 'N/A',
+    };
     const deviceSn = encodeDeviceSn(
       CicDeviceCategory.SMART_MONITORING_DEVICE,
       event.sn,
@@ -74,7 +71,7 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
       alertProperties: {
         alertId: event.id,
         alertType: alertType.toString(),
-        alertLevel: this.getAlertLevel(alertType),
+        alertLevel: event.alert_level || 0,
         alertStatus: AlertStatus.UNPROCESSED,
         alertMessage,
         alertTime: moment(event.timestamp).toISOString(),
@@ -95,22 +92,5 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
         rssi: event.rssi,
       },
     };
-  }
-
-  private getAlertLevel(alertType: AlertType): number {
-    switch (alertType) {
-      case AlertType.ABNORMAL_BLOOD_PRESSURE:
-      case AlertType.ABNORMAL_BODY_TEMPERATURE:
-      case AlertType.ABNORMAL_HEARTBEAT:
-      case AlertType.FALL_DETECTION:
-      case AlertType.SOS:
-        return 2; // critical
-      case AlertType.STANDSTILL_IDLING:
-      case AlertType.WORKER_MISSING:
-      case AlertType.RESTRICTED_AREA_INTRUSION:
-        return 1; // major
-      default:
-        return 0; // notification
-    }
   }
 }
