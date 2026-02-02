@@ -115,6 +115,9 @@ export default registerAs('rabbitmq', () => ({
       device_deleted:
         process.env.CIC_SMART_LOCK_DEVICE_DELETED_ROUTING_KEY ||
         'smart_lock.devices.deleted',
+      measurement_created:
+        process.env.CIC_SMART_LOCK_MEASUREMENT_CREATED_ROUTING_KEY ||
+        'smart_lock.measurements.created',
     },
     smartWatch: {
       alert_created:

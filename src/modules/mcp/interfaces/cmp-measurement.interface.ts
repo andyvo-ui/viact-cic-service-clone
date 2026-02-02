@@ -5,7 +5,7 @@
  * Structure:
  * - Array of measurement group objects
  * - Each group contains device info and an array of measurements
- * - Measurements are grouped by device (sn + company_code)
+ * - Measurements are grouped by device (sn + siteId/ company_code)
  */
 export interface CmpMeasurementMetricDto {
   metricType: string;
@@ -22,4 +22,6 @@ export interface CmpMeasurementRequestDto {
   deviceSn: string;
   pushAt: string;
   measurements: CmpMeasurementMetricDto[];
+  additionalMeasurements?: CmpMeasurementMetricDto[];
+  additionalProperties?: Record<string, any>;
 }

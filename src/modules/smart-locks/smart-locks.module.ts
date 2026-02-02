@@ -10,6 +10,7 @@ import { SmartLockPushService } from './services/smart-lock-push.service';
 import { SmartLockPullService } from './services/smart-lock-pull.service';
 import { SmartLockAlertMapper } from './mappers/smart-lock-alert.mapper';
 import { SmartLockDeviceMapper } from './mappers/smart-lock-device.mapper';
+import { SmartLockMeasurementMapper } from './mappers/smart-lock-measurement.mapper';
 import { PaginationService } from '../../common/services/pagination.service';
 import { CompanyModule } from '../company/company.module';
 
@@ -30,6 +31,7 @@ import { CompanyModule } from '../company/company.module';
     SmartLockPullService,
     SmartLockAlertMapper,
     SmartLockDeviceMapper,
+    SmartLockMeasurementMapper,
     PaginationService,
   ],
   exports: [SmartLockPullService],
