@@ -1,5 +1,6 @@
 import { CicSoftwareCategory } from '../mcp/enums/software-category.enum';
 import { McpAlertMessage } from '../mcp/interfaces/mcp-alert-message.interface';
+import { AlertTypeCode } from './enums/alert-type-code.enum';
 
 /**
  * Mapping from Inventory status to CIC deviceStatus
@@ -54,23 +55,23 @@ export const CATEGORY_TO_MACHINE_TYPE: Record<string, number> = {
 /**
  * Alert type messages (multilingual)
  */
-export const ALERT_TYPE_MAP: Record<string, McpAlertMessage> = {
-  'failure-inspect-on-time': {
+export const ALERT_TYPE_MAP: Record<AlertTypeCode, McpAlertMessage> = {
+  [AlertTypeCode.FAILURE_INSPECT_ON_TIME]: {
     'en-HK': 'Failure to inspect within the prescribed time limit',
     'zh-HK': '未能在規定時間內檢查',
     'zh-CN': '未能在规定时间内检查',
   },
-  'check-reminders': {
+  [AlertTypeCode.CHECK_REMINDERS]: {
     'en-HK': 'Check reminders',
     'zh-HK': '檢查提醒',
     'zh-CN': '检查提醒',
   },
-  'certificate-expiration': {
+  [AlertTypeCode.CERTIFICATE_EXPIRATION]: {
     'en-HK': 'Certificate Expiration',
     'zh-HK': '證件過期',
     'zh-CN': '证件过期',
   },
-  others: {
+  [AlertTypeCode.OTHERS]: {
     'en-HK': 'Others',
     'zh-HK': '其他',
     'zh-CN': '其他',
@@ -185,7 +186,7 @@ export function determineAlertType(
     );
 
     if (inventory.status === 'EXPIRED' || daysUntilExpiry <= 30) {
-      return 'certificate-expiration';
+      return AlertTypeCode.CERTIFICATE_EXPIRATION;
     }
   }
 
@@ -198,9 +199,9 @@ export function determineAlertType(
 
     // If more than 90 days (3 months) since last maintenance
     if (daysSinceLastMaintenance > 90) {
-      return 'failure-inspect-on-time';
+      return AlertTypeCode.FAILURE_INSPECT_ON_TIME;
     }
   }
 
-  return 'check-reminders';
+  return AlertTypeCode.CHECK_REMINDERS;
 }

@@ -7,9 +7,10 @@ import {
   McpAlert,
   McpAlertUpdate,
 } from '../../mcp/interfaces/mcp-alert.interface';
-import { CompanyService } from 'src/modules/company/services/company.service';
+import { CompanyService } from '../../company/services/company.service';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 import { ALERT_TYPE_MAP } from '../constants';
+import { AlertTypeCode } from '../enums/alert-type-code.enum';
 import { McpAlertMessage } from '../../mcp/interfaces/mcp-alert-message.interface';
 
 @Injectable()
@@ -112,15 +113,15 @@ export class PlantToolAlertMapper implements McpAlertMapper<
     // Use equipmentId from alert if available, otherwise from inventory
     const deviceSn = alert.equipmentId || inventory.equipmentId;
 
-    // Map alert_type to alertType string according to CIC docs:
-    // 'reminder' -> 'check-reminders' or 'failure-inspect-on-time'
-    // 'expired' -> 'certificate-expiration'
-    // others -> 'others'
+    // Map alert_type to alertType according to CIC docs:
+    // 'reminder' -> AlertTypeCode.CHECK_REMINDERS or AlertTypeCode.FAILURE_INSPECT_ON_TIME
+    // 'expired' -> AlertTypeCode.CERTIFICATE_EXPIRATION
+    // others -> AlertTypeCode.OTHERS
     //
-    // Logic to distinguish 'check-reminders' vs 'failure-inspect-on-time':
-    // - 'failure-inspect-on-time': Inspection deadline has passed (cert_to expired or overdue maintenance)
-    // - 'check-reminders': Reminder to check before deadline
-    let alertType: string;
+    // Logic to distinguish CHECK_REMINDERS vs FAILURE_INSPECT_ON_TIME:
+    // - FAILURE_INSPECT_ON_TIME: Inspection deadline has passed (cert_to expired or overdue maintenance)
+    // - CHECK_REMINDERS: Reminder to check before deadline
+    let alertType: AlertTypeCode;
     if (alert.alert_type === 'reminder') {
       // Check if it's a failure to inspect (deadline has passed)
       const now = new Date();
@@ -155,11 +156,13 @@ export class PlantToolAlertMapper implements McpAlertMapper<
         }
       }
 
-      alertType = isFailure ? 'failure-inspect-on-time' : 'check-reminders';
+      alertType = isFailure
+        ? AlertTypeCode.FAILURE_INSPECT_ON_TIME
+        : AlertTypeCode.CHECK_REMINDERS;
     } else if (alert.alert_type === 'expired') {
-      alertType = 'certificate-expiration';
+      alertType = AlertTypeCode.CERTIFICATE_EXPIRATION;
     } else {
-      alertType = 'others';
+      alertType = AlertTypeCode.OTHERS;
     }
 
     // Use alert message from alert table, or fallback to ALERT_TYPE_MAP
@@ -194,7 +197,8 @@ export class PlantToolAlertMapper implements McpAlertMapper<
       }
     } else {
       // Fallback to ALERT_TYPE_MAP
-      alertMessage = ALERT_TYPE_MAP[alertType] || ALERT_TYPE_MAP.others;
+      alertMessage =
+        ALERT_TYPE_MAP[alertType] || ALERT_TYPE_MAP[AlertTypeCode.OTHERS];
     }
 
     // Map alertStatus (processing status)
@@ -222,7 +226,7 @@ export class PlantToolAlertMapper implements McpAlertMapper<
 
       alertProperties: {
         alertId: alert.id, // alert.id → alertId
-        alertType, // from alert_type enum → alertType
+        alertType: alertType as string, // AlertTypeCode enum value as string
         alertLevel: 0, // default: Notification
         alertStatus, // from status → alertStatus (0=Unprocessed, 1=Processing, 2=Processed)
         alertMessage, // from message field or ALERT_TYPE_MAP

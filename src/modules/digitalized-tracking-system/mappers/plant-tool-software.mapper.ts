@@ -8,7 +8,7 @@ import {
   McpSoftwareDelete,
   McpSoftwareUpdate,
 } from '../../mcp/interfaces/mcp-software.interface';
-import { CompanyService } from 'src/modules/company/services/company.service';
+import { CompanyService } from '../../company/services/company.service';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 import {
   mapInventoryStatusToDeviceStatus,
