@@ -19,7 +19,7 @@ export class McpService {
   constructor(
     private readonly cmpOAuthService: CmpOAuthService,
     private readonly mcpLogService: McpLogService,
-  ) { }
+  ) {}
 
   async pushAlerts<TSource>(
     source: TSource,
@@ -27,12 +27,18 @@ export class McpService {
   ): Promise<void> {
     const alerts = await mapper.toAlert(source);
     if (!alerts.length) {
+      this.logger.warn(
+        'pushAlerts: No alerts to push after mapping (mapper returned empty array)',
+      );
       return;
     }
+    this.logger.log(
+      `pushAlerts: Mapped ${alerts.length} alert(s) - preparing to call CMP API`,
+    );
     try {
       await this.cmpOAuthService.callApi('/api/v1/alerts', 'POST', alerts);
       await this.logDataGroupedBySite(
-        alerts.map(alert => ({ ...alert, deviceSn: alert.deviceSn || '' })),
+        alerts.map((alert) => ({ ...alert, deviceSn: alert.deviceSn || '' })),
         McpLogAction.CREATE,
         McpLogResource.ALERT,
       );
@@ -124,8 +130,14 @@ export class McpService {
   ): Promise<void> {
     const devices = await mapper.toCreate(source);
     if (!devices.length) {
+      this.logger.warn(
+        'pushDevices: No devices to push after mapping (mapper returned empty array)',
+      );
       return;
     }
+    this.logger.log(
+      `pushDevices: Mapped ${devices.length} device(s) - preparing to call CMP API`,
+    );
     try {
       await this.cmpOAuthService.callApi('/api/v1/devices', 'POST', devices);
       await this.logDataGroupedBySite(

@@ -9,6 +9,7 @@ import { SmartLocksModule } from '../smart-locks/smart-locks.module';
 import { SmartWatchesModule } from '../smart-watches/smart-watches.module';
 import { GasSensorsModule } from '../gas-sensors/gas-sensors.module';
 import { ScaffoldModule } from '../scaffold/scaffold.module';
+import { MewpModule } from '../mewp/mewp.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { ScaffoldModule } from '../scaffold/scaffold.module';
     SmartWatchesModule,
     GasSensorsModule,
     ScaffoldModule,
+    MewpModule,
   ],
   controllers: [DeviceController],
   providers: [DeviceService, TransformerService],
