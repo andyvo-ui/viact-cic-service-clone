@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { WhereOptions } from 'sequelize';
 import Inventory from '../entities/inventory.entity';
 import { InjectModel } from '@nestjs/sequelize';
@@ -8,6 +8,7 @@ import { QuerySoftwareDto } from '../../software/dto/query-software.dto';
 import { McpSoftware } from '../../mcp/interfaces/mcp-software.interface';
 import { PlantToolSoftwareMapper } from '../mappers/plant-tool-software.mapper';
 import { SoftwareFetchService } from '../../software/software-fetch.service';
+import { MissingParamException } from '../../../common/exceptions/missing-param.exception';
 
 /**
  * Pull service for Digitalized Tracking System (Software-based)
@@ -45,16 +46,19 @@ export class DigitalizedTrackingPullService implements SoftwareFetchService {
         query.cicSiteId,
       );
     } else {
-      throw new BadRequestException('Either siteId or cicSiteId is required');
+      // CIC spec (Appendix K, Page 197): Missing parameters → 10002
+      throw new MissingParamException('missing parameters: siteId');
     }
 
     // Query with pagination
+    // CIC spec (Section 5.2.4): Sort by createTime DESC (not updated_at)
+    // Note: Inventory entity uses created_at field, which maps to createTime in response
     const result = await this.paginationService.paginateWithDto<Inventory>(
       this.inventoryRepository,
       query,
       additionalWhere,
-      ['updated_at', 'DESC'],
-      'updated_at',
+      ['created_at', 'DESC'], // Sort by createTime DESC (CIC spec requirement)
+      'created_at',
     );
 
     // Map to MCP Software format
@@ -83,7 +87,8 @@ export class DigitalizedTrackingPullService implements SoftwareFetchService {
     });
 
     if (!inventory) {
-      throw new BadRequestException(
+      // Return 404 Not Found for non-existent resources (CIC spec)
+      throw new NotFoundException(
         `Digitalized tracking software with machineId ${id} not found`,
       );
     }

@@ -101,6 +101,7 @@ export default class ScaffoldAlert
 
   @Column({
     allowNull: false,
+    type: DataType.ENUM(...Object.values(ScaffoldDeviceStatus)),
   })
   @ApiProperty()
   @IsNotEmpty()

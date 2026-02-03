@@ -1,9 +1,11 @@
 /**
  * Response Code Constants
- * Based on CIC API specification
+ * Based on CIC API specification (Appendix K, Page 197)
  */
 export enum ResponseCode {
   SUCCESS = 10000,
+  INVALID_PARAM = 10001, // Customized Error: Invalid param - illegal parameters
+  MISSING_PARAMETERS = 10002, // Customized Error: Missing parameters - required fields missing
   BAD_REQUEST = 40000,
   UNAUTHORIZED = 40100,
   FORBIDDEN = 40300,

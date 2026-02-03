@@ -89,6 +89,7 @@ export default class ScaffoldDevice
 
   @Column({
     allowNull: false,
+    type: DataType.ENUM(...Object.values(ScaffoldDeviceStatus)),
   })
   @ApiProperty()
   @IsNotEmpty()
