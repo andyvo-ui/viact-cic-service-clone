@@ -6,9 +6,7 @@ import { McpService } from '../../../mcp/services/mcp.service';
 import { PermitSoftwareMapper } from '../../mappers/permit-software.mapper';
 import { PermitAlertMapper } from '../../mappers/permit-alert.mapper';
 import { PermitLogTypes } from '../../interface';
-import {
-  createMockPermitLog,
-} from '../helpers/mock-factories';
+import { createMockPermitLog } from '../helpers/mock-factories';
 import {
   createMockMessageQueueService,
   createMockConfigService,
@@ -89,10 +87,7 @@ describe('PermitPushService', () => {
 
     it('should process multiple PermitLogs', async () => {
       const mockPermitLog = createMockPermitLog();
-      const logs = [
-        mockPermitLog,
-        createMockPermitLog({ id: 'log-456' }),
-      ];
+      const logs = [mockPermitLog, createMockPermitLog({ id: 'log-456' })];
       const message = {
         content: Buffer.from(JSON.stringify(logs)),
       };
@@ -167,4 +162,3 @@ describe('PermitPushService', () => {
     });
   });
 });
-

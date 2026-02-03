@@ -10,6 +10,7 @@ import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { encodeDeviceSn } from '../../device/device.utils';
 import { CompanyService } from '../../company/services/company.service';
 import { LocationType } from '../constants/location-type.constant';
+import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.util';
 
 @Injectable()
 export class GasSensorDeviceMapper implements McpDeviceMapper<
@@ -82,7 +83,7 @@ export class GasSensorDeviceMapper implements McpDeviceMapper<
       category4S: CicDeviceCategory.CONFINED_SPACE,
       siteId,
       cicSiteId: mapping?.cicSiteId,
-      pushAt: new Date().toISOString(),
+      pushAt: formatTimestampWithTimezone(new Date())!,
       deviceProperties: {
         deviceSn,
         deviceName: device.name?.trim() || device.device_id,

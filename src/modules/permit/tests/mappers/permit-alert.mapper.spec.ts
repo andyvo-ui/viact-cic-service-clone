@@ -70,10 +70,7 @@ describe('PermitAlertMapper', () => {
 
     it('should map array of PermitLogs to McpAlert array', async () => {
       const mockPermitLog = createMockPermitLog();
-      const logs = [
-        mockPermitLog,
-        createMockPermitLog({ id: 'log-456' }),
-      ];
+      const logs = [mockPermitLog, createMockPermitLog({ id: 'log-456' })];
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({
         'SITE-123': { siteId: 'SITE-123', cicSiteId: 789 },
       });
@@ -145,9 +142,7 @@ describe('PermitAlertMapper', () => {
 
       const result = await mapper.toAlert(mockPermitLog);
 
-      expect(result[0].alertProperties.alertStatus).toBe(
-        AlertStatus.PROCESSED,
-      );
+      expect(result[0].alertProperties.alertStatus).toBe(AlertStatus.PROCESSED);
     });
 
     it('should convert timestamps from seconds to ISO string', async () => {
@@ -193,4 +188,3 @@ describe('PermitAlertMapper', () => {
     });
   });
 });
-

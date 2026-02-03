@@ -637,12 +637,11 @@ describe('SmartWatchMeasurementMapper', () => {
         Object.prototype.hasOwnProperty.call(result[0], 'additionalProperties')
       ) {
         type AdditionalProperties = { imageUrl?: string };
-        const additionalProps =
-          (
-            result[0] as {
-              additionalProperties?: AdditionalProperties;
-            }
-          ).additionalProperties;
+        const additionalProps = (
+          result[0] as {
+            additionalProperties?: AdditionalProperties;
+          }
+        ).additionalProperties;
         if (additionalProps?.imageUrl) {
           expect(typeof additionalProps.imageUrl).toBe('string');
         } else {
@@ -663,12 +662,11 @@ describe('SmartWatchMeasurementMapper', () => {
         Object.prototype.hasOwnProperty.call(result[0], 'additionalProperties')
       ) {
         type AdditionalProperties = { zoneId?: string };
-        const additionalProps =
-          (
-            result[0] as {
-              additionalProperties?: AdditionalProperties;
-            }
-          ).additionalProperties;
+        const additionalProps = (
+          result[0] as {
+            additionalProperties?: AdditionalProperties;
+          }
+        ).additionalProperties;
         if (additionalProps?.zoneId) {
           expect(typeof additionalProps.zoneId).toBe('string');
         }
@@ -685,12 +683,11 @@ describe('SmartWatchMeasurementMapper', () => {
         Object.prototype.hasOwnProperty.call(result[0], 'additionalProperties')
       ) {
         type AdditionalProperties = { coordinateSystem?: string };
-        const additionalProps =
-          (
-            result[0] as {
-              additionalProperties?: AdditionalProperties;
-            }
-          ).additionalProperties;
+        const additionalProps = (
+          result[0] as {
+            additionalProperties?: AdditionalProperties;
+          }
+        ).additionalProperties;
         if (additionalProps?.coordinateSystem) {
           expect(typeof additionalProps.coordinateSystem).toBe('string');
           expect(['WGS-84', 'HK1980']).toContain(

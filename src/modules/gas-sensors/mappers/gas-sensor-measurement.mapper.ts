@@ -36,7 +36,7 @@ export class GasSensorMeasurementMapper {
     const groupedByDevice = this.groupEventsByDevice(eventArray);
 
     // Transform each device group to CMP format
-    return Object.entries(groupedByDevice).map(([deviceKey, deviceEvents]) => {
+    return Object.entries(groupedByDevice).map(([_deviceKey, deviceEvents]) => {
       const firstEvent = deviceEvents[0];
       const mapping = companyMapping[firstEvent.company_code];
 
@@ -98,7 +98,10 @@ export class GasSensorMeasurementMapper {
     const observedAt = pushAt; // Use same timestamp for observedAt
 
     // Extract all measurements from the latest event
-    const measurements = this.extractMeasurements(latestEvent, observedAt);
+    const { measurements, additionalMeasurements } = this.extractMeasurements(
+      latestEvent,
+      observedAt,
+    );
 
     return {
       category4S: CicDeviceCategory.CONFINED_SPACE,
@@ -107,6 +110,10 @@ export class GasSensorMeasurementMapper {
       deviceSn,
       pushAt,
       measurements,
+      additionalMeasurements,
+      additionalProperties: {
+        coordinateSystem: 'N/A',
+      },
     };
   }
 
@@ -118,7 +125,10 @@ export class GasSensorMeasurementMapper {
   private extractMeasurements(
     event: GasMeterEvent,
     observedAt: string,
-  ): CmpMeasurementMetricDto[] {
+  ): {
+    measurements: CmpMeasurementMetricDto[];
+    additionalMeasurements: CmpMeasurementMetricDto[];
+  } {
     const measurements: CmpMeasurementMetricDto[] = [];
     const additionalMeasurements: CmpMeasurementMetricDto[] = [];
     const eventRecord = event as unknown as Record<string, any>;
@@ -131,55 +141,36 @@ export class GasSensorMeasurementMapper {
       const mapping = CMP_MEASUREMENT_FIELD_MAP[fieldName];
 
       // Only process fields with explicit mappings in CMP_MEASUREMENT_FIELD_MAP
-      if (mapping) {
-        const transformedValue = (
-          mapping.transformer
-            ? mapping.transformer(value, event)
-            : this.convertValueByDataType(value, mapping.dataType)
-        ) as string | number | boolean;
+      if (!mapping) {
+        continue;
+      }
 
-        if (mapping.isAdditional) {
-          additionalMeasurements.push({
-            metricType: mapping.metricType,
-            dataType: mapping.dataType,
-            value: transformedValue,
-            unit: mapping.unit,
-            observedAt,
-          });
-        } else {
-          measurements.push({
-            metricType: mapping.metricType,
-            dataType: mapping.dataType,
-            value: transformedValue,
-            unit: mapping.unit,
-            observedAt,
-          });
-        }
+      const transformedValue = (
+        mapping.transformer
+          ? mapping.transformer(value, event)
+          : this.convertValueByDataType(value, mapping.dataType)
+      ) as CmpMeasurementMetricDto['value'];
+
+      if (mapping.isAdditional) {
+        additionalMeasurements.push({
+          metricType: mapping.metricType,
+          dataType: mapping.dataType,
+          value: transformedValue,
+          unit: mapping.unit,
+          observedAt,
+        });
+      } else {
+        measurements.push({
+          metricType: mapping.metricType,
+          dataType: mapping.dataType,
+          value: transformedValue,
+          unit: mapping.unit,
+          observedAt,
+        });
       }
     }
 
-    // Add location measurement if latitude and longitude are available
-    // This is a composite field that requires special handling
-    if (
-      event.latitude !== null &&
-      event.latitude !== undefined &&
-      event.longitude !== null &&
-      event.longitude !== undefined &&
-      (event.latitude !== 0 || event.longitude !== 0)
-    ) {
-      measurements.push({
-        metricType: 'location',
-        dataType: 'object',
-        value: {
-          longitude: event.longitude,
-          latitude: event.latitude,
-        },
-        unit: '{lat,long}',
-        observedAt,
-      });
-    }
-
-    return measurements;
+    return { measurements, additionalMeasurements };
   }
 
   /**

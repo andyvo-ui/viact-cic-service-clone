@@ -77,13 +77,18 @@ export const CMP_MEASUREMENT_FIELD_MAP: Record<string, FieldMappingConfig> = {
     unit: '%RH',
     dataType: 'number',
   },
+  pm10: {
+    metricType: 'pm10',
+    unit: 'µg/m³',
+    dataType: 'number',
+  },
   windSpeed_reading: {
     metricType: 'windSpeed',
     unit: 'm/s',
     dataType: 'number',
   },
   illuminance_reading: {
-    metricType: 'illuminance',
+    metricType: 'Illuminance',
     unit: 'lux',
     dataType: 'number',
     isAdditional: true,

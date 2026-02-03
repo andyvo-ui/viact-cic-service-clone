@@ -40,9 +40,13 @@ export interface GasMeterEvent {
   ch2o_reading: number | null;
   humidity_reading: number | null;
   so2_reading: number | null;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   offline_reading: number;
   source: string;
   lel_m_reading: string | null;
+
+  pm10_reading?: number | null;
+  windSpeed_reading?: number | null;
+  illuminance_reading?: number | null;
 }

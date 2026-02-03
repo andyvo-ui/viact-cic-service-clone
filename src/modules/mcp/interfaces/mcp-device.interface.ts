@@ -35,6 +35,7 @@ export interface McpDeviceUpdate extends McpBaseData {
   pushAt?: string;
   deviceProperties: Partial<McpDeviceProperties> & { deviceSn: string };
   worker?: Record<string, unknown>;
+  additionalProperties?: Record<string, unknown>;
 }
 
 export interface McpDeviceDelete {

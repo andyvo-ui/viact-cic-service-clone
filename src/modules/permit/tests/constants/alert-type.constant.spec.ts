@@ -20,4 +20,3 @@ describe('PermitAlertType', () => {
     expect(types.length).toBe(3);
   });
 });
-

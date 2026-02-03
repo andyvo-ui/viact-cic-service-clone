@@ -140,7 +140,7 @@ export class GasSensorAlertMapper implements McpAlertMapper<
   ): McpAlert {
     const deviceSn = this.encodeDeviceSn(alertEvent.sn || '');
     const siteId = mapping?.siteId || alertEvent.company_code || '';
-    const alertType = getAlertType(alertEvent.messages[0]);
+    const alertType = getAlertType(alertEvent.messages);
     const alertLevel = this.getAlertLevel(alertEvent.level);
     const alertMessage = getAlertMessage(alertType);
     const alertTime = moment(alertEvent.created_at).toISOString();
