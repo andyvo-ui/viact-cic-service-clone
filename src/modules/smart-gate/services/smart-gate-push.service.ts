@@ -10,7 +10,7 @@ import {
   SmartGateEventLog,
 } from '../entities/smart-gate-event-log.entity';
 import { ISmartGateDevice } from '../entities/smart-gate-device.entity';
-import { McpPushService } from 'src/common/services/mcp-push.service';
+import { McpPushService } from '../../../common/services/mcp-push.service';
 
 @Injectable()
 export class SmartGatePushService

@@ -5,10 +5,10 @@ import {
   McpAlertUpdate,
 } from '../../mcp/interfaces/mcp-alert.interface';
 import { getAlertMessageFromSmartGate } from '../constants';
-import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
+import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { ISmartGateEventLog } from '../entities/smart-gate-event-log.entity';
-import { CompanyService } from 'src/modules/company/services/company.service';
-import { encodeDeviceSn } from 'src/modules/device/device.utils';
+import { CompanyService } from '../../company/services/company.service';
+import { encodeDeviceSn } from '../../device/device.utils';
 import moment from 'moment-timezone';
 
 @Injectable()
@@ -34,15 +34,12 @@ export class SmartGateAlertMapper implements McpAlertMapper<
   async toAlertUpdate(
     source: ISmartGateEventLog[] | ISmartGateEventLog,
   ): Promise<McpAlertUpdate[]> {
-    const eventLogs = Array.isArray(source) ? source : [source];
-    const companyCodes = eventLogs.map((eventLog) => eventLog.company_code);
-    const companyMapping =
-      await this.companyService.findAndMapCompanyCodeWithCicSiteId(
-        companyCodes,
-      );
-    return eventLogs.map((eventLog) =>
-      this.mapEventLogToAlert(eventLog, companyMapping),
-    );
+    const alerts = await this.toAlert(source);
+    return alerts.map((alert) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { pushAt, ...rest } = alert;
+      return rest;
+    });
   }
 
   private mapEventLogToAlert(

@@ -8,7 +8,7 @@ import { ScaffoldMeasurementMapper } from '../mappers/scaffold-measurement.mappe
 import { ScaffoldDeviceMapper } from '../mappers/scaffold-device.mapper';
 import ScaffoldDevice from '../entities/scaffold-device.entity';
 import ScaffoldAlert from '../entities/scaffold-alert.entity';
-import { McpPushService } from 'src/common/services/mcp-push.service';
+import { McpPushService } from '../../../common/services/mcp-push.service';
 
 @Injectable()
 export class ScaffoldPushService

@@ -7,7 +7,7 @@ import { MewpDeviceMapper } from '../mappers/mewp-device.mapper';
 import { MewpAlertMapper } from '../mappers/mewp-alert.mapper';
 import MewpDevice from '../entities/mewp-device.entity';
 import MewpAlert from '../entities/mewp-alert.entity';
-import { McpPushService } from 'src/common/services/mcp-push.service';
+import { McpPushService } from '../../../common/services/mcp-push.service';
 
 @Injectable()
 export class MewpPushService extends McpPushService implements OnModuleInit {

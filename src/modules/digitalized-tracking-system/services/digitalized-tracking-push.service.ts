@@ -7,7 +7,7 @@ import InventoryAlert from '../entities/inventory-alert.entity';
 import { McpService } from '../../mcp/services/mcp.service';
 import { PlantToolAlertMapper } from '../mappers/plant-tool-alert.mapper';
 import { PlantToolSoftwareMapper } from '../mappers/plant-tool-software.mapper';
-import { McpPushService } from 'src/common/services/mcp-push.service';
+import { McpPushService } from '../../../common/services/mcp-push.service';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 
 @Injectable()

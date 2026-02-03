@@ -7,8 +7,8 @@ import {
 } from '../../mcp/interfaces/mcp-device.interface';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { ISmartGateDevice } from '../entities/smart-gate-device.entity';
-import { CompanyService } from 'src/modules/company/services/company.service';
-import { encodeDeviceSn } from 'src/modules/device/device.utils';
+import { CompanyService } from '../../company/services/company.service';
+import { encodeDeviceSn } from '../../device/device.utils';
 
 @Injectable()
 export class SmartGateDeviceMapper implements McpDeviceMapper<
