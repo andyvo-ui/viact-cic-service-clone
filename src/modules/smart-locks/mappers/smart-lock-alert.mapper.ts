@@ -6,7 +6,6 @@ import {
 } from '../../mcp/interfaces/mcp-alert.interface';
 import { SmartLockAlertEvent } from '../entities/smart-lock-alert-event.interface';
 import {
-  getAlertLevel,
   getAlertMessage,
   mapAlarmTypeToAlertType,
 } from '../constants/alert-type.constant';
@@ -15,12 +14,13 @@ import { encodeDeviceSn } from '../../device/device.utils';
 import { CompanyService } from '../../company/services/company.service';
 import { AlertStatus } from 'src/modules/mcp/enums/alert-status.enum';
 import moment from 'moment-timezone';
+import { AlertLevel } from 'src/modules/mcp/enums/alert-level.enum';
 
 @Injectable()
 export class SmartLockAlertMapper implements McpAlertMapper<
   SmartLockAlertEvent[] | SmartLockAlertEvent
 > {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
 
   async toAlert(
     source: SmartLockAlertEvent[] | SmartLockAlertEvent,
@@ -32,7 +32,7 @@ export class SmartLockAlertMapper implements McpAlertMapper<
         companyCodes,
       );
     return events.map((event) =>
-      this.mapEventToAlert(event, companyMapping[event.company_code]),
+      this.mapToCmpAlert(event, companyMapping[event.company_code]),
     );
   }
 
@@ -46,11 +46,11 @@ export class SmartLockAlertMapper implements McpAlertMapper<
         companyCodes,
       );
     return events.map((event) =>
-      this.mapEventToAlert(event, companyMapping[event.company_code]),
+      this.mapToCmpAlert(event, companyMapping[event.company_code]),
     );
   }
 
-  private mapEventToAlert(
+  private mapToCmpAlert(
     event: SmartLockAlertEvent,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpAlert {
@@ -60,9 +60,9 @@ export class SmartLockAlertMapper implements McpAlertMapper<
     );
     const siteId = mapping?.siteId || event.company_code;
     const alertType = mapAlarmTypeToAlertType(event.alarm_type);
-    const alertLevel = getAlertLevel(alertType);
+    const alertMessage = getAlertMessage(event.alarm_type);
+    const alertLevel = AlertLevel.NOTIFICATION;
     const alertStatus = AlertStatus.PROCESSED;
-    const alertMessage = getAlertMessage(alertType);
 
     return {
       category4S: CicDeviceCategory.LOCK_KEY,
@@ -72,7 +72,7 @@ export class SmartLockAlertMapper implements McpAlertMapper<
       pushAt: new Date().toISOString(),
       alertProperties: {
         alertId: event.id,
-        alertType: alertType.toString(),
+        alertType,
         alertLevel,
         alertStatus,
         alertMessage,

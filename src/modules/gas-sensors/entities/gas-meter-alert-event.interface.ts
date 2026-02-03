@@ -23,7 +23,7 @@
  */
 export interface GasMeterAlertEvent {
   id: string;
-  event_id: string | null;
+  event_id: string;
   alertMessage?: string;
   messages: string | string[];
   company_code: string | null;

@@ -26,6 +26,7 @@ export enum PushAlertType {
   PM10_ALERT = 'pm10',
   H2S_ALERT = 'h2s',
   CH4_ALERT = 'ch4',
+  ILLUMINANCE_ALERT = 'illuminance',
   OTHERS = 'others',
 }
 
@@ -265,6 +266,7 @@ export const MESSAGE_TO_ALERT_TYPE: Record<string, PushAlertType> = {
   h2s: PushAlertType.H2S_ALERT,
   ch4: PushAlertType.CH4_ALERT,
   lel: PushAlertType.CH4_ALERT,
+  illuminance: PushAlertType.ILLUMINANCE_ALERT,
 };
 
 /**
@@ -282,6 +284,7 @@ export const ALERT_TYPE_TO_READING_FIELD: Record<PushAlertType, string> = {
   [PushAlertType.PM10_ALERT]: 'pm10_reading',
   [PushAlertType.H2S_ALERT]: 'h2s_reading',
   [PushAlertType.CH4_ALERT]: 'ch4_reading',
+  [PushAlertType.ILLUMINANCE_ALERT]: 'illuminance_reading',
   [PushAlertType.OTHERS]: '',
 };
 
@@ -344,6 +347,11 @@ export const ALERT_TYPE_TO_MESSAGE: Record<PushAlertType, PushAlertMessageDto> =
       'en-HK': 'CH4/LEL Alert',
       'zh-HK': '甲烷/可燃氣體警報',
       'zh-CN': '甲烷/可燃气体警报',
+    },
+    [PushAlertType.ILLUMINANCE_ALERT]: {
+      'en-HK': 'Illuminance Alert',
+      'zh-HK': '光照警報',
+      'zh-CN': '光照警报',
     },
     [PushAlertType.OTHERS]: {
       'en-HK': 'Other Alert',

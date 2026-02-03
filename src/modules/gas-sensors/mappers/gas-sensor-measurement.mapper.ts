@@ -7,15 +7,12 @@ import {
   CmpMeasurementRequestDto,
   CmpMeasurementMetricDto,
   CMP_MEASUREMENT_FIELD_MAP,
-  DEFAULT_READING_FIELD_CONFIG,
-  EXCLUDED_EXTRACTION_FIELDS,
-  FieldMappingConfig,
 } from '../dto/cmp-measurement-request.dto';
 import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.util';
 
 @Injectable()
 export class GasSensorMeasurementMapper {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
 
   /**
    * Transform GasMeterEvent array to CMP measurement request format
@@ -43,7 +40,7 @@ export class GasSensorMeasurementMapper {
       const firstEvent = deviceEvents[0];
       const mapping = companyMapping[firstEvent.company_code];
 
-      return this.mapDeviceEventsToCmpMeasurement(
+      return this.mapEventToCmpMeasurements(
         deviceEvents,
         mapping,
       );
@@ -87,7 +84,7 @@ export class GasSensorMeasurementMapper {
    * Map device events to CMP measurement request format
    * Takes the latest event (by date_last_seen_utc) and extracts all measurements
    */
-  private mapDeviceEventsToCmpMeasurement(
+  private mapEventToCmpMeasurements(
     deviceEvents: GasMeterEvent[],
     mapping?: { siteId: string; cicSiteId?: number },
   ): CmpMeasurementRequestDto {
@@ -119,57 +116,49 @@ export class GasSensorMeasurementMapper {
   }
 
   /**
-   * Extract all measurement metrics from a GasMeterEvent
-   * Dynamically handles both known and unknown measurement fields
+   * Extract measurement metrics from a GasMeterEvent.
+   * Only processes fields with explicit mappings in CMP_MEASUREMENT_FIELD_MAP
+   * and includes only metric types listed in INCLUDED_MEASUREMENT_METRICS (confined-space Key Fields).
    */
   private extractMeasurements(
     event: GasMeterEvent,
     observedAt: string,
   ): CmpMeasurementMetricDto[] {
     const measurements: CmpMeasurementMetricDto[] = [];
+    const additionalMeasurements: CmpMeasurementMetricDto[] = [];
     const eventRecord = event as unknown as Record<string, any>;
 
-    // Process all fields in the event object
     for (const [fieldName, value] of Object.entries(eventRecord)) {
-      // Skip excluded fields and null/undefined values
-      if (
-        EXCLUDED_EXTRACTION_FIELDS.has(fieldName) ||
-        value === null ||
-        value === undefined
-      ) {
+      if (value === null || value === undefined) {
         continue;
       }
 
-      // Check if field has explicit mapping
       const mapping = CMP_MEASUREMENT_FIELD_MAP[fieldName];
 
+      // Only process fields with explicit mappings in CMP_MEASUREMENT_FIELD_MAP
       if (mapping) {
-        // Use explicit mapping configuration
         const transformedValue = mapping.transformer
           ? mapping.transformer(value, event)
           : this.convertValueByDataType(value, mapping.dataType);
 
-        measurements.push({
-          metricType: mapping.metricType,
-          dataType: mapping.dataType,
-          value: transformedValue,
-          unit: mapping.unit,
-          observedAt,
-        });
-      } else if (this.isReadingField(fieldName)) {
-        // Dynamic handling for unknown *_reading fields
-        const metricType = this.deriveMetricTypeFromFieldName(fieldName);
-        const config = this.getDefaultConfigForField(fieldName, metricType);
-
-        measurements.push({
-          metricType,
-          dataType: config.dataType,
-          value: this.convertValueByDataType(value, config.dataType),
-          unit: config.unit,
-          observedAt,
-        });
+        if (mapping.isAdditional) {
+          additionalMeasurements.push({
+            metricType: mapping.metricType,
+            dataType: mapping.dataType,
+            value: transformedValue,
+            unit: mapping.unit,
+            observedAt,
+          });
+        } else {
+          measurements.push({
+            metricType: mapping.metricType,
+            dataType: mapping.dataType,
+            value: transformedValue,
+            unit: mapping.unit,
+            observedAt,
+          });
+        }
       }
-      // Other fields (like latitude/longitude) are handled separately below
     }
 
     // Add location measurement if latitude and longitude are available
@@ -194,42 +183,6 @@ export class GasSensorMeasurementMapper {
     }
 
     return measurements;
-  }
-
-  /**
-   * Check if a field name matches the pattern of a reading field
-   */
-  private isReadingField(fieldName: string): boolean {
-    return fieldName.endsWith('_reading') || fieldName.endsWith('_Reading');
-  }
-
-  /**
-   * Derive metricType from field name for unknown fields
-   * Example: "new_sensor_reading" -> "new_sensor"
-   */
-  private deriveMetricTypeFromFieldName(fieldName: string): string {
-    // Remove _reading suffix and convert to lowercase
-    return fieldName
-      .replace(/_reading$/i, '')
-      .toLowerCase();
-  }
-
-  /**
-   * Get default configuration for an unknown field
-   * Can be extended to provide smarter defaults based on field name patterns
-   */
-  private getDefaultConfigForField(
-    fieldName: string,
-    metricType: string,
-  ): FieldMappingConfig {
-    // You can add pattern-based logic here
-    // For example, detect unit from field name or use defaults
-    return {
-      metricType,
-      ...DEFAULT_READING_FIELD_CONFIG,
-      // Could add smart defaults based on field name patterns:
-      // unit: fieldName.includes('temp') ? 'Cel' : '',
-    };
   }
 
   /**

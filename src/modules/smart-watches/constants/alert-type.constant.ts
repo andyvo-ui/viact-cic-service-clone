@@ -28,24 +28,24 @@ export enum EventType {
  * Maps to API alertType values (1-11)
  */
 export enum AlertType {
-  ABNORMAL_BLOOD_PRESSURE = 1,
-  ABNORMAL_BODY_TEMPERATURE = 2,
-  FALL_DETECTION = 3,
-  STANDSTILL_IDLING = 4,
-  ABNORMAL_HEARTBEAT = 5,
-  WORKER_MISSING = 6,
-  LOW_BATTERY = 7,
-  CROWD_DENSITY = 8,
-  RESTRICTED_AREA_INTRUSION = 9,
-  SOS = 10,
-  OTHERS = 11,
+  ABNORMAL_BLOOD_PRESSURE = 'abnormal-blood-pressure',
+  ABNORMAL_BODY_TEMPERATURE = 'abnormal-body-temperature',
+  FALL_DETECTION = 'fall-detection',
+  STANDSTILL_IDLING = 'standstill-idling-detection',
+  ABNORMAL_HEARTBEAT = 'abnormal-heartbeat',
+  WORKER_MISSING = 'worker-missing',
+  LOW_BATTERY = 'low-battery',
+  CROWD_DENSITY = 'crowd-density-too high',
+  RESTRICTED_AREA_INTRUSION = 'restricted-area Intrusion',
+  SOS = 'SOS',
+  OTHERS = 'others',
 }
 
 /**
  * Map event_type string to alertType number
  */
-export function mapEventTypeToAlertType(eventType: string): number {
-  const mapping: Record<string, number> = {
+export function mapEventTypeToAlertType(eventType: string): string {
+  const mapping: Record<string, string> = {
     [EventType.HIGH_TEMPERATURE]: AlertType.ABNORMAL_BODY_TEMPERATURE, // 2
     [EventType.LOW_TEMPERATURE]: AlertType.ABNORMAL_BODY_TEMPERATURE, // 2
     [EventType.HIGH_HEART_RATE]: AlertType.ABNORMAL_HEARTBEAT, // 5
@@ -66,6 +66,39 @@ export function mapEventTypeToAlertType(eventType: string): number {
 
   return mapping[eventType] || AlertType.OTHERS;
 }
+
+export const CMP_SMART_WATCH_ALERT_TYPE = {
+  TEMPERATURE: 'abnormal-body-temperature',
+  BLOOD_PRESSURE: 'abnormal-blood-pressure',
+  HEART_RATE: 'abnormal-heartbeat',
+  WORKER_MISSING: 'worker-missing',
+  LOW_BATTERY: 'low-battery',
+  RESTRICTED_AREA_INTRUSION: 'restricted-area Intrusion',
+  CROWD_DENSITY: 'crowd-density-too high',
+  SOS: 'SOS',
+  FALL: 'fall-detection',
+  STANDSTILL: 'standstill-idling-detection',
+}
+
+/**
+ * Maps smart watch alert message (en-HK) to CMP Smart Monitoring Alert Type code.
+ * Used to resolve alertType from event.alert_message instead of event.event_types[0].
+ * Source: smart-monitoring-device – Alert Type table (CIC SSSS API Framework Baseline).
+ */
+export const SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE: Record<string, string> = {
+  [EventType.HIGH_TEMPERATURE]: 'abnormal-body-temperature',
+  [EventType.LOW_TEMPERATURE]: 'abnormal-body-temperature',
+  [EventType.FALL]: 'fall-detection',
+  [EventType.STANDSTILL]: 'standstill-idling-detection',
+  [EventType.HIGH_HEART_RATE]: 'abnormal-heartbeat',
+  [EventType.WORKER_MISSING]: 'worker-missing',
+  [EventType.LOW_BATTERY]: 'low-battery',
+  [EventType.ENTER_RESTRICTED_ZONE]: 'restricted-area Intrusion',
+  [EventType.CROWD_DENSITY]: 'crowd-density-too high',
+  [EventType.SOS]: 'SOS',
+  'abnormal-blood-pressure': 'abnormal-blood-pressure',
+};
+
 
 /**
  * Parse event_types string or array to array of strings

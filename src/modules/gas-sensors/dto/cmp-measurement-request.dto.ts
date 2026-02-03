@@ -14,6 +14,7 @@ export interface FieldMappingConfig {
   metricType: string;
   unit: string;
   dataType: 'number' | 'string' | 'integer' | 'boolean' | 'object';
+  isAdditional?: boolean;
   /**
    * Optional transformer function to convert the raw value
    * If not provided, value is used as-is (with type conversion)
@@ -40,8 +41,8 @@ export const CMP_MEASUREMENT_FIELD_MAP: Record<
     dataType: 'number',
   },
   o2_reading: {
-    metricType: 'oxygen',
-    unit: '%',
+    metricType: 'o2',
+    unit: '%VOL',
     dataType: 'number',
   },
   lel_reading: {
@@ -51,12 +52,17 @@ export const CMP_MEASUREMENT_FIELD_MAP: Record<
   },
   ch4_reading: {
     metricType: 'ch4',
-    unit: '%LEL',
+    unit: '%VOL',
     dataType: 'number',
   },
   co2_reading: {
     metricType: 'co2',
     unit: 'ppm',
+    dataType: 'number',
+  },
+  pm10_reading: {
+    metricType: 'pm10',
+    unit: 'µg/m³',
     dataType: 'number',
   },
   pm25_reading: {
@@ -66,60 +72,31 @@ export const CMP_MEASUREMENT_FIELD_MAP: Record<
   },
   temperature_reading: {
     metricType: 'temperature',
-    unit: 'Cel',
+    unit: 'Cel (°C)',
     dataType: 'number',
   },
   humidity_reading: {
     metricType: 'humidity',
-    unit: '%',
+    unit: '%RH',
     dataType: 'number',
+  },
+  windSpeed_reading: {
+    metricType: 'windSpeed',
+    unit: 'm/s',
+    dataType: 'number',
+  },
+  illuminance_reading: {
+    metricType: 'illuminance',
+    unit: 'lux',
+    dataType: 'number',
+    isAdditional: true,
   },
   // Special field: offline_reading -> onlineStatus (boolean)
   offline_reading: {
     metricType: 'onlineStatus',
-    unit: 'ms',
+    unit: '',
     dataType: 'boolean',
     transformer: (value: number) => Number(value) === 0,
   },
-  // Additional fields that may exist but not yet in standard mapping
-  ch2o_reading: {
-    metricType: 'ch2o',
-    unit: 'ppm',
-    dataType: 'number',
-  },
-  so2_reading: {
-    metricType: 'so2',
-    unit: 'ppm',
-    dataType: 'number',
-  },
-  lel_m_reading: {
-    metricType: 'lel_m',
-    unit: '%LEL',
-    dataType: 'number',
-  },
 };
 
-/**
- * Default mapping for unknown *_reading fields
- * Used as fallback for fields not explicitly defined in CMP_MEASUREMENT_FIELD_MAP
- */
-export const DEFAULT_READING_FIELD_CONFIG: Omit<
-  FieldMappingConfig,
-  'metricType'
-> = {
-  unit: '',
-  dataType: 'number',
-};
-
-/**
- * Fields to exclude from automatic measurement extraction
- */
-export const EXCLUDED_EXTRACTION_FIELDS = new Set([
-  'id',
-  'date_last_seen_utc',
-  'sn',
-  'company_code',
-  'source',
-  'latitude',
-  'longitude', // Handled separately as composite location field
-]);

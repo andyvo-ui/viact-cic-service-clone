@@ -19,7 +19,7 @@ import { CompanyService } from '../../company/services/company.service';
 export class SmartLockDeviceMapper implements McpDeviceMapper<
   SmartLockDeviceInfo[] | SmartLockDeviceInfo
 > {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
   async toCreate(
     source: SmartLockDeviceInfo[] | SmartLockDeviceInfo,
   ): Promise<McpDevice[]> {
@@ -30,7 +30,7 @@ export class SmartLockDeviceMapper implements McpDeviceMapper<
         companyCodes,
       );
     return devices.map((device) =>
-      this.mapDevice(device, companyMapping[device.company_code]),
+      this.mapToCmpDevice(device, companyMapping[device.company_code]),
     );
   }
 
@@ -45,7 +45,7 @@ export class SmartLockDeviceMapper implements McpDeviceMapper<
       );
     return devices.map(
       (device) =>
-        this.mapDevice(
+        this.mapToCmpDevice(
           device,
           companyMapping[device.company_code],
         ) as McpDeviceUpdate,
@@ -70,7 +70,7 @@ export class SmartLockDeviceMapper implements McpDeviceMapper<
     }));
   }
 
-  private mapDevice(
+  private mapToCmpDevice(
     device: SmartLockDeviceInfo,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpDevice {
@@ -86,23 +86,18 @@ export class SmartLockDeviceMapper implements McpDeviceMapper<
       category4S: CicDeviceCategory.LOCK_KEY,
       siteId,
       cicSiteId: mapping?.cicSiteId,
-      deviceSn,
       pushAt: new Date().toISOString(),
       deviceProperties: {
         deviceSn,
-        deviceName: device.name,
+        deviceName: device.name ?? deviceSn,
         lockType,
         blnState,
         locationType,
-        longitude:
-          device.longitude !== undefined
-            ? device.longitude.toString()
-            : undefined,
-        latitude:
-          device.latitude !== undefined
-            ? device.latitude.toString()
-            : undefined,
-        description: device.description,
+      },
+      additionalProperties: {
+        remark: device.description,
+        longitude: device.longitude ? String(device.longitude) : '0',
+        latitude: device.latitude ? String(device.latitude) : '0',
       },
     };
   }

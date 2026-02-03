@@ -17,4 +17,5 @@ export interface SmartLockAlertEvent {
   cells?: string | null;
   describe?: string | null;
   file_index?: string | null;
+  alert_message?: string | null;
 }

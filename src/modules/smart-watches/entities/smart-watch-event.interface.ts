@@ -40,6 +40,7 @@ export interface SmartWatchEvent {
   worker_id: string | null;
   floor: number;
   alert_level: number | null;
+  online_status?: boolean | null;
 }
 
 
@@ -52,6 +53,7 @@ export interface SmartWatchEventAlert {
   event_id: string;
   event_types: string[] | string;
   trigger_time: Date | string;
+  alert_message?: string;
 
   // will include the event data
   sn: string; 

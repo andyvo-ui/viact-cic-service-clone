@@ -1535,8 +1535,8 @@ export class GasSensorsService implements OnModuleInit {
    * Get message filter values for a given alertType
    * Used to filter alerts by type in ClickHouse query
    */
-  private getMessageFiltersForAlertType(alertType: number): string[] {
-    const typeToMessages: Record<number, string[]> = {
+  private getMessageFiltersForAlertType(alertType: string): string[] {
+    const typeToMessages: Record<string, string[]> = {
       [AlertType.HUMIDITY]: ['humidity'],
       [AlertType.TEMPERATURE]: ['temperature'],
       [AlertType.CO]: ['co'],
@@ -1544,10 +1544,13 @@ export class GasSensorsService implements OnModuleInit {
       [AlertType.O2]: ['o2'],
       [AlertType.HCHO]: ['ch2o', 'hcho'],
       [AlertType.TVOC]: ['tvoc'],
-      [AlertType.PM2]: ['pm25', 'pm2'],
+      [AlertType.PM25]: ['pm25', 'pm2'],
       [AlertType.PM10]: ['pm10'],
-      [AlertType.H2S]: ['h2s'],
+      [AlertType.H2C]: ['h2c', 'h2s'],
       [AlertType.CH4]: ['ch4'],
+      [AlertType.WIND_SPEED]: ['windspeed', 'wind_speed'],
+      [AlertType.LEL]: ['lel'],
+      [AlertType.ILLUMINANCE]: ['illuminance'],
     };
     return typeToMessages[alertType] || [];
   }

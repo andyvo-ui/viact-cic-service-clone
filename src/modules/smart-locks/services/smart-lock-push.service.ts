@@ -3,17 +3,19 @@ import { ConfigService } from '@nestjs/config';
 import { IRabbitMQRoutingKey } from '../../../config/rabbitmq.config';
 import type { IMessageQueueService } from '../../../common/interfaces/message-queue.interface';
 import { McpService } from '../../mcp/services/mcp.service';
+import { CmpOAuthService } from '../../mcp/services/cmp-oauth.service';
 import { SmartLockAlertMapper } from '../mappers/smart-lock-alert.mapper';
 import { SmartLockDeviceMapper } from '../mappers/smart-lock-device.mapper';
+import { SmartLockMeasurementMapper } from '../mappers/smart-lock-measurement.mapper';
 import { SmartLockAlertEvent } from '../entities/smart-lock-alert-event.interface';
 import { SmartLockDeviceInfo } from '../entities/smart_lock_device_info.entity';
+import { SmartLockEvent } from '../entities/smart-lock-event.interface';
 import { McpPushService } from 'src/common/services/mcp-push.service';
 
 @Injectable()
 export class SmartLockPushService
   extends McpPushService
-  implements OnModuleInit
-{
+  implements OnModuleInit {
   private readonly logger = new Logger(SmartLockPushService.name);
 
   constructor(
@@ -21,8 +23,10 @@ export class SmartLockPushService
     readonly messageQueueService: IMessageQueueService,
     readonly configService: ConfigService,
     private readonly mcpService: McpService,
+    private readonly cmpOAuthService: CmpOAuthService,
     private readonly alertMapper: SmartLockAlertMapper,
     private readonly deviceMapper: SmartLockDeviceMapper,
+    private readonly measurementMapper: SmartLockMeasurementMapper,
   ) {
     super(configService, messageQueueService);
   }
@@ -50,8 +54,7 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertCreate: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertCreate: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -73,8 +76,7 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertUpdate: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertUpdate: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -96,8 +98,7 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceCreate: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceCreate: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -119,8 +120,7 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceUpdate: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceUpdate: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -142,28 +142,49 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceDelete: ${
-          error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceDelete: ${error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
   }
 
-  override async handleSoftwareCreate(message: {
+  override async handleMeasurementCreate(message: {
     content: Buffer;
   }): Promise<void> {
-    throw new Error('Not implemented for smart lock module');
+    try {
+      const events = this.parseMeasurementMessage(message);
+      if (!events.length) return;
+
+      const measurements =
+        await this.measurementMapper.toCmpMeasurements(events);
+
+      if (!measurements.length) return;
+
+      await this.cmpOAuthService.callApi(
+        '/api/v1/measurements',
+        'POST',
+        measurements,
+      );
+
+      this.logger.log(
+        `handleMeasurementCreate successfully: ${measurements.length} device measurement group(s)`,
+      );
+    } catch (error: unknown) {
+      this.logger.error(
+        `Error handleMeasurementCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        }`,
+      );
+      throw error;
+    }
   }
 
-  override async handleSoftwareUpdate(message: {
+  private parseMeasurementMessage(message: {
     content: Buffer;
-  }): Promise<void> {
-    throw new Error('Not implemented for smart lock module');
-  }
+  }): SmartLockEvent[] {
+    const messageContent = JSON.parse(message.content.toString()) as
+      | SmartLockEvent
+      | SmartLockEvent[];
 
-  override async handleSoftwareDelete(message: {
-    content: Buffer;
-  }): Promise<void> {
-    throw new Error('Not implemented for smart lock module');
+    return Array.isArray(messageContent) ? messageContent : [messageContent];
   }
 }
