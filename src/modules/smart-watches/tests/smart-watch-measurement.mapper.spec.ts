@@ -21,8 +21,6 @@ describe('SmartWatchMeasurementMapper', () => {
     heart_rate: 72,
     temperature: 37.2,
     blood_oxygen: 98,
-    blood_pressure_systolic: 120,
-    blood_pressure_diastolic: 80,
     step_count: 1500,
     calorie: 120,
     distance_travel: 2.5,
@@ -46,6 +44,9 @@ describe('SmartWatchMeasurementMapper', () => {
     floor: 1,
     alert_level: null,
     online_status: true,
+
+    systolic: 120,
+    diastolic: 80,
   };
 
   beforeEach(async () => {
@@ -95,6 +96,8 @@ describe('SmartWatchMeasurementMapper', () => {
       // Measurements array should exist
       expect(Array.isArray(measurement.measurements)).toBe(true);
       expect(measurement.measurements.length).toBeGreaterThan(0);
+      expect(Array.isArray(measurement.additionalMeasurements)).toBe(true);
+      expect(measurement.additionalMeasurements?.length).toBeGreaterThan(0);
     });
 
     it('should verify measurements array contains Key Fields only (not Additional Fields)', async () => {
@@ -102,16 +105,6 @@ describe('SmartWatchMeasurementMapper', () => {
 
       const result = await mapper.toCmpMeasurements(baseEvent);
       const measurements = result[0].measurements;
-
-      // Key Fields that should be in measurements array
-      const keyFieldMetricTypes = [
-        'heartRate',
-        'bodyTemperature',
-        'battery',
-        'signalStrength',
-        'location',
-        'onlineStatus',
-      ];
 
       // Additional Fields that should NOT be in measurements
       const additionalFieldMetricTypes = ['systolic', 'diastolic'];
@@ -328,7 +321,7 @@ describe('SmartWatchMeasurementMapper', () => {
       }
     });
 
-    it('[SPEC VIOLATION] diastolic should be in additionalMeasurements, not measurements', async () => {
+    it('diastolic should be in additionalMeasurements, not measurements', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toCmpMeasurements(baseEvent);
@@ -368,7 +361,7 @@ describe('SmartWatchMeasurementMapper', () => {
       }
     });
 
-    it('[SPEC VIOLATION] bloodOxygen should be in additionalMeasurements (missing)', async () => {
+    it('bloodOxygen should be in additionalMeasurements (missing)', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toCmpMeasurements(baseEvent);

@@ -16,8 +16,6 @@ export interface SmartWatchEvent {
   heart_rate?: number | null;
   temperature?: number | null;
   blood_oxygen?: number | null;
-  blood_pressure_systolic?: number | null;
-  blood_pressure_diastolic?: number | null;
   step_count: number | null;
   calorie?: number | null;
   distance_travel?: number | null;
@@ -41,6 +39,9 @@ export interface SmartWatchEvent {
   floor?: number;
   alert_level?: number | null;
   online_status?: boolean | null;
+
+  systolic?: number;
+  diastolic?: number;
 }
 
 /**
@@ -90,4 +91,7 @@ export interface SmartWatchEventAlert {
   worker_id: string | null;
   floor: number;
   alert_level: number | null;
+
+  systolic?: number;
+  diastolic?: number;
 }

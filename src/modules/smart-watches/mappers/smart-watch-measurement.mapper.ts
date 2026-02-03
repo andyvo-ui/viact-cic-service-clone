@@ -39,11 +39,13 @@ const SMART_WATCH_MEASUREMENT_FIELD_MAP: Record<string, FieldMappingConfig> = {
     metricType: 'systolic',
     unit: 'mm[Hg]',
     dataType: 'number',
+    isAdditional: true,
   },
   diastolic: {
     metricType: 'diastolic',
     unit: 'mm[Hg]',
     dataType: 'number',
+    isAdditional: true,
   },
 };
 
@@ -118,7 +120,10 @@ export class SmartWatchMeasurementMapper {
     const pushAt = formatTimestampWithTimezone(latestEvent.timestamp)!;
     const observedAt = pushAt;
 
-    const measurements = this.extractMeasurements(latestEvent, observedAt);
+    const { measurements, additionalMeasurements } = this.extractMeasurements(
+      latestEvent,
+      observedAt,
+    );
 
     return {
       category4S: CicDeviceCategory.SMART_MONITORING_DEVICE,
@@ -127,6 +132,7 @@ export class SmartWatchMeasurementMapper {
       deviceSn,
       pushAt,
       measurements,
+      additionalMeasurements,
     };
   }
 
@@ -137,7 +143,10 @@ export class SmartWatchMeasurementMapper {
   private extractMeasurements(
     event: SmartWatchEvent,
     observedAt: string,
-  ): CmpMeasurementMetricDto[] {
+  ): {
+    measurements: CmpMeasurementMetricDto[];
+    additionalMeasurements: CmpMeasurementMetricDto[];
+  } {
     const measurements: CmpMeasurementMetricDto[] = [];
     const additionalMeasurements: CmpMeasurementMetricDto[] = [];
     const eventRecord = event as unknown as Record<string, unknown>;
@@ -204,7 +213,7 @@ export class SmartWatchMeasurementMapper {
         observedAt,
       });
     }
-    return measurements;
+    return { measurements, additionalMeasurements };
   }
 
   private convertValueByDataType(
