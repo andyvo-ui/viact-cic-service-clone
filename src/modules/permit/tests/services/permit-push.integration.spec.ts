@@ -1,17 +1,17 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { getModelToken } from '@nestjs/sequelize';
-import { PermitPushService } from './permit-push.service';
-import { PermitAlertMapper } from '../mappers/permit-alert.mapper';
-import { PermitSoftwareMapper } from '../mappers/permit-software.mapper';
-import { McpService } from '../../mcp/services/mcp.service';
-import { CompanyService } from '../../company/services/company.service';
-import { PermitLogTypes, PermitStatus } from '../interface';
-import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
-import { AlertLevel } from '../../mcp/enums/alert-level.enum';
-import { AlertStatus } from '../../mcp/enums/alert-status.enum';
-import { Permit } from '../entities/permit.entity';
-import { PermitLog } from '../entities/permit_log.entity';
+import { PermitPushService } from '../../services/permit-push.service';
+import { PermitAlertMapper } from '../../mappers/permit-alert.mapper';
+import { PermitSoftwareMapper } from '../../mappers/permit-software.mapper';
+import { McpService } from '../../../mcp/services/mcp.service';
+import { CompanyService } from '../../../company/services/company.service';
+import { PermitLogTypes, PermitStatus } from '../../interface';
+import { CicSoftwareCategory } from '../../../mcp/enums/software-category.enum';
+import { AlertLevel } from '../../../mcp/enums/alert-level.enum';
+import { AlertStatus } from '../../../mcp/enums/alert-status.enum';
+import { Permit } from '../../entities/permit.entity';
+import { PermitLog } from '../../entities/permit_log.entity';
 
 describe('PermitPushService Integration - Alert Flow', () => {
   let service: PermitPushService;
@@ -158,7 +158,7 @@ describe('PermitPushService Integration - Alert Flow', () => {
 
     // Verify alert properties
     expect(alert.alertProperties.alertId).toBe('log-integration-123');
-    expect(alert.alertProperties.alertType).toBe('1'); // EXPIRATION
+    expect(alert.alertProperties.alertType).toBe('expiration'); // EXPIRATION
     expect(alert.alertProperties.alertLevel).toBe(AlertLevel.CRITICAL);
     expect(alert.alertProperties.alertStatus).toBe(AlertStatus.PROCESSED);
     expect(alert.alertProperties.alertTime).toBe('2024-01-28T00:00:00.000Z');
@@ -201,3 +201,4 @@ describe('PermitPushService Integration - Alert Flow', () => {
     );
   });
 });
+

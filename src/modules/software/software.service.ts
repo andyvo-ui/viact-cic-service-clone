@@ -1,10 +1,11 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CicSoftwareCategory } from '../mcp/enums/software-category.enum';
 import { McpSoftware } from '../mcp/interfaces/mcp-software.interface';
 import { QuerySoftwareDto } from './dto/query-software.dto';
 import { SoftwareFetchService } from './software-fetch.service';
 import { DigitalizedTrackingPullService } from '../digitalized-tracking-system/services/digitalized-tracking-pull.service';
 import { PermitPullService } from '../permit/services/permit-pull.service';
+import { InvalidParamException } from '../../common/exceptions/invalid-param.exception';
 
 /**
  * Software Service
@@ -48,7 +49,8 @@ export class SoftwareService {
   }> {
     const fetcher = this.fetcherMap[category4S];
     if (!fetcher) {
-      throw new BadRequestException(
+      // CIC spec (Appendix K, Page 197): Invalid param → 10001
+      throw new InvalidParamException(
         `Unsupported software category4S: ${category4S}`,
       );
     }
@@ -65,7 +67,8 @@ export class SoftwareService {
   ): Promise<McpSoftware> {
     const fetcher = this.fetcherMap[category4S];
     if (!fetcher) {
-      throw new BadRequestException(
+      // CIC spec (Appendix K, Page 197): Invalid param → 10001
+      throw new InvalidParamException(
         `Unsupported software category4S: ${category4S}`,
       );
     }

@@ -86,8 +86,8 @@ describe('PlantToolSoftwareMapper', () => {
         siteId: 'XPC',
         cicSiteId: 123,
       });
-      expect(result[0].softwareProperties.deviceSn).toBe('EQ-001');
-      expect(result[0].softwareProperties.machineId).toBe('EQ-001');
+      expect(result[0].plantToolProperties.deviceSn).toBe('EQ-001');
+      expect(result[0].plantToolProperties.machineId).toBe('EQ-001');
       expect(result[0].pushAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     });
 
@@ -110,8 +110,8 @@ describe('PlantToolSoftwareMapper', () => {
       const result = await mapper.toCreate(mockInventories);
 
       expect(result).toHaveLength(2);
-      expect(result[0].softwareProperties.machineId).toBe('EQ-001');
-      expect(result[1].softwareProperties.machineId).toBe('EQ-002');
+      expect(result[0].plantToolProperties.machineId).toBe('EQ-001');
+      expect(result[1].plantToolProperties.machineId).toBe('EQ-002');
     });
 
     it('should map inventory status to deviceStatus and checkStatus', async () => {
@@ -127,8 +127,8 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.deviceStatus).toBe(1); // CHECKED -> Active
-      expect(result[0].softwareProperties.checkStatus).toBe(1); // CHECKED -> Passed
+      expect(result[0].plantToolProperties.deviceStatus).toBe(1); // CHECKED -> Active
+      expect(result[0].plantToolProperties.checkStatus).toBe(1); // CHECKED -> Passed
     });
 
     it('should map category to machineType and type', async () => {
@@ -144,8 +144,8 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.machineType).toBe(1); // forklift -> 1
-      expect(result[0].softwareProperties.type).toBe(1); // forklift -> 1
+      expect(result[0].plantToolProperties.machineType).toBe(1); // forklift -> 1
+      expect(result[0].plantToolProperties.type).toBe(1); // forklift -> 1
     });
 
     it('should calculate certificateStatus from cert_to date', async () => {
@@ -163,7 +163,7 @@ describe('PlantToolSoftwareMapper', () => {
       const result = await mapper.toCreate(mockInventory);
 
       // 30 days remaining -> status 3 (Expires in 30 days)
-      expect(result[0].softwareProperties.certificateStatus).toBe(3);
+      expect(result[0].plantToolProperties.certificateStatus).toBe(3);
     });
 
     it('should use certificate imageUrl if available', async () => {
@@ -185,7 +185,7 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.imageUrl).toBe(
+      expect(result[0].plantToolProperties.imageUrl).toBe(
         'https://example.com/cert.pdf',
       );
     });
@@ -205,8 +205,8 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.longitude).toBe(114.1694);
-      expect(result[0].softwareProperties.latitude).toBe(22.3193);
+      expect(result[0].plantToolProperties.longitude).toBe(114.1694);
+      expect(result[0].plantToolProperties.latitude).toBe(22.3193);
     });
 
     it('should use inventory location if objectMapping not available', async () => {
@@ -223,8 +223,8 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.longitude).toBe(114.2);
-      expect(result[0].softwareProperties.latitude).toBe(22.3);
+      expect(result[0].plantToolProperties.longitude).toBe(114.2);
+      expect(result[0].plantToolProperties.latitude).toBe(22.3);
     });
 
     it('should build locationDesc from objectMapping parent_type', async () => {
@@ -330,7 +330,7 @@ describe('PlantToolSoftwareMapper', () => {
       const result = await mapper.toCreate(mockInventory);
 
       // Should use first certificate
-      expect(result[0].softwareProperties.imageUrl).toBe(
+      expect(result[0].plantToolProperties.imageUrl).toBe(
         'https://example.com/cert1.pdf',
       );
     });
@@ -361,7 +361,7 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.imageUrl).toBe(
+      expect(result[0].plantToolProperties.imageUrl).toBe(
         'https://example.com/cert.pdf',
       );
     });
@@ -377,7 +377,7 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.imageUrl).toBe('N/A');
+      expect(result[0].plantToolProperties.imageUrl).toBe('N/A');
     });
 
     it('should format dates correctly', async () => {
@@ -396,10 +396,10 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.certificateStartDate).toBe(
+      expect(result[0].plantToolProperties.certificateStartDate).toBe(
         '2024-01-01',
       );
-      expect(result[0].softwareProperties.certificateEndDate).toBe(
+      expect(result[0].plantToolProperties.certificateEndDate).toBe(
         '2025-12-31',
       );
     });
@@ -418,10 +418,10 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.certificateStartDate).toBe(
+      expect(result[0].plantToolProperties.certificateStartDate).toBe(
         '1970-01-01',
       );
-      expect(result[0].softwareProperties.certificateEndDate).toBe(
+      expect(result[0].plantToolProperties.certificateEndDate).toBe(
         '1970-01-01',
       );
     });
@@ -449,8 +449,8 @@ describe('PlantToolSoftwareMapper', () => {
       });
       expect(result[0].plantToolProperties).toBeDefined();
       expect(result[0].plantToolProperties.deviceSn).toBe('EQ-001');
-      // toUpdate should not have softwareProperties or pushAt
-      expect(result[0]).not.toHaveProperty('softwareProperties');
+      // toUpdate should have plantToolProperties but not pushAt
+      expect(result[0]).toHaveProperty('plantToolProperties');
       expect(result[0]).not.toHaveProperty('pushAt');
     });
 
@@ -473,7 +473,7 @@ describe('PlantToolSoftwareMapper', () => {
       expect(result[1].id).toBe('EQ-002');
     });
 
-    it('should use plantToolProperties instead of softwareProperties', async () => {
+    it('should use plantToolProperties in toUpdate', async () => {
       const mockInventory = createMockInventory();
 
       objectMappingRepository.findAll.mockResolvedValue([]);
@@ -486,7 +486,7 @@ describe('PlantToolSoftwareMapper', () => {
 
       expect(result[0].plantToolProperties).toBeDefined();
       expect(result[0].plantToolProperties.deviceSn).toBe('EQ-001');
-      expect(result[0]).not.toHaveProperty('softwareProperties');
+      expect(result[0]).toHaveProperty('plantToolProperties');
     });
   });
 
@@ -562,8 +562,8 @@ describe('PlantToolSoftwareMapper', () => {
       });
       expect(result[0].plantToolProperties).toBeDefined();
       expect(result[0].plantToolProperties.deviceSn).toBe('EQ-001');
-      // toPush should not have softwareProperties or pushAt
-      expect(result[0]).not.toHaveProperty('softwareProperties');
+      // toPush should have plantToolProperties but not pushAt
+      expect(result[0]).toHaveProperty('plantToolProperties');
       expect(result[0]).not.toHaveProperty('pushAt');
     });
 
@@ -602,13 +602,13 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.certificateStartDate).toBe(
+      expect(result[0].plantToolProperties.certificateStartDate).toBe(
         '1970-01-01',
       );
-      expect(result[0].softwareProperties.certificateEndDate).toBe(
+      expect(result[0].plantToolProperties.certificateEndDate).toBe(
         '1970-01-01',
       );
-      expect(result[0].softwareProperties.certificateStatus).toBe(0); // Normal
+      expect(result[0].plantToolProperties.certificateStatus).toBe(0); // Normal
     });
 
     it('should handle expired certificate', async () => {
@@ -625,7 +625,7 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.certificateStatus).toBe(1); // Expired
+      expect(result[0].plantToolProperties.certificateStatus).toBe(1); // Expired
     });
 
     it('should handle certificate expiring in 7 days', async () => {
@@ -642,7 +642,7 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.certificateStatus).toBe(2); // Expires in 7 days
+      expect(result[0].plantToolProperties.certificateStatus).toBe(2); // Expires in 7 days
     });
 
     it('should handle all inventory statuses correctly', async () => {
@@ -664,8 +664,8 @@ describe('PlantToolSoftwareMapper', () => {
         const mockInventory = createMockInventory({ status });
         const result = await mapper.toCreate(mockInventory);
 
-        expect(result[0].softwareProperties.deviceStatus).toBeDefined();
-        expect(result[0].softwareProperties.checkStatus).toBeDefined();
+        expect(result[0].plantToolProperties.deviceStatus).toBeDefined();
+        expect(result[0].plantToolProperties.checkStatus).toBeDefined();
       }
     });
 
@@ -682,8 +682,8 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.machineType).toBe(0); // Default
-      expect(result[0].softwareProperties.type).toBe(0); // Default
+      expect(result[0].plantToolProperties.machineType).toBe(0); // Default
+      expect(result[0].plantToolProperties.type).toBe(0); // Default
     });
   });
 });

@@ -136,7 +136,7 @@ export class PaginationService {
         where: whereClause,
         limit,
         offset,
-        order: [orderBy],
+        order: [orderBy] as [string, 'ASC' | 'DESC'][],
         raw: false,
       });
 

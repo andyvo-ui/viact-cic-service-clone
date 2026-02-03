@@ -1,42 +1,29 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
-import { PermitAlertMapper } from './permit-alert.mapper';
-import { CompanyService } from '../../company/services/company.service';
-import { PermitLogTypes, PermitStatus } from '../interface';
-import { AlertLevel } from '../../mcp/enums/alert-level.enum';
-import { AlertStatus } from '../../mcp/enums/alert-status.enum';
-import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
-import { PermitAlertType } from '../constants/alert-type.constant';
+import { getModelToken } from '@nestjs/sequelize';
+import { PermitAlertMapper } from '../../mappers/permit-alert.mapper';
+import { CompanyService } from '../../../company/services/company.service';
+import { Permit } from '../../entities/permit.entity';
+import { PermitLogTypes } from '../../interface';
+import { AlertLevel } from '../../../mcp/enums/alert-level.enum';
+import { AlertStatus } from '../../../mcp/enums/alert-status.enum';
+import { CicSoftwareCategory } from '../../../mcp/enums/software-category.enum';
+import { PermitAlertType } from '../../constants/alert-type.constant';
+import { createMockPermitLog } from '../helpers/mock-factories';
 
 describe('PermitAlertMapper', () => {
   let mapper: PermitAlertMapper;
   let companyService: jest.Mocked<CompanyService>;
-
-  const mockPermitLog = {
-    id: 'log-123',
-    permit_id: 456,
-    type: PermitLogTypes.EXPIRED,
-    log: {},
-    created_by_id: 'user-1',
-    created_by_email: 'test@example.com',
-    created_by_name: 'Test User',
-    timestamps: 1706400000, // 2024-01-28 00:00:00
-    permit: {
-      id: 456,
-      pId: 'PERMIT-001',
-      company_code: 'SITE-123',
-      valid_start_time: new Date('2024-01-01'),
-      valid_end_time: new Date('2024-01-27'),
-      status: PermitStatus.EXPIRED,
-      name: 'Test Permit',
-      address: '123 Test St',
-      created_at: new Date('2024-01-01'),
-      updated_at: new Date('2024-01-27'),
-    },
-  };
+  let permitRepository: jest.Mocked<typeof Permit>;
 
   beforeEach(async () => {
     const mockCompanyService = {
       findAndMapCompanyCodeWithCicSiteId: jest.fn(),
+    };
+
+    const mockPermitRepository = {
+      findAll: jest.fn(),
+      findOne: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -46,15 +33,25 @@ describe('PermitAlertMapper', () => {
           provide: CompanyService,
           useValue: mockCompanyService,
         },
+        {
+          provide: getModelToken(Permit),
+          useValue: mockPermitRepository,
+        },
       ],
     }).compile();
 
     mapper = module.get<PermitAlertMapper>(PermitAlertMapper);
     companyService = module.get(CompanyService);
+    permitRepository = module.get(getModelToken(Permit));
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   describe('toAlert', () => {
     it('should map single PermitLog to McpAlert array', async () => {
+      const mockPermitLog = createMockPermitLog();
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({
         'SITE-123': { siteId: 'SITE-123', cicSiteId: 789 },
       });
@@ -72,7 +69,11 @@ describe('PermitAlertMapper', () => {
     });
 
     it('should map array of PermitLogs to McpAlert array', async () => {
-      const logs = [mockPermitLog, { ...mockPermitLog, id: 'log-456' }];
+      const mockPermitLog = createMockPermitLog();
+      const logs = [
+        mockPermitLog,
+        createMockPermitLog({ id: 'log-456' }),
+      ];
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({
         'SITE-123': { siteId: 'SITE-123', cicSiteId: 789 },
       });
@@ -85,6 +86,7 @@ describe('PermitAlertMapper', () => {
     });
 
     it('should use company_code as siteId when mapping not found', async () => {
+      const mockPermitLog = createMockPermitLog();
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(mockPermitLog);
@@ -94,16 +96,18 @@ describe('PermitAlertMapper', () => {
     });
 
     it('should set EXPIRATION alert type for EXPIRED log type', async () => {
+      const mockPermitLog = createMockPermitLog();
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(mockPermitLog);
 
       expect(result[0].alertProperties.alertType).toBe(
-        PermitAlertType.EXPIRATION.toString(),
+        PermitAlertType.EXPIRATION,
       );
     });
 
     it('should set CRITICAL alert level for EXPIRED log type', async () => {
+      const mockPermitLog = createMockPermitLog();
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(mockPermitLog);
@@ -112,24 +116,22 @@ describe('PermitAlertMapper', () => {
     });
 
     it('should set STATUS_CHANGE alert type for STATUS_CHANGED log type', async () => {
-      const statusLog = {
-        ...mockPermitLog,
+      const statusLog = createMockPermitLog({
         type: PermitLogTypes.STATUS_CHANGED,
-      };
+      });
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(statusLog);
 
       expect(result[0].alertProperties.alertType).toBe(
-        PermitAlertType.STATUS_CHANGE.toString(),
+        PermitAlertType.STATUS_CHANGE,
       );
     });
 
     it('should set MAJOR alert level for STATUS_CHANGED log type', async () => {
-      const statusLog = {
-        ...mockPermitLog,
+      const statusLog = createMockPermitLog({
         type: PermitLogTypes.STATUS_CHANGED,
-      };
+      });
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(statusLog);
@@ -137,17 +139,19 @@ describe('PermitAlertMapper', () => {
       expect(result[0].alertProperties.alertLevel).toBe(AlertLevel.MAJOR);
     });
 
-    it('should set UNPROCESSED alert status', async () => {
+    it('should set PROCESSED alert status', async () => {
+      const mockPermitLog = createMockPermitLog();
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(mockPermitLog);
 
       expect(result[0].alertProperties.alertStatus).toBe(
-        AlertStatus.UNPROCESSED,
+        AlertStatus.PROCESSED,
       );
     });
 
     it('should convert timestamps from seconds to ISO string', async () => {
+      const mockPermitLog = createMockPermitLog();
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(mockPermitLog);
@@ -158,6 +162,7 @@ describe('PermitAlertMapper', () => {
     });
 
     it('should include multi-language alert message', async () => {
+      const mockPermitLog = createMockPermitLog();
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(mockPermitLog);
@@ -171,6 +176,7 @@ describe('PermitAlertMapper', () => {
     });
 
     it('should include additionalProperties with expiration time', async () => {
+      const mockPermitLog = createMockPermitLog();
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const result = await mapper.toAlert(mockPermitLog);
@@ -179,10 +185,12 @@ describe('PermitAlertMapper', () => {
       const description = JSON.parse(
         result[0].additionalProperties!.description!,
       ) as { expirationTime: string; permitStatus: string };
+      // valid_end_time is '2024-01-27T23:59:59+08:00' which converts to '2024-01-27T15:59:59.000Z' in UTC
       expect(description).toMatchObject({
-        expirationTime: '2024-01-27T00:00:00.000Z',
-        permitStatus: PermitStatus.EXPIRED,
+        expirationTime: '2024-01-27T15:59:59.000Z',
+        permitStatus: 'expired',
       });
     });
   });
 });
+

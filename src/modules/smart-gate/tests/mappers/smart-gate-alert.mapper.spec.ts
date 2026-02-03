@@ -1,14 +1,10 @@
-/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { SmartGateAlertMapper } from '../../mappers/smart-gate-alert.mapper';
 import { CompanyService } from '../../../company/services/company.service';
 import { CicDeviceCategory } from '../../../mcp/enums/device-category.enum';
 import { InOutType } from '../../enums/InOutType';
-import {
-  createMockSmartGateEventLog,
-  createPastDate,
-  createFutureDate,
-} from '../helpers/mock-factories';
+import { createMockSmartGateEventLog } from '../helpers/mock-factories';
+import { SmartGateDevice } from '../../entities/smart-gate-device.entity';
 
 describe('SmartGateAlertMapper', () => {
   let mapper: SmartGateAlertMapper;
@@ -103,7 +99,7 @@ describe('SmartGateAlertMapper', () => {
         device: {
           id: 'device-123',
           name: 'Gate A',
-        } as any,
+        } as SmartGateDevice,
       });
 
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({
@@ -134,7 +130,7 @@ describe('SmartGateAlertMapper', () => {
         device: {
           id: 'device-123',
           name: 'Gate B',
-        } as any,
+        } as SmartGateDevice,
       });
 
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({
@@ -162,7 +158,7 @@ describe('SmartGateAlertMapper', () => {
         device: {
           id: 'device-123',
           name: undefined,
-        } as any,
+        } as SmartGateDevice,
       });
 
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({
