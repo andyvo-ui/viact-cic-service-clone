@@ -95,22 +95,6 @@ export class DevicePropertiesDto {
 
 export class AdditionalPropertiesDto {
   @ApiPropertyOptional({
-    description: 'Description of device location',
-    example: 'North side scaffold',
-  })
-  @Expose()
-  locationDesc?: string;
-
-  @ApiPropertyOptional({
-    description: 'Additional remarks about the coupler',
-    example: 'In good condition',
-  })
-  @Expose()
-  remark?: string;
-}
-
-export class AdditionalPropertiesDto {
-  @ApiPropertyOptional({
     description: 'Remark',
     example: 'this is ai-monitoring',
   })

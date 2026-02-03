@@ -11,7 +11,7 @@ import {
   BelongsTo,
 } from 'sequelize-typescript';
 import { DeviceStatus } from '../enums/DeviceStatus';
-import { ObjectMapping } from '../../../objects-mapping/models/object_mapping.model';
+import { ObjectMapping } from '../../objects-mapping/models/object_mapping.model';
 
 export interface ISmartGateDevice {
   id: string;
