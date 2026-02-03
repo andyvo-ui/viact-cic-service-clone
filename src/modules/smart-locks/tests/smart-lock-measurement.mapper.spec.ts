@@ -5,6 +5,7 @@ import { CompanyService } from '../../company/services/company.service';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { SmartLockEvent } from '../entities/smart-lock-event.interface';
 
+/* eslint-disable @typescript-eslint/unbound-method */
 describe('SmartLockMeasurementMapper', () => {
   let mapper: SmartLockMeasurementMapper;
   let companyService: jest.Mocked<CompanyService>;

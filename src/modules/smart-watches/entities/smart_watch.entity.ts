@@ -53,4 +53,6 @@ export class SmartWatch extends Model<SmartWatch> {
     name: string;
     phone: string;
   };
+
+  remark?: string;
 }

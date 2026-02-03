@@ -8,6 +8,7 @@ import { AlertStatus } from '../../mcp/enums/alert-status.enum';
 import { AlertType, getAlertMessage } from '../constants/alert-type.constant';
 import { SmartLockAlertEvent } from '../entities/smart-lock-alert-event.interface';
 
+/* eslint-disable @typescript-eslint/unbound-method */
 describe('SmartLockAlertMapper', () => {
   let mapper: SmartLockAlertMapper;
   let companyService: jest.Mocked<CompanyService>;

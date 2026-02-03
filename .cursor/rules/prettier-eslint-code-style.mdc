@@ -1,0 +1,38 @@
+---
+description: Prettier and ESLint code style — generate code that passes format and lint without fixes
+globs: "**/*.ts"
+alwaysApply: true
+---
+
+# Prettier & ESLint Code Style
+
+Generate all TypeScript so it matches this project's Prettier and ESLint config. Do not rely on running `pnpm format` or `pnpm lint` to fix output.
+
+## Prettier (from .prettierrc)
+
+- **Quotes**: Use **single quotes** for strings (`'hello'`, not `"hello"`).
+- **Trailing commas**: Use trailing commas **everywhere valid** (in arrays, objects, function args, etc.).
+
+```typescript
+// ✅ Correct
+const obj = {
+  a: 1,
+  b: 2,
+};
+const arr = [1, 2, 3];
+function f(a: number, b: number) {}
+
+// ❌ Wrong
+const obj = { a: 1, b: 2 };
+const arr = [1, 2, 3];
+```
+
+## ESLint (from eslint.config.mjs)
+
+- **No unused variables**: Do not introduce unused variables, parameters, or imports. Remove or prefix with `_` only when required by a signature.
+- **Floating promises**: Do not leave promise-returning calls unhandled. Use `void fn()` when intentionally fire-and-forget; otherwise `await` or `.then()/.catch()`.
+- **Unsafe arguments**: Avoid passing `any` or untyped values into functions that expect typed arguments; type narrow or assert when necessary.
+- **No explicit `any`**: Allowed by config but prefer proper types.
+- **End of line**: Use the project default (Prettier `endOfLine: 'auto'`).
+
+Apply these rules in every new or edited `.ts` file so that `pnpm format` and `pnpm lint` pass without changes.

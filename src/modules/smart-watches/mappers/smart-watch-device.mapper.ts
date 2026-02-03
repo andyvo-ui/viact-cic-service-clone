@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { McpDeviceMapper } from '../../mcp/interfaces/mcp-device-mapper.interface';
 import {
-  McpDevice,
   McpDeviceDelete,
   McpDeviceUpdate,
 } from '../../mcp/interfaces/mcp-device.interface';
+import {
+  McpSmartMonitoringDevice,
+  McpSmartMonitoringDeviceDelete,
+  McpSmartMonitoringDeviceUpdate,
+} from '../interfaces/mcp-smart-monitoring-device.interface';
 import { SmartWatch } from '../entities/smart_watch.entity';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { encodeDeviceSn } from '../../device/device.utils';
@@ -16,7 +20,9 @@ export class SmartWatchDeviceMapper implements McpDeviceMapper<
 > {
   constructor(private readonly companyService: CompanyService) {}
 
-  async toCreate(source: SmartWatch[] | SmartWatch): Promise<McpDevice[]> {
+  async toCreate(
+    source: SmartWatch[] | SmartWatch,
+  ): Promise<McpSmartMonitoringDevice[]> {
     const devices = Array.isArray(source) ? source : [source];
     const companyCodes = devices.map((device) => device.company_code);
     const companyMapping =
@@ -42,7 +48,7 @@ export class SmartWatchDeviceMapper implements McpDeviceMapper<
         this.mapDevice(
           device,
           companyMapping[device.company_code],
-        ) as McpDeviceUpdate,
+        ) as McpSmartMonitoringDeviceUpdate,
     );
   }
 
@@ -55,22 +61,25 @@ export class SmartWatchDeviceMapper implements McpDeviceMapper<
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
         companyCodes,
       );
-    return devices.map((device) => ({
-      category4S: CicDeviceCategory.SMART_MONITORING_DEVICE,
-      siteId:
-        companyMapping[device.company_code]?.siteId || device.company_code,
-      cicSiteId: companyMapping[device.company_code]?.cicSiteId,
-      deviceSn: encodeDeviceSn(
-        CicDeviceCategory.SMART_MONITORING_DEVICE,
-        device.id,
-      ),
-    }));
+    return devices.map(
+      (device) =>
+        ({
+          category4S: CicDeviceCategory.SMART_MONITORING_DEVICE,
+          siteId:
+            companyMapping[device.company_code]?.siteId || device.company_code,
+          cicSiteId: companyMapping[device.company_code]?.cicSiteId,
+          deviceSn: encodeDeviceSn(
+            CicDeviceCategory.SMART_MONITORING_DEVICE,
+            device.id,
+          ),
+        }) as McpSmartMonitoringDeviceDelete,
+    );
   }
 
   private mapDevice(
     device: SmartWatch,
     mapping?: { siteId: string; cicSiteId?: number },
-  ): McpDevice {
+  ): McpSmartMonitoringDevice {
     const deviceSn = encodeDeviceSn(
       CicDeviceCategory.SMART_MONITORING_DEVICE,
       device.id,
@@ -87,10 +96,24 @@ export class SmartWatchDeviceMapper implements McpDeviceMapper<
         deviceName: device.name,
       },
       worker: {
-        workerId: device.worker?.id ?? 'N/A',
-        workerName: device.worker?.name ?? 'N/A',
-        phone: device.worker?.phone ?? 'N/A',
+        workerId: this.normalizeWorkerField(device.worker?.id),
+        workerName: this.normalizeWorkerField(device.worker?.name),
+        phone: this.normalizeWorkerField(device.worker?.phone),
+      },
+      additionalProperties: {
+        remark:
+          device.description && device.description.trim().length > 0
+            ? device.description
+            : 'N/A',
       },
     };
+  }
+
+  private normalizeWorkerField(value?: string): string {
+    if (!value) {
+      return 'N/A';
+    }
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : 'N/A';
   }
 }

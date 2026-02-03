@@ -9,6 +9,7 @@ import {
 } from '../constants/hardware-platforms.const';
 import { SmartLockDeviceInfo } from '../entities/smart_lock_device_info.entity';
 
+/* eslint-disable @typescript-eslint/unbound-method */
 describe('SmartLockDeviceMapper', () => {
   let mapper: SmartLockDeviceMapper;
   let companyService: jest.Mocked<CompanyService>;
@@ -175,8 +176,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should default to lockType 5 (Other Lock) for unknown type', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, type: 'unknown_type' as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, type: 'unknown_type' };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.lockType).toBe(5);
     });
@@ -184,8 +187,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should default to lockType 5 (Other Lock) for null type', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, type: null as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, type: null };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.lockType).toBe(5);
     });
@@ -193,8 +198,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should default to lockType 5 (Other Lock) for undefined type', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, type: undefined as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, type: undefined };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.lockType).toBe(5);
     });
@@ -227,8 +234,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should map null lock_status to blnState DISABLED (2)', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, lock_status: null as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, lock_status: null };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.blnState).toBe(DeviceStatus.DISABLED);
       expect(result[0].deviceProperties.blnState).toBe(2);
@@ -237,8 +246,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should map undefined lock_status to blnState DISABLED (2)', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, lock_status: undefined as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, lock_status: undefined };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.blnState).toBe(DeviceStatus.DISABLED);
       expect(result[0].deviceProperties.blnState).toBe(2);
@@ -271,8 +282,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should default to locationType GPS (1) when loc_type is null', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, loc_type: null as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, loc_type: null };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.locationType).toBe(LocationType.GPS);
       expect(result[0].deviceProperties.locationType).toBe(1);
@@ -281,8 +294,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should default to locationType GPS (1) when loc_type is undefined', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, loc_type: undefined as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, loc_type: undefined };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.locationType).toBe(LocationType.GPS);
       expect(result[0].deviceProperties.locationType).toBe(1);
@@ -291,8 +306,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should default to locationType GPS (1) when loc_type is 0', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, loc_type: 0 as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, loc_type: 0 };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.locationType).toBe(LocationType.GPS);
       expect(result[0].deviceProperties.locationType).toBe(1);
@@ -392,8 +409,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should fallback to deviceSn when name is null', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, name: null as any, id: 'SN123456' };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, name: null, id: 'SN123456' };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.deviceName).toBe('LK.SN123456');
     });
@@ -401,8 +420,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should fallback to deviceSn when name is undefined', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, name: undefined as any, id: 'SN123456' };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, name: undefined, id: 'SN123456' };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].deviceProperties.deviceName).toBe('LK.SN123456');
     });
@@ -457,8 +478,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should handle null description', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, description: null as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, description: null };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].additionalProperties).toBeDefined();
       expect(result[0].additionalProperties?.remark).toBeNull();
@@ -469,7 +492,9 @@ describe('SmartLockDeviceMapper', () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const device = { ...baseDevice, description: undefined };
-      const result = await mapper.toCreate(device as any);
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].additionalProperties).toBeDefined();
       expect(result[0].additionalProperties?.remark).toBeUndefined();
@@ -500,8 +525,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should default longitude to "0" when null', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, longitude: null as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, longitude: null };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].additionalProperties).toBeDefined();
       expect(result[0].additionalProperties?.longitude).toBe('0');
@@ -511,8 +538,10 @@ describe('SmartLockDeviceMapper', () => {
     it('should default latitude to "0" when null', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const device = { ...baseDevice, latitude: null as any };
-      const result = await mapper.toCreate(device as SmartLockDeviceInfo);
+      const device = { ...baseDevice, latitude: null };
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].additionalProperties).toBeDefined();
       expect(result[0].additionalProperties?.latitude).toBe('0');
@@ -523,7 +552,9 @@ describe('SmartLockDeviceMapper', () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const device = { ...baseDevice, longitude: undefined };
-      const result = await mapper.toCreate(device as any);
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].additionalProperties).toBeDefined();
       expect(result[0].additionalProperties?.longitude).toBe('0');
@@ -533,7 +564,9 @@ describe('SmartLockDeviceMapper', () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
       const device = { ...baseDevice, latitude: undefined };
-      const result = await mapper.toCreate(device as any);
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result[0].additionalProperties).toBeDefined();
       expect(result[0].additionalProperties?.latitude).toBe('0');
@@ -703,8 +736,8 @@ describe('SmartLockDeviceMapper', () => {
       expect(
         companyService.findAndMapCompanyCodeWithCicSiteId,
       ).toHaveBeenCalledTimes(1);
-      const calledWith = companyService.findAndMapCompanyCodeWithCicSiteId.mock
-        .calls[0][0] as string[];
+      const calledWith =
+        companyService.findAndMapCompanyCodeWithCicSiteId.mock.calls[0][0];
       expect(calledWith).toHaveLength(5); // All 5 company codes passed (no deduplication in mapper)
     });
   });
@@ -789,7 +822,9 @@ describe('SmartLockDeviceMapper', () => {
         lock_status: null,
       };
 
-      const result = await mapper.toCreate(device as any);
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0].category4S).toBe(CicDeviceCategory.LOCK_KEY);
@@ -818,7 +853,9 @@ describe('SmartLockDeviceMapper', () => {
         lock_status: undefined,
       };
 
-      const result = await mapper.toCreate(device as any);
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0].siteId).toBe('SITE-MIN2'); // company_code must be present
@@ -838,7 +875,9 @@ describe('SmartLockDeviceMapper', () => {
         company_code: 'SITE-MIN3', // Required field - must be present
       };
 
-      const result = await mapper.toCreate(device as any);
+      const result = await mapper.toCreate(
+        device as unknown as SmartLockDeviceInfo,
+      );
 
       expect(result).toHaveLength(1);
       expect(result[0].category4S).toBe(CicDeviceCategory.LOCK_KEY);
@@ -888,7 +927,7 @@ describe('SmartLockDeviceMapper', () => {
       };
 
       // Clone to verify no mutation
-      const deviceClone = JSON.parse(JSON.stringify(originalDevice));
+      const deviceClone = { ...originalDevice };
 
       await mapper.toCreate(originalDevice as SmartLockDeviceInfo);
 

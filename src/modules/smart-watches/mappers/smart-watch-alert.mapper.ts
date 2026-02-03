@@ -10,7 +10,10 @@ import { encodeDeviceSn } from '../../device/device.utils';
 import { CompanyService } from '../../company/services/company.service';
 import { AlertStatus } from '../../mcp/enums/alert-status.enum';
 import moment from 'moment-timezone';
-import { SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE } from '../constants/alert-type.constant';
+import {
+  getAlertType,
+  SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE,
+} from '../constants/alert-type.constant';
 import { getAlertMessage } from '../constants/alert-message.constant';
 
 @Injectable()
@@ -51,8 +54,7 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
     event: SmartWatchEventAlert,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpAlert {
-    const alertType =
-      SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE[event.event_types[0]];
+    const alertType = getAlertType(event.event_types[0]);
     const alertMessage = getAlertMessage(alertType);
 
     const deviceSn = encodeDeviceSn(

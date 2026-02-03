@@ -91,6 +91,7 @@ export const SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE: Record<string, string> = {
   [EventType.FALL]: 'fall-detection',
   [EventType.STANDSTILL]: 'standstill-idling-detection',
   [EventType.HIGH_HEART_RATE]: 'abnormal-heartbeat',
+  [EventType.LOW_HEART_RATE]: 'abnormal-heartbeat',
   [EventType.WORKER_MISSING]: 'worker-missing',
   [EventType.LOW_BATTERY]: 'low-battery',
   [EventType.ENTER_RESTRICTED_ZONE]: 'restricted-area Intrusion',
@@ -131,4 +132,8 @@ export function parseEventTypes(
   }
 
   return [];
+}
+
+export function getAlertType(eventType: string): string {
+  return SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE[eventType] || AlertType.OTHERS;
 }
