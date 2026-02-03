@@ -88,7 +88,7 @@ export const DEFAULT_ALERT_MESSAGE: AlertMessageDto = {
 
 /**
  * Get alert message by alert type
- * @param alertType Alert type as number (40, 41, 42, 43, 44, 45, 46, 47, 400, 401)
+ * @param alertType Alert type as number (40, 41, 42, 43, 44, 45, 46, 47)
  * @returns Alert message object with multi-language support
  */
 export function getAlertMessage(alertType: number): AlertMessageDto {

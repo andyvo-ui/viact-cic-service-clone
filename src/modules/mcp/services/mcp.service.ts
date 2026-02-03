@@ -128,6 +128,9 @@ export class McpService {
     source: TSource,
     mapper: McpDeviceMapper<TSource>,
   ): Promise<void> {
+    // Validate company_code for each device in source
+    this.validateDevicesCompanyCode(source);
+
     const devices = await mapper.toCreate(source);
     if (!devices.length) {
       this.logger.warn(
@@ -161,6 +164,9 @@ export class McpService {
     source: TSource,
     mapper: McpDeviceMapper<TSource>,
   ): Promise<void> {
+    // Validate company_code for each device in source
+    this.validateDevicesCompanyCode(source);
+
     const updates = await mapper.toUpdate(source);
     for (const update of updates) {
       try {
@@ -193,6 +199,9 @@ export class McpService {
     source: TSource,
     mapper: McpDeviceMapper<TSource>,
   ): Promise<void> {
+    // Validate company_code for each device in source
+    this.validateDevicesCompanyCode(source);
+
     const devices = await mapper.toDelete(source);
     for (const device of devices) {
       try {
@@ -348,6 +357,46 @@ export class McpService {
         );
         throw error;
       }
+    }
+  }
+
+  /**
+   * Validates that all devices in the source have valid company_code
+   * @param source - Source device(s) to validate
+   * @throws Error if any device has invalid company_code
+   */
+  private validateDevicesCompanyCode<TSource>(source: TSource): void {
+    const devices = Array.isArray(source) ? source : [source];
+
+    devices.forEach((device, index) => {
+      if (
+        typeof device === 'object' &&
+        device !== null &&
+        'company_code' in device
+      ) {
+        this.validateCompanyCode(
+          (device as { company_code: unknown }).company_code,
+          index,
+        );
+      }
+    });
+  }
+
+  /**
+   * Validates a single company_code value
+   * @param companyCode - Company code to validate
+   * @param index - Index of the device in the array (for error messages)
+   * @throws Error if company_code is null, undefined, or empty string
+   */
+  private validateCompanyCode(companyCode: unknown, index: number): void {
+    if (
+      companyCode === null ||
+      companyCode === undefined ||
+      (typeof companyCode === 'string' && companyCode.trim() === '')
+    ) {
+      throw new Error(
+        `Invalid company_code at device index ${index}: company_code cannot be null, undefined, or empty`,
+      );
     }
   }
 

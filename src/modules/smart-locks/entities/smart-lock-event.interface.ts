@@ -19,6 +19,6 @@ export interface SmartLockEvent {
   password?: string | null;
   battery?: number | null;
   signal_strength?: number | null;
-  lock_status: boolean; // true: locked, false: unlocked
+  lock_status?: boolean; // true: locked, false: unlocked
   online_status?: boolean | null;
 }
