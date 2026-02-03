@@ -37,12 +37,11 @@ export class QueryAlertsDto extends QueryWithTimeAndPaginationDto {
   deviceSn?: string;
 
   @ApiPropertyOptional({
-    description: 'Alert Type (1-11, 9999)',
-    example: 1,
-    type: Number,
+    description: 'Alert Type CIC code (e.g. humidity-alert, pm25-alert, others)',
+    example: 'humidity-alert',
+    type: String,
   })
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  alertType?: number;
+  @IsString()
+  alertType?: string;
 }

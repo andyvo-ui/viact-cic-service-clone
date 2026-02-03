@@ -310,7 +310,7 @@ describe('GasSensorsService', () => {
         pageNum: 1,
         pageSize: 10,
         siteId: 'demo_demo_3eb55b6e-01af-4b73-8c9c-70dc9b854a2a',
-        alertType: 10, // H2S_ALERT
+        alertType: 'h2c-alert',
         startTime: '2025-11-20T00:00:00Z',
         endTime: '2025-11-20T23:59:59Z',
       };
@@ -566,8 +566,8 @@ describe('GasSensorsService', () => {
       await service['handleAlertPushMessage'](message);
 
       const callArgs = mockCmpOAuthService.callApi.mock.calls[0];
-      const alerts = callArgs[2] as { alertType: number; alertNum: number }[];
-      expect(alerts[0].alertType).toBe(10); // H2S_ALERT
+      const alerts = callArgs[2] as { alertType: string; alertNum: number }[];
+      expect(alerts[0].alertType).toBe('h2s'); // PushAlertType.H2S_ALERT
       expect(alerts[0].alertNum).toBe(25); // h2s_reading
     });
 

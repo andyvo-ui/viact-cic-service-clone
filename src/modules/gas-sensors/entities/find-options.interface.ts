@@ -40,5 +40,5 @@ export interface FindAlertsOptions {
   siteId?: string;
   cicSiteId?: number;
   deviceSn?: string;
-  alertType?: number;
+  alertType?: string;
 }

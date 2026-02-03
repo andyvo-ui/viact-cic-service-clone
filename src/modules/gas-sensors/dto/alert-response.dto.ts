@@ -136,11 +136,11 @@ export class AlertResponseItemDto {
   alertLevel: number;
 
   @ApiProperty({
-    description: 'Alert Type (from alert.messages): 1-11 or 9999',
-    example: 1,
+    description: 'Alert Type CIC code (from alert.messages)',
+    example: 'humidity-alert',
     enum: AlertType,
   })
-  alertType: number;
+  alertType: string;
 
   @ApiProperty({
     description:

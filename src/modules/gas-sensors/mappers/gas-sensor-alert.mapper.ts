@@ -5,7 +5,6 @@ import {
   McpAlert,
   McpAlertUpdate,
 } from '../../mcp/interfaces/mcp-alert.interface';
-import { McpAlertMessage } from '../../mcp/interfaces/mcp-alert-message.interface';
 import {
   GasMeterAlertEvent,
   GasMeterAlertEventWithDevice,
@@ -16,13 +15,8 @@ import { encodeDeviceSn } from '../../device/device.utils';
 import { CompanyService } from '../../company/services/company.service';
 import { AlertStatus } from '../../mcp/enums/alert-status.enum';
 import { ClickHouseService } from '../../clickhouse/clickhouse.service';
-import {
-  PushAlertType,
-  MESSAGE_TO_ALERT_TYPE,
-  ALERT_TYPE_TO_READING_FIELD,
-  ALERT_TYPE_TO_MESSAGE,
-} from '../dto/push-alert-request.dto';
 import moment from 'moment-timezone';
+import { getAlertMessage, getAlertType } from '../constants/alert-type.constant';
 
 @Injectable()
 export class GasSensorAlertMapper
@@ -86,23 +80,14 @@ export class GasSensorAlertMapper
   private async fetchAlertEventsWithDeviceInfo(
     alertEvents: GasMeterAlertEvent[],
   ): Promise<GasMeterAlertEventWithDevice[]> {
-    const eventIds = alertEvents
-      .map((alert) => alert.event_id)
-      .filter((id): id is string => id !== null && id !== undefined);
-
-    if (eventIds.length === 0) {
-      this.logger.warn('No event_ids found in alert events');
-      return this.createAlertsWithoutEventData(alertEvents);
-    }
+    const eventIds = alertEvents.map((alert) => alert.event_id)
 
     const events = await this.queryClickHouseForEvents(eventIds);
     const eventMap = this.createEventMap(events);
 
     return alertEvents.map((alert) => {
-      const event = alert.event_id ? eventMap.get(alert.event_id) : undefined;
-      return event
-        ? this.mergeAlertWithEvent(alert, event)
-        : this.createAlertWithoutEvent(alert);
+      const event = eventMap.get(alert.event_id);
+      return this.mergeAlertWithEvent(alert, event!);
     });
   }
 
@@ -147,43 +132,15 @@ export class GasSensorAlertMapper
     };
   }
 
-  private createAlertsWithoutEventData(
-    alerts: GasMeterAlertEvent[],
-  ): GasMeterAlertEventWithDevice[] {
-    return alerts.map((alert) => this.createAlertWithoutEvent(alert));
-  }
-
-  private createAlertWithoutEvent(
-    alert: GasMeterAlertEvent,
-  ): GasMeterAlertEventWithDevice {
-    return {
-      ...alert,
-      sn: '',
-      date_last_seen_utc: alert.created_at || new Date().toISOString(),
-      h2s_reading: null,
-      co_reading: null,
-      o2_reading: null,
-      lel_reading: null,
-      ch4_reading: null,
-      co2_reading: null,
-      pm25_reading: null,
-      temperature_reading: null,
-      humidity_reading: null,
-      ch2o_reading: null,
-      latitude: null,
-      longitude: null,
-    };
-  }
-
   private mapEventToAlert(
     alertEvent: GasMeterAlertEventWithDevice,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpAlert {
     const deviceSn = this.encodeDeviceSn(alertEvent.sn || '');
     const siteId = mapping?.siteId || alertEvent.company_code || '';
-    const alertType = alertEvent.messages[0];
-    const alertLevel = this.mapAlertLevel(alertEvent.level);
-    const alertMessage = this.convertToMcpAlertMessage(alertType);
+    const alertType = getAlertType(alertEvent.messages[0]);
+    const alertLevel = this.getAlertLevel(alertEvent.level);
+    const alertMessage = getAlertMessage(alertType);
     const alertTime = moment(alertEvent.created_at).toISOString();
     const pushTime = moment(alertEvent.date_last_seen_utc).toISOString();
 
@@ -199,7 +156,7 @@ export class GasSensorAlertMapper
         alertLevel,
         alertStatus: AlertStatus.UNPROCESSED,
         alertMessage: {
-          'en-HK': alertEvent.alertMessage || alertMessage['en-HK'],
+          'en-HK': alertMessage['en-HK'],
           'zh-HK': alertMessage['zh-HK'],
           'zh-CN': alertMessage['zh-CN'],
         },
@@ -216,7 +173,7 @@ export class GasSensorAlertMapper
     };
   }
 
-  private mapAlertLevel(sourceLevel: string | null): number {
+  private getAlertLevel(sourceLevel: string | null): number {
     const level = Number.parseInt(sourceLevel || '0', 10);
     if (level >= 2) {
       return 2; // Critical
@@ -225,19 +182,6 @@ export class GasSensorAlertMapper
       return 1; // Major
     }
     return 0; // Notification
-  }
-
-  private convertToMcpAlertMessage(
-    alertType: string,
-  ): McpAlertMessage {
-    const messageDto =
-      ALERT_TYPE_TO_MESSAGE[alertType] ||
-      ALERT_TYPE_TO_MESSAGE[PushAlertType.OTHERS];
-    return {
-      'en-HK': messageDto['en-HK'],
-      'zh-HK': messageDto['zh-HK'],
-      'zh-CN': messageDto['zh-CN'],
-    };
   }
 
   private encodeDeviceSn(deviceId: string): string {

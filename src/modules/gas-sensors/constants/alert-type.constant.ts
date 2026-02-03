@@ -1,34 +1,41 @@
 /**
  * Alert Type Enum for Gas Sensor
- * Based on CIC API specification HW-GD-008
+ * Based on CIC API specification (confined-space Alert Type table)
  *
- * Mapping from ClickHouse gas_meter_alert_events.messages to CIC alertType:
- * - ['humidity'] → 1-Humidity Alert
- * - ['temperature'] → 2-Temperature Alert
- * - ['co'] → 3-CO Alert
- * - ['co2'] → 4-CO2 Alert
- * - ['o2'] → 5-O2 Alert
- * - ['ch2o'] or ['hcho'] → 6-HCHO Alert
- * - ['tvoc'] → 7-TVOC Alert
- * - ['pm25'] or ['pm2'] → 8-PM2 Alert
- * - ['pm10'] → 9-PM10 Alert
- * - ['h2s'] → 10-H2S Alert (docs say H2C but likely typo)
- * - ['ch4'] → 11-CH4 Alert
- * - others → 9999-Others
+ * Mapping from ClickHouse gas_meter_alert_events.messages to CIC alertType code:
+ * - ['humidity'] → humidity-alert
+ * - ['temperature'] → temperature-alert
+ * - ['co'] → co-alert
+ * - ['co2'] → co2-alert
+ * - ['o2'] → o2-alert
+ * - ['ch2o'] or ['hcho'] → hcho-alert
+ * - ['tvoc'] → tvoc-alert
+ * - ['pm25'] or ['pm2'] → pm25-alert
+ * - ['pm10'] → pm10-alert
+ * - ['h2c'] → h2c-alert
+ * - ['ch4'] → ch4-alert
+ * - ['windspeed'] → windSpeed
+ * - ['lel'] → lel
+ * - ['illuminance'] → Illuminance
+ * - others → others
  */
+/** CIC alert type codes (confined-space Alert Type table) */
 export enum AlertType {
-  HUMIDITY = 1,
-  TEMPERATURE = 2,
-  CO = 3,
-  CO2 = 4,
-  O2 = 5,
-  HCHO = 6,
-  TVOC = 7,
-  PM2 = 8,
-  PM10 = 9,
-  H2S = 10,
-  CH4 = 11,
-  OTHERS = 9999,
+  HUMIDITY = 'humidity-alert',
+  TEMPERATURE = 'temperature-alert',
+  CO = 'co-alert',
+  CO2 = 'co2-alert',
+  O2 = 'o2-alert',
+  HCHO = 'hcho-alert',
+  TVOC = 'tvoc-alert',
+  PM25 = 'pm25-alert',
+  PM10 = 'pm10-alert',
+  H2C = 'h2c-alert',
+  CH4 = 'ch4-alert',
+  WIND_SPEED = 'windSpeed',
+  LEL = 'lel',
+  ILLUMINANCE = 'Illuminance',
+  OTHERS = 'others',
 }
 
 /**
@@ -63,12 +70,15 @@ export const MESSAGE_TO_ALERT_TYPE: Record<string, AlertType> = {
   ch2o: AlertType.HCHO,
   hcho: AlertType.HCHO,
   tvoc: AlertType.TVOC,
-  pm25: AlertType.PM2,
-  pm2: AlertType.PM2,
+  pm25: AlertType.PM25,
+  pm2: AlertType.PM25,
   pm10: AlertType.PM10,
-  h2s: AlertType.H2S,
+  h2c: AlertType.H2C,
   ch4: AlertType.CH4,
-  lel: AlertType.OTHERS, // LEL maps to others or could be CH4 related
+  windspeed: AlertType.WIND_SPEED,
+  wind_speed: AlertType.WIND_SPEED,
+  lel: AlertType.LEL,
+  illuminance: AlertType.ILLUMINANCE,
 };
 
 /**
@@ -111,8 +121,8 @@ export const ALERT_TYPE_MESSAGES: Record<AlertType, AlertMessage> = {
     'zh-HK': 'TVOC警報',
     'zh-CN': 'TVOC警报',
   },
-  [AlertType.PM2]: {
-    'en-HK': 'PM2.5 Alert',
+  [AlertType.PM25]: {
+    'en-HK': 'PM25 Alert',
     'zh-HK': 'PM2.5警報',
     'zh-CN': 'PM2.5警报',
   },
@@ -121,15 +131,30 @@ export const ALERT_TYPE_MESSAGES: Record<AlertType, AlertMessage> = {
     'zh-HK': 'PM10警報',
     'zh-CN': 'PM10警报',
   },
-  [AlertType.H2S]: {
-    'en-HK': 'H2S Alert',
-    'zh-HK': '硫化氫警報',
-    'zh-CN': '硫化氢警报',
+  [AlertType.H2C]: {
+    'en-HK': 'H2C Alert',
+    'zh-HK': 'H2C警報',
+    'zh-CN': 'H2C警报',
   },
   [AlertType.CH4]: {
     'en-HK': 'CH4 Alert',
     'zh-HK': '甲烷警報',
     'zh-CN': '甲烷警报',
+  },
+  [AlertType.WIND_SPEED]: {
+    'en-HK': 'WindSpeed Alert',
+    'zh-HK': '風速警報',
+    'zh-CN': '风速警报',
+  },
+  [AlertType.LEL]: {
+    'en-HK': 'Lel Alert',
+    'zh-HK': '可燃氣體警報',
+    'zh-CN': '可燃气体警报',
+  },
+  [AlertType.ILLUMINANCE]: {
+    'en-HK': 'Illuminance Alert',
+    'zh-HK': '光照警報',
+    'zh-CN': '光照警报',
   },
   [AlertType.OTHERS]: {
     'en-HK': 'Gas Alert',
@@ -152,9 +177,14 @@ export const MESSAGE_TO_READING_FIELD: Record<string, string> = {
   hcho: 'ch2o_reading',
   pm25: 'pm25_reading',
   pm2: 'pm25_reading',
+  pm10: 'pm10_reading',
+  h2c: 'h2c_reading',
   h2s: 'h2s_reading',
   ch4: 'ch4_reading',
+  windspeed: 'wind_speed_reading',
+  wind_speed: 'wind_speed_reading',
   lel: 'lel_reading',
+  illuminance: 'illuminance_reading',
 };
 
 /**
@@ -183,16 +213,18 @@ export function parseAlertMessages(messages: string | string[]): string[] {
 
 /**
  * Get AlertType from messages array
- * @param messages - Array of message types from ClickHouse
- * @returns AlertType enum value
+ * @param messages - message types from ClickHouse (e.g. parsed from "['pm25']")
+ * @returns AlertType enum value used in CIC alertType field
  */
-export function getAlertTypeFromMessages(messages: string[]): AlertType {
-  if (messages.length === 0) {
+export function getAlertType(messages: string | string[]): AlertType {
+  if (!messages?.length) {
     return AlertType.OTHERS;
   }
-  const firstMessage = messages[0].toLowerCase();
-  return MESSAGE_TO_ALERT_TYPE[firstMessage] || AlertType.OTHERS;
+  const firstMessage = Array.isArray(messages) ? messages[0]?.trim().toLowerCase() : messages?.trim().toLowerCase();
+  return MESSAGE_TO_ALERT_TYPE[firstMessage] ?? AlertType.OTHERS;
 }
+
+export const getAlertTypeFromMessages = getAlertType;
 
 /**
  * Get AlertMessage object for a given AlertType
