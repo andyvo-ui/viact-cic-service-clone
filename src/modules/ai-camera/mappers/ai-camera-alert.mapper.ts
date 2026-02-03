@@ -9,7 +9,7 @@ import {
 import {
   getAiMonitorCategory4SFromEngine,
   getAlertMessageFromEngine,
-  getAlertMessageIdFromEngine,
+  getAlertTypeCodeFromEngine,
 } from '../constants';
 import { CompanyService } from 'src/modules/company/services/company.service';
 import { McpAlertMessage } from 'src/modules/mcp/interfaces/mcp-alert-message.interface';
@@ -91,7 +91,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
     const siteId = detection.monitor?.company_code ?? '';
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
     const deviceSn = encodeDeviceSn(category4S, detection.monitor_id);
-    const alertType = detection.engine || 'unknown';
+    const alertType = getAlertTypeCodeFromEngine(detection.engine) || 'others';
 
     const alertMessage =
       getAlertMessageFromEngine(detection.engine) ||

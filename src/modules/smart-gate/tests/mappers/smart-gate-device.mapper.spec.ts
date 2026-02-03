@@ -3,8 +3,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { SmartGateDeviceMapper } from '../../mappers/smart-gate-device.mapper';
 import { CompanyService } from '../../../company/services/company.service';
 import { CicDeviceCategory } from '../../../mcp/enums/device-category.enum';
-import { DeviceStatus } from '../../enums/DeviceStatus';
 import { createMockSmartGateDevice } from '../helpers/mock-factories';
+import { ObjectMapping } from 'src/database/models/object-mapping.model';
 
 describe('SmartGateDeviceMapper', () => {
   let mapper: SmartGateDeviceMapper;
@@ -105,7 +105,7 @@ describe('SmartGateDeviceMapper', () => {
         object_mapping: {
           longitude: 114.2,
           latitude: 22.3,
-        } as any,
+        } as unknown as ObjectMapping,
       });
 
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({
