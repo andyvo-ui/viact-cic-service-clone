@@ -40,6 +40,7 @@ export interface SmartWatchEvent {
   worker_id: string | null;
   floor: number;
   alert_level: number | null;
+  online_status?: boolean | null;
 }
 
 

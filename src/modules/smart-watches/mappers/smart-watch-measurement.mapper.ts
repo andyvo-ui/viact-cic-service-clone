@@ -10,69 +10,45 @@ import {
 import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.util';
 
 /**
- * Field mapping from SmartWatchEvent to CMP metricType, unit, and dataType
+ * Field mapping from SmartWatchEvent to CMP metricType, unit, and dataType.
+ * Only metric types from smart-monitoring-device Measurement Metric spec (Key + Additional Fields).
  */
+interface FieldMappingConfig {
+  metricType: string;
+  unit: string;
+  dataType: 'number' | 'integer' | 'boolean' | 'object';
+  isAdditional?: boolean;
+  transformer?: (value: unknown) => unknown;
+}
+
 const SMART_WATCH_MEASUREMENT_FIELD_MAP: Record<
   string,
-  { metricType: string; unit: string; dataType: 'number' | 'integer' }
+  FieldMappingConfig
 > = {
-  heart_rate: { metricType: 'heart_rate', unit: 'bpm', dataType: 'number' },
-  temperature: { metricType: 'temperature', unit: 'Cel', dataType: 'number' },
-  blood_oxygen: { metricType: 'blood_oxygen', unit: '%', dataType: 'number' },
-  blood_pressure_systolic: {
-    metricType: 'blood_pressure_systolic',
-    unit: 'mmHg',
-    dataType: 'number',
-  },
-  blood_pressure_diastolic: {
-    metricType: 'blood_pressure_diastolic',
-    unit: 'mmHg',
-    dataType: 'number',
-  },
-  step_count: { metricType: 'step_count', unit: 'count', dataType: 'integer' },
-  calorie: { metricType: 'calorie', unit: 'kcal', dataType: 'number' },
-  distance_travel: {
-    metricType: 'distance_travel',
-    unit: 'm',
+  // Key Fields
+  heart_rate: { metricType: 'heartRate', unit: 'bpm, /min', dataType: 'number' },
+  temperature: {
+    metricType: 'bodyTemperature',
+    unit: 'Cel (°C)',
     dataType: 'number',
   },
   battery: { metricType: 'battery', unit: '%', dataType: 'number' },
-  fatigue: { metricType: 'fatigue', unit: '', dataType: 'number' },
+  // Additional Fields
+  systolic: {
+    metricType: 'systolic',
+    unit: 'mm[Hg]',
+    dataType: 'number',
+  },
+  diastolic: {
+    metricType: 'diastolic',
+    unit: 'mm[Hg]',
+    dataType: 'number',
+  },
 };
-
-const EXCLUDED_EXTRACTION_FIELDS = new Set([
-  'id',
-  'timestamp',
-  'sn',
-  'company_code',
-  'event',
-  'mode',
-  'rssi',
-  'on_body',
-  'watch_off',
-  'helmet_off',
-  'clock_in',
-  'health_abnormal',
-  'area_in',
-  'geo_fence',
-  'standstill',
-  'fall',
-  'sos',
-  'in_boundary',
-  'restricted_zones',
-  'safety_zones',
-  'standstill_est_time',
-  'location_id',
-  'worker_id',
-  'floor',
-  'alert_level',
-  'latitude',
-  'longitude', // Handled separately as composite location field
-]);
 
 @Injectable()
 export class SmartWatchMeasurementMapper {
-  constructor(private readonly companyService: CompanyService) {}
+  constructor(private readonly companyService: CompanyService) { }
 
   /**
    * Transform SmartWatchEvent array to CMP measurement request format
@@ -95,7 +71,7 @@ export class SmartWatchMeasurementMapper {
     return Object.entries(groupedByDevice).map(([_, deviceEvents]) => {
       const firstEvent = deviceEvents[0];
       const mapping = companyMapping[firstEvent.company_code];
-      return this.mapDeviceEventsToCmpMeasurement(deviceEvents, mapping);
+      return this.mapEventsToCmpMeasurement(deviceEvents, mapping);
     });
   }
 
@@ -126,7 +102,7 @@ export class SmartWatchMeasurementMapper {
     );
   }
 
-  private mapDeviceEventsToCmpMeasurement(
+  private mapEventsToCmpMeasurement(
     deviceEvents: SmartWatchEvent[],
     mapping?: { siteId: string; cicSiteId?: number },
   ): CmpMeasurementRequestDto {
@@ -153,28 +129,45 @@ export class SmartWatchMeasurementMapper {
     };
   }
 
+  /**
+   * Extract measurement metrics from a SmartWatchEvent.
+   * Only processes fields with explicit mappings in SMART_WATCH_MEASUREMENT_FIELD_MAP.
+   */
   private extractMeasurements(
     event: SmartWatchEvent,
     observedAt: string,
   ): CmpMeasurementMetricDto[] {
     const measurements: CmpMeasurementMetricDto[] = [];
+    const additionalMeasurements: CmpMeasurementMetricDto[] = [];
     const eventRecord = event as unknown as Record<string, unknown>;
 
     for (const [fieldName, value] of Object.entries(eventRecord)) {
-      if (
-        EXCLUDED_EXTRACTION_FIELDS.has(fieldName) ||
-        value === null ||
-        value === undefined
-      ) {
+      if (value === null || value === undefined) {
         continue;
       }
 
       const mapping = SMART_WATCH_MEASUREMENT_FIELD_MAP[fieldName];
-      if (mapping) {
-        const convertedValue =
-          mapping.dataType === 'integer'
-            ? Math.floor(Number(value))
-            : Number(value);
+      if (!mapping) {
+        continue;
+      }
+
+      const convertedValue = (mapping.transformer
+        ? mapping.transformer(value)
+        : this.convertValueByDataType(value, mapping.dataType)) as
+        | number
+        | string
+        | boolean
+        | object;
+
+      if (mapping.isAdditional) {
+        additionalMeasurements.push({
+          metricType: mapping.metricType,
+          dataType: mapping.dataType,
+          value: convertedValue,
+          unit: mapping.unit,
+          observedAt,
+        });
+      } else {
         measurements.push({
           metricType: mapping.metricType,
           dataType: mapping.dataType,
@@ -185,6 +178,7 @@ export class SmartWatchMeasurementMapper {
       }
     }
 
+    // Location is a Key Field; add composite from latitude/longitude
     if (
       event.latitude != null &&
       event.longitude != null &&
@@ -194,15 +188,42 @@ export class SmartWatchMeasurementMapper {
         metricType: 'location',
         dataType: 'object',
         value: {
-          longitude: event.longitude,
-          latitude: event.latitude,
+          longitude: String(event.longitude),
+          latitude: String(event.latitude),
         },
         unit: '{lat,long}',
         observedAt,
       });
     }
 
+    if (event.online_status != null && event.online_status != undefined) {
+      measurements.push({
+        metricType: 'onlineStatus',
+        dataType: 'boolean',
+        value: event.online_status,
+        unit: '-',
+        observedAt,
+      });
+    }
     return measurements;
+  }
+
+  private convertValueByDataType(
+    value: unknown,
+    dataType: 'number' | 'integer' | 'boolean' | 'object',
+  ): unknown {
+    switch (dataType) {
+      case 'number':
+        return Number(value);
+      case 'integer':
+        return Math.floor(Number(value));
+      case 'boolean':
+        return Boolean(value);
+      case 'object':
+        return typeof value === 'object' ? value : value;
+      default:
+        return value;
+    }
   }
 
   private encodeDeviceSn(deviceId: string): string {
