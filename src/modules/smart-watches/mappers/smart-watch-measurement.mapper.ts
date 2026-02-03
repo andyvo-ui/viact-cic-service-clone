@@ -21,12 +21,13 @@ interface FieldMappingConfig {
   transformer?: (value: unknown) => unknown;
 }
 
-const SMART_WATCH_MEASUREMENT_FIELD_MAP: Record<
-  string,
-  FieldMappingConfig
-> = {
+const SMART_WATCH_MEASUREMENT_FIELD_MAP: Record<string, FieldMappingConfig> = {
   // Key Fields
-  heart_rate: { metricType: 'heartRate', unit: 'bpm, /min', dataType: 'number' },
+  heart_rate: {
+    metricType: 'heartRate',
+    unit: 'bpm, /min',
+    dataType: 'number',
+  },
   temperature: {
     metricType: 'bodyTemperature',
     unit: 'Cel (°C)',
@@ -48,7 +49,7 @@ const SMART_WATCH_MEASUREMENT_FIELD_MAP: Record<
 
 @Injectable()
 export class SmartWatchMeasurementMapper {
-  constructor(private readonly companyService: CompanyService) { }
+  constructor(private readonly companyService: CompanyService) {}
 
   /**
    * Transform SmartWatchEvent array to CMP measurement request format
@@ -151,13 +152,11 @@ export class SmartWatchMeasurementMapper {
         continue;
       }
 
-      const convertedValue = (mapping.transformer
-        ? mapping.transformer(value)
-        : this.convertValueByDataType(value, mapping.dataType)) as
-        | number
-        | string
-        | boolean
-        | object;
+      const convertedValue = (
+        mapping.transformer
+          ? mapping.transformer(value)
+          : this.convertValueByDataType(value, mapping.dataType)
+      ) as number | string | boolean | object;
 
       if (mapping.isAdditional) {
         additionalMeasurements.push({

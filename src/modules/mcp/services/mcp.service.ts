@@ -19,7 +19,7 @@ export class McpService {
   constructor(
     private readonly cmpOAuthService: CmpOAuthService,
     private readonly mcpLogService: McpLogService,
-  ) { }
+  ) {}
 
   async pushAlerts<TSource>(
     source: TSource,
@@ -32,7 +32,7 @@ export class McpService {
     try {
       await this.cmpOAuthService.callApi('/api/v1/alerts', 'POST', alerts);
       await this.logDataGroupedBySite(
-        alerts.map(alert => ({ ...alert, deviceSn: alert.deviceSn || '' })),
+        alerts.map((alert) => ({ ...alert, deviceSn: alert.deviceSn || '' })),
         McpLogAction.CREATE,
         McpLogResource.ALERT,
       );

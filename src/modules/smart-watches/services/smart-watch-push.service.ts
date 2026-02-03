@@ -7,14 +7,18 @@ import { CmpOAuthService } from '../../mcp/services/cmp-oauth.service';
 import { SmartWatchAlertMapper } from '../mappers/smart-watch-alert.mapper';
 import { SmartWatchDeviceMapper } from '../mappers/smart-watch-device.mapper';
 import { SmartWatchMeasurementMapper } from '../mappers/smart-watch-measurement.mapper';
-import { SmartWatchEvent, SmartWatchEventAlert } from '../entities/smart-watch-event.interface';
+import {
+  SmartWatchEvent,
+  SmartWatchEventAlert,
+} from '../entities/smart-watch-event.interface';
 import { SmartWatch } from '../entities/smart_watch.entity';
 import { McpPushService } from 'src/common/services/mcp-push.service';
 
 @Injectable()
 export class SmartWatchPushService
   extends McpPushService
-  implements OnModuleInit {
+  implements OnModuleInit
+{
   private readonly logger = new Logger(SmartWatchPushService.name);
 
   constructor(
@@ -41,7 +45,9 @@ export class SmartWatchPushService
     content: Buffer;
   }): Promise<void> {
     try {
-      const content = JSON.parse(message.content.toString()) as SmartWatchEventAlert[];
+      const content = JSON.parse(
+        message.content.toString(),
+      ) as SmartWatchEventAlert[];
       if (!content.length) return;
 
       await this.mcpService.pushAlerts(content, this.alertMapper);
@@ -52,7 +58,8 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -74,7 +81,8 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertUpdate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertUpdate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -94,7 +102,8 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -114,7 +123,8 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceUpdate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceUpdate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -134,7 +144,8 @@ export class SmartWatchPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceDelete: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceDelete: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }

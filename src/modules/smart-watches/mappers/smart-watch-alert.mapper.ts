@@ -17,7 +17,7 @@ import { getAlertMessage } from '../constants/alert-message.constant';
 export class SmartWatchAlertMapper implements McpAlertMapper<
   SmartWatchEventAlert[] | SmartWatchEventAlert
 > {
-  constructor(private readonly companyService: CompanyService) { }
+  constructor(private readonly companyService: CompanyService) {}
 
   async toAlert(
     source: SmartWatchEventAlert[] | SmartWatchEventAlert,
@@ -51,7 +51,8 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
     event: SmartWatchEventAlert,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpAlert {
-    const alertType = SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE[event.event_types[0]];
+    const alertType =
+      SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE[event.event_types[0]];
     const alertMessage = getAlertMessage(alertType);
 
     const deviceSn = encodeDeviceSn(
@@ -72,7 +73,10 @@ export class SmartWatchAlertMapper implements McpAlertMapper<
         alertLevel: event.alert_level || 0,
         alertStatus: AlertStatus.UNPROCESSED,
         alertMessage,
-        alertTime: moment(event.trigger_time, 'YYYY-MM-DD HH:mm:ss').toISOString(),
+        alertTime: moment(
+          event.trigger_time,
+          'YYYY-MM-DD HH:mm:ss',
+        ).toISOString(),
       },
       additionalProperties: {
         latitude: event.latitude,

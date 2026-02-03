@@ -24,7 +24,7 @@ const EVENT_TYPE_TO_LOCK_STATE: Record<string, 'locked' | 'unlocked'> = {
 
 @Injectable()
 export class SmartLockMeasurementMapper {
-  constructor(private readonly companyService: CompanyService) { }
+  constructor(private readonly companyService: CompanyService) {}
 
   /**
    * Transform SmartLockEvent array to CMP measurement request format (lock-key category).
@@ -94,7 +94,8 @@ export class SmartLockMeasurementMapper {
     );
     const siteId = mapping?.siteId ?? latestEvent.company_code;
     const pushAt =
-      formatTimestampWithTimezone(latestEvent.datetime) ?? new Date().toISOString();
+      formatTimestampWithTimezone(latestEvent.datetime) ??
+      new Date().toISOString();
     const observedAt = pushAt;
 
     const measurements = this.extractMeasurements(latestEvent, observedAt);
@@ -109,7 +110,7 @@ export class SmartLockMeasurementMapper {
     };
   }
 
-  // CIC Lock Key's measurements types: 
+  // CIC Lock Key's measurements types:
   // - lockEvent
   // - battery
   // - onlineStatus

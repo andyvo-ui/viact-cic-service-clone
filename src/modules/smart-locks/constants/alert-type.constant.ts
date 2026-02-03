@@ -10,7 +10,7 @@ export const AlertType = {
   BACK_COVER_OPEN: 46,
   CARD_LOCK: 47, // card lock (no idea on this)
 
-  OTHERS: 999
+  OTHERS: 999,
 };
 
 /**

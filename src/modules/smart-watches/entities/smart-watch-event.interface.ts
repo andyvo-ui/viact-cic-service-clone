@@ -43,7 +43,6 @@ export interface SmartWatchEvent {
   online_status?: boolean | null;
 }
 
-
 /**
  * Smart Watch Event Interface
  * Represents a record from iot_raw_data.smart_watch_alert_events table
@@ -56,7 +55,7 @@ export interface SmartWatchEventAlert {
   alert_message?: string;
 
   // will include the event data
-  sn: string; 
+  sn: string;
   company_code: string;
   event: string | null;
   latitude: number | null;

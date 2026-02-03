@@ -60,4 +60,3 @@ export class AlertProcessing extends Model<AlertProcessing> {
   @Column
   declare updatedAt: Date;
 }
-

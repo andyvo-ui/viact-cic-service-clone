@@ -14,7 +14,7 @@ import { CompanyService } from '../../company/services/company.service';
 export class SmartWatchDeviceMapper implements McpDeviceMapper<
   SmartWatch[] | SmartWatch
 > {
-  constructor(private readonly companyService: CompanyService) { }
+  constructor(private readonly companyService: CompanyService) {}
 
   async toCreate(source: SmartWatch[] | SmartWatch): Promise<McpDevice[]> {
     const devices = Array.isArray(source) ? source : [source];
