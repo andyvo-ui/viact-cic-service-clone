@@ -1,3 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
@@ -17,7 +21,7 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
 
   beforeAll(async () => {
     const dbConfig = getTestDatabaseConfig();
-    
+
     // Debug: Log database config (without password)
     console.log('Test Database Config:', {
       host: dbConfig.host,
@@ -26,10 +30,7 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
       database: dbConfig.database,
       logging: dbConfig.logging,
     });
-    
-    // Enable SQL logging for debugging
-    const dbConfigWithLogging = { ...dbConfig, logging: true };
-    
+
     // Validate database config before running tests
     if (
       dbConfig.host === 'enter db host' ||
@@ -41,7 +42,7 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
         'Please set database environment variables (DATABASE_HOST, DATABASE_USERNAME, DATABASE_PASSWORD, DATABASE_SCHEMA) or update test/e2e/helpers/database.helper.ts',
       );
     }
-    
+
     // Create mock ConfigService that returns test database config
     // This will override the ConfigService used by DatabaseModule
     // For other configs, we'll use values from .env.development (already loaded by dotenv)
@@ -75,7 +76,8 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
               request: process.env.CLICKHOUSE_COMPRESSION_REQUEST === 'true',
               response: process.env.CLICKHOUSE_COMPRESSION_RESPONSE === 'true',
             },
-            application: process.env.CLICKHOUSE_APPLICATION || 'viact-cic-service',
+            application:
+              process.env.CLICKHOUSE_APPLICATION || 'viact-cic-service',
             logging: process.env.CLICKHOUSE_LOGGING === 'true',
           };
         }
@@ -114,7 +116,10 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
               exclusive: process.env.RABBITMQ_QUEUE_EXCLUSIVE === 'true',
               autoDelete: process.env.RABBITMQ_QUEUE_AUTO_DELETE === 'true',
               maxRetryCount: process.env.RABBITMQ_QUEUE_MAX_RETRY_COUNT
-                ? Number.parseInt(process.env.RABBITMQ_QUEUE_MAX_RETRY_COUNT, 10)
+                ? Number.parseInt(
+                    process.env.RABBITMQ_QUEUE_MAX_RETRY_COUNT,
+                    10,
+                  )
                 : 3,
               draftQueueSuffix:
                 process.env.RABBITMQ_QUEUE_DRAFT_SUFFIX || 'draft',
@@ -127,19 +132,24 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
             routingKey: {
               digitalizedTrackingSystem: {
                 alert_created:
-                  process.env.CIC_DIGITALIZED_TRACKING_ALERT_CREATED_ROUTING_KEY ||
+                  process.env
+                    .CIC_DIGITALIZED_TRACKING_ALERT_CREATED_ROUTING_KEY ||
                   'digitalized_tracking_system.alerts.created',
                 alert_updated:
-                  process.env.CIC_DIGITALIZED_TRACKING_ALERT_UPDATED_ROUTING_KEY ||
+                  process.env
+                    .CIC_DIGITALIZED_TRACKING_ALERT_UPDATED_ROUTING_KEY ||
                   'digitalized_tracking_system.alerts.updated',
                 software_created:
-                  process.env.CIC_DIGITALIZED_TRACKING_SOFTWARE_CREATED_ROUTING_KEY ||
+                  process.env
+                    .CIC_DIGITALIZED_TRACKING_SOFTWARE_CREATED_ROUTING_KEY ||
                   'digitalized_tracking_system.softwares.created',
                 software_updated:
-                  process.env.CIC_DIGITALIZED_TRACKING_SOFTWARE_UPDATED_ROUTING_KEY ||
+                  process.env
+                    .CIC_DIGITALIZED_TRACKING_SOFTWARE_UPDATED_ROUTING_KEY ||
                   'digitalized_tracking_system.softwares.updated',
                 software_deleted:
-                  process.env.CIC_DIGITALIZED_TRACKING_SOFTWARE_DELETED_ROUTING_KEY ||
+                  process.env
+                    .CIC_DIGITALIZED_TRACKING_SOFTWARE_DELETED_ROUTING_KEY ||
                   'digitalized_tracking_system.softwares.deleted',
               },
             },
@@ -148,7 +158,8 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
         // Handle nested RabbitMQ config keys
         if (key === 'rabbitmq.exchange.name')
           return process.env.RABBITMQ_EXCHANGE_NAME || 'cic_sp.exchange';
-        if (key === 'rabbitmq.prefix') return process.env.RABBITMQ_PREFIX || 'dev';
+        if (key === 'rabbitmq.prefix')
+          return process.env.RABBITMQ_PREFIX || 'dev';
         // Handle all routing key configs for different modules
         if (key.startsWith('rabbitmq.routingKey.')) {
           const moduleName = key.replace('rabbitmq.routingKey.', '');
@@ -226,7 +237,7 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
         return undefined;
       },
     } as ConfigService;
-    
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -237,7 +248,7 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    
+
     // Apply global pipes (same as main.ts)
     // This ensures query parameters are transformed correctly (string -> number)
     app.useGlobalPipes(
@@ -251,14 +262,14 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
         disableErrorMessages: false,
       }),
     );
-    
+
     // Apply global interceptors (same as main.ts)
     // This ensures response format matches production (with code field)
     app.useGlobalInterceptors(
       new LoggingInterceptor(),
       new TransformInterceptor(),
     );
-    
+
     await app.init();
   });
 
@@ -345,7 +356,7 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
           for (let i = 0; i < list.length - 1; i++) {
             const currentCreateTime = list[i].plantToolProperties?.createTime;
             const nextCreateTime = list[i + 1].plantToolProperties?.createTime;
-            
+
             if (currentCreateTime && nextCreateTime) {
               const current = new Date(currentCreateTime).getTime();
               const next = new Date(nextCreateTime).getTime();
@@ -409,7 +420,9 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
         // Error message can be a string or array, but should mention siteId or cicSiteId
         const msg = response.body.msg;
         if (Array.isArray(msg)) {
-          expect(msg.some((m: string) => m.toLowerCase().includes('siteid'))).toBe(true);
+          expect(
+            msg.some((m: string) => m.toLowerCase().includes('siteid')),
+          ).toBe(true);
         } else {
           expect(msg.toLowerCase()).toContain('siteid');
         }
@@ -684,4 +697,3 @@ describe('Software Pull APIs - Digitalised Tracking System (E2E)', () => {
     });
   });
 });
-

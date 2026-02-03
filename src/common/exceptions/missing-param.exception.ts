@@ -8,7 +8,10 @@ import { ResponseCode } from '../constants/response-code.constant';
  */
 export class MissingParamException extends BadRequestException {
   constructor(message?: string) {
-    super(message || 'Required parameters are missing. Please check if any parameters are missing.');
+    super(
+      message ||
+        'Required parameters are missing. Please check if any parameters are missing.',
+    );
   }
 
   /**
@@ -18,4 +21,3 @@ export class MissingParamException extends BadRequestException {
     return ResponseCode.MISSING_PARAMETERS;
   }
 }
-

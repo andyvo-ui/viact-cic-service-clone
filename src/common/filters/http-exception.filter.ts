@@ -9,7 +9,10 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { ThrottlerException } from '@nestjs/throttler';
-import { mapHttpStatusToResponseCode, ResponseCode } from '../constants/response-code.constant';
+import {
+  mapHttpStatusToResponseCode,
+  ResponseCode,
+} from '../constants/response-code.constant';
 import { RateLimitService } from '../services/rate-limit.service';
 import { InvalidParamException } from '../exceptions/invalid-param.exception';
 import { MissingParamException } from '../exceptions/missing-param.exception';
@@ -25,7 +28,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
 
-    const status =
+    const status: number =
       exception instanceof HttpException
         ? exception.getStatus()
         : HttpStatus.INTERNAL_SERVER_ERROR;
@@ -43,33 +46,42 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     // Determine response code based on exception type (CIC spec: Appendix K, Page 197)
     let code: number;
-    
+
     // Handle custom CIC exceptions first
     if (exception instanceof InvalidParamException) {
       code = ResponseCode.INVALID_PARAM; // 10001
     } else if (exception instanceof MissingParamException) {
       code = ResponseCode.MISSING_PARAMETERS; // 10002
-    } else if (exception instanceof BadRequestException && status === HttpStatus.BAD_REQUEST) {
+    } else if (
+      exception instanceof BadRequestException &&
+      status === 400 // HttpStatus.BAD_REQUEST = 400
+    ) {
       // Check if this is a ValidationPipe error (validation errors)
       // ValidationPipe throws BadRequestException with array of validation errors
       const messageObj = exception.getResponse();
-      
+
       // Helper function to check if message indicates missing parameters
       const isMissingParamError = (msg: string | string[]): boolean => {
-        const msgStr = Array.isArray(msg) ? msg.join(' ').toLowerCase() : msg.toLowerCase();
+        const msgStr = Array.isArray(msg)
+          ? msg.join(' ').toLowerCase()
+          : msg.toLowerCase();
         // Check for explicit missing/required keywords
-        if (msgStr.includes('missing') || 
-            msgStr.includes('required') || 
-            msgStr.includes('should not be empty') ||
-            msgStr.includes('must not be empty')) {
+        if (
+          msgStr.includes('missing') ||
+          msgStr.includes('required') ||
+          msgStr.includes('should not be empty') ||
+          msgStr.includes('must not be empty')
+        ) {
           return true;
         }
         // Check for ValidateIf scenario: when both siteId and cicSiteId are missing
         // ValidationPipe throws errors like "siteId must be a string" and "cicSiteId must be a number"
         // If both are present in the error messages, it's likely a missing params scenario
         if (Array.isArray(msg)) {
-          const hasSiteId = msg.some(m => m.toLowerCase().includes('siteid'));
-          const hasCicSiteId = msg.some(m => m.toLowerCase().includes('cicsiteid'));
+          const hasSiteId = msg.some((m) => m.toLowerCase().includes('siteid'));
+          const hasCicSiteId = msg.some((m) =>
+            m.toLowerCase().includes('cicsiteid'),
+          );
           // If both siteId and cicSiteId validation errors exist, it's missing params
           if (hasSiteId && hasCicSiteId) {
             return true;
@@ -77,7 +89,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         }
         return false;
       };
-      
+
       if (
         typeof messageObj === 'object' &&
         messageObj !== null &&

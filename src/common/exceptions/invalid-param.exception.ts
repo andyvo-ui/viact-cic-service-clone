@@ -8,7 +8,10 @@ import { ResponseCode } from '../constants/response-code.constant';
  */
 export class InvalidParamException extends BadRequestException {
   constructor(message?: string) {
-    super(message || 'The request contains illegal parameters. Please check and try again.');
+    super(
+      message ||
+        'The request contains illegal parameters. Please check and try again.',
+    );
   }
 
   /**
@@ -18,4 +21,3 @@ export class InvalidParamException extends BadRequestException {
     return ResponseCode.INVALID_PARAM;
   }
 }
-

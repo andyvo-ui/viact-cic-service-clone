@@ -1,8 +1,11 @@
-import { ISmartGateDevice } from '../../entities/smart-gate-device.entity';
+import {
+  ISmartGateDevice,
+  SmartGateDevice,
+} from '../../entities/smart-gate-device.entity';
 import { ISmartGateEventLog } from '../../entities/smart-gate-event-log.entity';
 import { DeviceStatus } from '../../enums/DeviceStatus';
 import { InOutType } from '../../enums/InOutType';
-import { SmartGateDevice } from '../../entities/smart-gate-device.entity';
+import { ObjectMapping } from '../../../objects-mapping/models/object_mapping.model';
 
 /**
  * Factory to create mock SmartGateDevice entities
@@ -22,7 +25,7 @@ export function createMockSmartGateDevice(
     object_mapping: {
       longitude: 114.1694,
       latitude: 22.3193,
-    } as any,
+    } as ObjectMapping,
     ...overrides,
   } as ISmartGateDevice;
 }

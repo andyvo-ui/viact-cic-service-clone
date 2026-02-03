@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { SmartGateDeviceMapper } from '../../mappers/smart-gate-device.mapper';
 import { CompanyService } from '../../../company/services/company.service';

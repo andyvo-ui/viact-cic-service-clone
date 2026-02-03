@@ -1,6 +1,5 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { UmsAuthGuard } from '../../../src/modules/auth/guards/ums-auth.guard';
 
 /**
  * Mock Auth Guard that bypasses authentication for E2E tests
@@ -10,7 +9,7 @@ import { UmsAuthGuard } from '../../../src/modules/auth/guards/ums-auth.guard';
 export class MockAuthGuard implements CanActivate {
   constructor(private reflector?: Reflector) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  canActivate(_context: ExecutionContext): boolean {
     // Bypass authentication - always allow
     return true;
   }
@@ -25,4 +24,3 @@ export class MockAuthGuard implements CanActivate {
  * ```
  */
 export { MockAuthGuard as MockUmsAuthGuard };
-

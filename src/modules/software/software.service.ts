@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CicSoftwareCategory } from '../mcp/enums/software-category.enum';
 import { McpSoftware } from '../mcp/interfaces/mcp-software.interface';
 import { QuerySoftwareDto } from './dto/query-software.dto';

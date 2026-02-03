@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from '../../../src/app.module';
 import { UmsAuthGuard } from '../../../src/modules/auth/guards/ums-auth.guard';
 import { MockAuthGuard } from './auth.helper';
@@ -25,9 +25,7 @@ export async function createTestApp(): Promise<INestApplication> {
 /**
  * Make authenticated request (with mock auth, always succeeds)
  */
-export function makeRequest(
-  app: INestApplication,
-): request.SuperTest<request.Test> {
+export function makeRequest(app: INestApplication): ReturnType<typeof request> {
   return request(app.getHttpServer());
 }
 
@@ -37,7 +35,8 @@ export function makeRequest(
  */
 export function makeAuthenticatedRequest(
   app: INestApplication,
-): request.SuperTest<request.Test> {
+): ReturnType<typeof request> {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
   return request(app.getHttpServer()).set(
     'authorization',
     'Bearer mock-test-token',
@@ -50,4 +49,3 @@ export function makeAuthenticatedRequest(
 export async function closeTestApp(app: INestApplication): Promise<void> {
   await app.close();
 }
-

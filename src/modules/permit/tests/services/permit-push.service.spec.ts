@@ -1,68 +1,34 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import { PermitPushService } from './permit-push.service';
-import { McpService } from '../../mcp/services/mcp.service';
-import { PermitSoftwareMapper } from '../mappers/permit-software.mapper';
-import { PermitAlertMapper } from '../mappers/permit-alert.mapper';
-import { PermitLogTypes, PermitStatus } from '../interface';
+import { PermitPushService } from '../../services/permit-push.service';
+import { McpService } from '../../../mcp/services/mcp.service';
+import { PermitSoftwareMapper } from '../../mappers/permit-software.mapper';
+import { PermitAlertMapper } from '../../mappers/permit-alert.mapper';
+import { PermitLogTypes } from '../../interface';
+import {
+  createMockPermitLog,
+} from '../helpers/mock-factories';
+import {
+  createMockMessageQueueService,
+  createMockConfigService,
+  createMockMcpService,
+  createMockAlertMapper,
+  createMockSoftwareMapper,
+} from '../helpers/mock-services';
 
-describe('PermitPushService - handleAlertCreate', () => {
+describe('PermitPushService', () => {
   let service: PermitPushService;
-  let mcpService: McpService;
-  let alertMapper: PermitAlertMapper;
+  let mcpService: ReturnType<typeof createMockMcpService>;
+  let alertMapper: ReturnType<typeof createMockAlertMapper>;
 
-  const mockPermitLog = {
-    id: 'log-123',
-    permit_id: 456,
-    type: PermitLogTypes.EXPIRED,
-    log: {},
-    created_by_id: 'user-1',
-    created_by_email: 'test@example.com',
-    created_by_name: 'Test User',
-    timestamps: 1706400000,
-    permit: {
-      id: 456,
-      pId: 'PERMIT-001',
-      company_code: 'SITE-123',
-      valid_start_time: new Date('2024-01-01'),
-      valid_end_time: new Date('2024-01-27'),
-      status: PermitStatus.EXPIRED,
-      name: 'Test Permit',
-      address: '123 Test St',
-      created_at: new Date('2024-01-01'),
-      updated_at: new Date('2024-01-27'),
-    },
-  };
+  const mockMessageQueueService = createMockMessageQueueService();
+  const mockConfigService = createMockConfigService();
 
   beforeEach(async () => {
-    const mockMcpService = {
-      pushAlerts: jest.fn().mockResolvedValue(undefined),
-    };
-
-    const mockAlertMapper = {
-      toAlert: jest.fn(),
-    };
-
-    const mockMessageQueueService = {
-      subscribe: jest.fn(),
-      getQueueName: jest.fn((key: string) => `test.${key}`),
-    };
-
-    const mockConfigService = {
-      get: jest.fn((key: string) => {
-        if (key === 'rabbitmq.routingKey.permit') {
-          return {
-            alert_created: 'permit.alerts.created',
-            alert_updated: 'permit.alerts.updated',
-            software_created: 'permit.softwares.created',
-            software_updated: 'permit.softwares.updated',
-            software_deleted: 'permit.softwares.deleted',
-          };
-        }
-        return undefined;
-      }),
-    };
+    const mockMcpService = createMockMcpService();
+    const mockAlertMapper = createMockAlertMapper();
+    const mockSoftwareMapper = createMockSoftwareMapper();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -73,7 +39,7 @@ describe('PermitPushService - handleAlertCreate', () => {
         },
         {
           provide: PermitSoftwareMapper,
-          useValue: {},
+          useValue: mockSoftwareMapper,
         },
         {
           provide: PermitAlertMapper,
@@ -95,8 +61,13 @@ describe('PermitPushService - handleAlertCreate', () => {
     alertMapper = module.get(PermitAlertMapper);
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   describe('handleAlertCreate', () => {
     it('should process single PermitLog and call pushAlerts', async () => {
+      const mockPermitLog = createMockPermitLog();
       const message = {
         content: Buffer.from(JSON.stringify([mockPermitLog])),
       };
@@ -117,7 +88,11 @@ describe('PermitPushService - handleAlertCreate', () => {
     });
 
     it('should process multiple PermitLogs', async () => {
-      const logs = [mockPermitLog, { ...mockPermitLog, id: 'log-456' }];
+      const mockPermitLog = createMockPermitLog();
+      const logs = [
+        mockPermitLog,
+        createMockPermitLog({ id: 'log-456' }),
+      ];
       const message = {
         content: Buffer.from(JSON.stringify(logs)),
       };
@@ -144,6 +119,7 @@ describe('PermitPushService - handleAlertCreate', () => {
     });
 
     it('should log success with permit IDs', async () => {
+      const mockPermitLog = createMockPermitLog();
       const logSpy = jest.spyOn(service['logger'], 'log');
       const message = {
         content: Buffer.from(JSON.stringify([mockPermitLog])),
@@ -172,6 +148,7 @@ describe('PermitPushService - handleAlertCreate', () => {
     });
 
     it('should throw error and log on pushAlerts failure', async () => {
+      const mockPermitLog = createMockPermitLog();
       const errorSpy = jest.spyOn(service['logger'], 'error');
       const testError = new Error('MCP API error');
       (mcpService.pushAlerts as jest.Mock).mockRejectedValueOnce(testError);
@@ -190,3 +167,4 @@ describe('PermitPushService - handleAlertCreate', () => {
     });
   });
 });
+
