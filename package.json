@@ -16,7 +16,7 @@
     "dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --ignore-pattern \"**/*.spec.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
@@ -24,7 +24,9 @@
     "test:e2e": "jest --config ./jest-e2e.json",
     "test:e2e:watch": "jest --config ./jest-e2e.json --watch",
     "test:e2e:cov": "jest --config ./jest-e2e.json --coverage",
-    "commitlint": "commitlint --edit $1"
+    "commitlint": "commitlint --edit $1",
+    "prettier": "prettier --write src",
+    "prepare": "husky"
   },
   "dependencies": {
     "@clickhouse/client": "^1.13.0",

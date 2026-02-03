@@ -220,7 +220,9 @@ export function getAlertType(messages: string | string[]): AlertType {
   if (!messages?.length) {
     return AlertType.OTHERS;
   }
-  const firstMessage = Array.isArray(messages) ? messages[0]?.trim().toLowerCase() : messages?.trim().toLowerCase();
+  const firstMessage = Array.isArray(messages)
+    ? messages[0]?.trim().toLowerCase()
+    : messages?.trim().toLowerCase();
   return MESSAGE_TO_ALERT_TYPE[firstMessage] ?? AlertType.OTHERS;
 }
 

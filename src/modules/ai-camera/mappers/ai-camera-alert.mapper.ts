@@ -9,7 +9,7 @@ import {
 import {
   getAiMonitorCategory4SFromEngine,
   getAlertMessageFromEngine,
-  getAlertMessageIdFromEngine,
+  getAlertTypeCodeFromEngine,
 } from '../constants';
 import { CompanyService } from 'src/modules/company/services/company.service';
 import { McpAlertMessage } from 'src/modules/mcp/interfaces/mcp-alert-message.interface';
@@ -20,15 +20,12 @@ import moment from 'moment-timezone';
 export class AiCameraAlertMapper implements McpAlertMapper<
   Detection[] | Detection
 > {
-  constructor(private readonly companyService: CompanyService) { }
+  constructor(private readonly companyService: CompanyService) {}
 
   async toAlert(source: Detection[] | Detection): Promise<McpAlert[]> {
     const detections = Array.isArray(source) ? source : [source];
     const companyCodes = detections
-      .map(
-        (eventLog) =>
-          eventLog.monitor?.company_code,
-      )
+      .map((eventLog) => eventLog.monitor?.company_code)
       .filter((companyCode) => companyCode !== undefined);
     const companyMapping =
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
@@ -44,10 +41,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
   ): Promise<McpAlertMedia[]> {
     const detections = Array.isArray(source) ? source : [source];
     const companyCodes = detections
-      .map(
-        (eventLog) =>
-          eventLog.monitor?.company_code,
-      )
+      .map((eventLog) => eventLog.monitor?.company_code)
       .filter((companyCode) => companyCode !== undefined);
     const companyMapping =
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
@@ -58,9 +52,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
       .filter((detection) => Boolean(detection.video_url))
       .map((detection) => {
         const category4S = getAiMonitorCategory4SFromEngine(detection.engine);
-        const siteId =
-          detection.monitor?.company_code ||
-          '';
+        const siteId = detection.monitor?.company_code || '';
         const deviceSn = encodeDeviceSn(category4S, detection.monitor_id);
 
         return {
@@ -80,10 +72,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
   ): Promise<McpAlertUpdate[]> {
     const detections = Array.isArray(source) ? source : [source];
     const companyCodes = detections
-      .map(
-        (eventLog) =>
-          eventLog.monitor?.company_code,
-      )
+      .map((eventLog) => eventLog.monitor?.company_code)
       .filter((companyCode) => companyCode !== undefined);
     const companyMapping =
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
@@ -99,12 +88,10 @@ export class AiCameraAlertMapper implements McpAlertMapper<
     companyMapping: { [key: string]: { siteId: string; cicSiteId?: number } },
   ): McpAlert {
     const category4S = getAiMonitorCategory4SFromEngine(detection.engine);
-    const siteId =
-      detection.monitor?.company_code ??
-      '';
+    const siteId = detection.monitor?.company_code ?? '';
     const cicSiteId = companyMapping[siteId]?.cicSiteId;
     const deviceSn = encodeDeviceSn(category4S, detection.monitor_id);
-    const alertType = detection.engine || 'unknown';
+    const alertType = getAlertTypeCodeFromEngine(detection.engine) || 'others';
 
     const alertMessage =
       getAlertMessageFromEngine(detection.engine) ||

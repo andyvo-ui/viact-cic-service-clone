@@ -98,7 +98,9 @@ describe('SmartLockAlertMapper', () => {
       expect(result[0].additionalProperties?.speed).toBe(0);
       expect(result[0].additionalProperties?.mileage).toBe(100);
       expect(result[0].additionalProperties?.cells).toBe('cell-1');
-      expect(result[0].additionalProperties?.description).toBe('Some description');
+      expect(result[0].additionalProperties?.description).toBe(
+        'Some description',
+      );
       expect(result[0].additionalProperties?.fileIndex).toBe('file-1');
     });
 
@@ -122,7 +124,10 @@ describe('SmartLockAlertMapper', () => {
   });
 
   describe('toAlert - all alarm types', () => {
-    const alarmTypeCases: Array<{ alarm_type: number; expectedAlertType: string }> = [
+    const alarmTypeCases: Array<{
+      alarm_type: number;
+      expectedAlertType: string;
+    }> = [
       { alarm_type: 40, expectedAlertType: 'lock-damaged' },
       { alarm_type: 41, expectedAlertType: 'motor-abnormality' },
       { alarm_type: 42, expectedAlertType: 'unlock-for-long-time' },
@@ -151,7 +156,9 @@ describe('SmartLockAlertMapper', () => {
         expect(result[0].alertProperties.alertMessage['zh-CN']).toBe(
           expectedMessage['zh-CN'],
         );
-        expect(result[0].alertProperties.alertMessage['en-HK'].length).toBeGreaterThan(0);
+        expect(
+          result[0].alertProperties.alertMessage['en-HK'].length,
+        ).toBeGreaterThan(0);
       });
     });
 
@@ -181,20 +188,30 @@ describe('SmartLockAlertMapper', () => {
     it('should map null alarm_type to "others" with default message', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const event = { ...baseEvent, alarm_type: null } as unknown as SmartLockAlertEvent;
+      const event = {
+        ...baseEvent,
+        alarm_type: null,
+      } as unknown as SmartLockAlertEvent;
       const result = await mapper.toAlert(event);
 
-      expect(result[0].alertProperties.alertType).toBe(String(AlertType.OTHERS));
+      expect(result[0].alertProperties.alertType).toBe(
+        String(AlertType.OTHERS),
+      );
       expect(result[0].alertProperties.alertMessage['en-HK']).toBe('Others');
     });
 
     it('should map undefined alarm_type to "others" with default message', async () => {
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({});
 
-      const event = { ...baseEvent, alarm_type: undefined } as unknown as SmartLockAlertEvent;
+      const event = {
+        ...baseEvent,
+        alarm_type: undefined,
+      } as unknown as SmartLockAlertEvent;
       const result = await mapper.toAlert(event);
 
-      expect(result[0].alertProperties.alertType).toBe(String(AlertType.OTHERS));
+      expect(result[0].alertProperties.alertType).toBe(
+        String(AlertType.OTHERS),
+      );
       expect(result[0].alertProperties.alertMessage['en-HK']).toBe('Others');
     });
 
@@ -210,7 +227,9 @@ describe('SmartLockAlertMapper', () => {
       expect(result).toHaveLength(1);
       expect(result[0].alertProperties.alertTime).toBeDefined();
       // moment() with invalid input may yield string, undefined, or object; document current behavior
-      expect(['string', 'undefined', 'object']).toContain(typeof result[0].alertProperties.alertTime);
+      expect(['string', 'undefined', 'object']).toContain(
+        typeof result[0].alertProperties.alertTime,
+      );
     });
 
     it('should throw BadRequestException when asset_id is empty', async () => {

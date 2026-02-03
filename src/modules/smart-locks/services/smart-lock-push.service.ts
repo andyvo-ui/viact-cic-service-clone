@@ -15,7 +15,8 @@ import { McpPushService } from 'src/common/services/mcp-push.service';
 @Injectable()
 export class SmartLockPushService
   extends McpPushService
-  implements OnModuleInit {
+  implements OnModuleInit
+{
   private readonly logger = new Logger(SmartLockPushService.name);
 
   constructor(
@@ -54,7 +55,8 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -76,7 +78,8 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertUpdate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertUpdate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -98,7 +101,8 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -120,7 +124,8 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceUpdate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceUpdate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -142,7 +147,8 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceDelete: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceDelete: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
     }
@@ -171,7 +177,8 @@ export class SmartLockPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleMeasurementCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleMeasurementCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
       throw error;

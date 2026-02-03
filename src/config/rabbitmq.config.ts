@@ -164,11 +164,9 @@ export default registerAs('rabbitmq', () => ({
         process.env.CIC_MEWP_DEVICE_DELETED_ROUTING_KEY ||
         'mewp.devices.deleted',
       alert_created:
-        process.env.CIC_MEWP_ALERT_CREATED_ROUTING_KEY ||
-        'mewp.alerts.created',
+        process.env.CIC_MEWP_ALERT_CREATED_ROUTING_KEY || 'mewp.alerts.created',
       alert_updated:
-        process.env.CIC_MEWP_ALERT_UPDATED_ROUTING_KEY ||
-        'mewp.alerts.updated',
+        process.env.CIC_MEWP_ALERT_UPDATED_ROUTING_KEY || 'mewp.alerts.updated',
     },
     digitalizedTrackingSystem: {
       alert_created:

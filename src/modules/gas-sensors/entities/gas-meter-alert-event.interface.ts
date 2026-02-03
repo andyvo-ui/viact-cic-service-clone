@@ -33,7 +33,7 @@ export interface GasMeterAlertEvent {
   break_rule_value: number | null;
   level: string;
   source: string;
-  alert_rules?: { fact: string, operator: string, value: number }[];
+  alert_rules?: { fact: string; operator: string; value: number }[];
 }
 
 /**

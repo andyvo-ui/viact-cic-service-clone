@@ -65,26 +65,23 @@ export class GasSensorPullService implements DeviceFetchService {
       });
 
     // Transform GasSensor entities to GasDeviceWithMapping format
-    const devicesWithMapping: GasDeviceWithMapping[] = records.map(
-      (record) => {
-        const device = record.toJSON ? record.toJSON() : record;
-        const objectMapping = device.object_mapping;
-        return {
-          device_id: device.device_id,
-          company_code: device.company_code,
-          alias: device.alias,
-          name: device.name,
-          created_at: device.created_at,
-          updated_at: device.updated_at,
-          longitude: objectMapping?.longitude ?? null,
-          latitude: objectMapping?.latitude ?? null,
-        };
-      },
-    );
+    const devicesWithMapping: GasDeviceWithMapping[] = records.map((record) => {
+      const device = record.toJSON ? record.toJSON() : record;
+      const objectMapping = device.object_mapping;
+      return {
+        device_id: device.device_id,
+        company_code: device.company_code,
+        alias: device.alias,
+        name: device.name,
+        created_at: device.created_at,
+        updated_at: device.updated_at,
+        longitude: objectMapping?.longitude ?? null,
+        latitude: objectMapping?.latitude ?? null,
+      };
+    });
 
-    const list: McpDevice[] = await this.deviceMapper.toCreate(
-      devicesWithMapping,
-    );
+    const list: McpDevice[] =
+      await this.deviceMapper.toCreate(devicesWithMapping);
 
     return {
       list,

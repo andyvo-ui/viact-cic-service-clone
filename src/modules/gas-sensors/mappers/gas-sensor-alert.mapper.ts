@@ -16,11 +16,15 @@ import { CompanyService } from '../../company/services/company.service';
 import { AlertStatus } from '../../mcp/enums/alert-status.enum';
 import { ClickHouseService } from '../../clickhouse/clickhouse.service';
 import moment from 'moment-timezone';
-import { getAlertMessage, getAlertType } from '../constants/alert-type.constant';
+import {
+  getAlertMessage,
+  getAlertType,
+} from '../constants/alert-type.constant';
 
 @Injectable()
-export class GasSensorAlertMapper
-  implements McpAlertMapper<GasMeterAlertEvent[] | GasMeterAlertEvent> {
+export class GasSensorAlertMapper implements McpAlertMapper<
+  GasMeterAlertEvent[] | GasMeterAlertEvent
+> {
   private readonly logger = new Logger(GasSensorAlertMapper.name);
   private readonly tableName: string;
 
@@ -80,7 +84,7 @@ export class GasSensorAlertMapper
   private async fetchAlertEventsWithDeviceInfo(
     alertEvents: GasMeterAlertEvent[],
   ): Promise<GasMeterAlertEventWithDevice[]> {
-    const eventIds = alertEvents.map((alert) => alert.event_id)
+    const eventIds = alertEvents.map((alert) => alert.event_id);
 
     const events = await this.queryClickHouseForEvents(eventIds);
     const eventMap = this.createEventMap(events);
@@ -111,9 +115,7 @@ export class GasSensorAlertMapper
     return await this.clickhouseService.query<GasMeterEvent>(query, params);
   }
 
-  private createEventMap(
-    events: GasMeterEvent[],
-  ): Map<string, GasMeterEvent> {
+  private createEventMap(events: GasMeterEvent[]): Map<string, GasMeterEvent> {
     const eventMap = new Map<string, GasMeterEvent>();
     for (const event of events) {
       eventMap.set(event.id, event);
@@ -167,8 +169,13 @@ export class GasSensorAlertMapper
         longitude: alertEvent.longitude ?? null,
         latitude: alertEvent.latitude ?? null,
         description: alertEvent.source || null,
-        thresholdMax: alertEvent.alert_rules?.find(rule => rule.operator === 'greaterThan')?.value ?? null,
-        thresholdMin: alertEvent.alert_rules?.find(rule => rule.operator === 'lessThan')?.value ?? null,
+        thresholdMax:
+          alertEvent.alert_rules?.find(
+            (rule) => rule.operator === 'greaterThan',
+          )?.value ?? null,
+        thresholdMin:
+          alertEvent.alert_rules?.find((rule) => rule.operator === 'lessThan')
+            ?.value ?? null,
       },
     };
   }
