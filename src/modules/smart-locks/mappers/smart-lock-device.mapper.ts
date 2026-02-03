@@ -19,7 +19,7 @@ import { CompanyService } from '../../company/services/company.service';
 export class SmartLockDeviceMapper implements McpDeviceMapper<
   SmartLockDeviceInfo[] | SmartLockDeviceInfo
 > {
-  constructor(private readonly companyService: CompanyService) { }
+  constructor(private readonly companyService: CompanyService) {}
   async toCreate(
     source: SmartLockDeviceInfo[] | SmartLockDeviceInfo,
   ): Promise<McpDevice[]> {

@@ -12,7 +12,7 @@ import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.uti
 
 @Injectable()
 export class GasSensorMeasurementMapper {
-  constructor(private readonly companyService: CompanyService) { }
+  constructor(private readonly companyService: CompanyService) {}
 
   /**
    * Transform GasMeterEvent array to CMP measurement request format
@@ -40,10 +40,7 @@ export class GasSensorMeasurementMapper {
       const firstEvent = deviceEvents[0];
       const mapping = companyMapping[firstEvent.company_code];
 
-      return this.mapEventToCmpMeasurements(
-        deviceEvents,
-        mapping,
-      );
+      return this.mapEventToCmpMeasurements(deviceEvents, mapping);
     });
   }
 
@@ -97,9 +94,7 @@ export class GasSensorMeasurementMapper {
 
     const deviceSn = this.encodeDeviceSn(latestEvent.sn);
     const siteId = mapping?.siteId || latestEvent.company_code;
-    const pushAt = formatTimestampWithTimezone(
-      latestEvent.date_last_seen_utc,
-    )!;
+    const pushAt = formatTimestampWithTimezone(latestEvent.date_last_seen_utc)!;
     const observedAt = pushAt; // Use same timestamp for observedAt
 
     // Extract all measurements from the latest event
@@ -137,9 +132,11 @@ export class GasSensorMeasurementMapper {
 
       // Only process fields with explicit mappings in CMP_MEASUREMENT_FIELD_MAP
       if (mapping) {
-        const transformedValue = mapping.transformer
-          ? mapping.transformer(value, event)
-          : this.convertValueByDataType(value, mapping.dataType);
+        const transformedValue = (
+          mapping.transformer
+            ? mapping.transformer(value, event)
+            : this.convertValueByDataType(value, mapping.dataType)
+        ) as string | number | boolean;
 
         if (mapping.isAdditional) {
           additionalMeasurements.push({

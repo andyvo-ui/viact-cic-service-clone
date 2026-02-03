@@ -26,10 +26,7 @@ export interface FieldMappingConfig {
  * Mapping from gas_meter_events field to CMP metricType, unit, and dataType
  * Add new fields here to support them automatically
  */
-export const CMP_MEASUREMENT_FIELD_MAP: Record<
-  string,
-  FieldMappingConfig
-> = {
+export const CMP_MEASUREMENT_FIELD_MAP: Record<string, FieldMappingConfig> = {
   h2s_reading: {
     metricType: 'h2s',
     unit: 'ppm',
@@ -99,4 +96,3 @@ export const CMP_MEASUREMENT_FIELD_MAP: Record<
     transformer: (value: number) => Number(value) === 0,
   },
 };
-

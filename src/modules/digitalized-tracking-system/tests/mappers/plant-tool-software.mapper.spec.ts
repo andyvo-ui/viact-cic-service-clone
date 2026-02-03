@@ -24,7 +24,6 @@ describe('PlantToolSoftwareMapper', () => {
   let inventoryCertificateRepository: jest.Mocked<typeof InventoryCertificate>;
   let companyService: jest.Mocked<CompanyService>;
 
-
   beforeEach(async () => {
     const mockObjectMappingRepository = {
       findAll: jest.fn(),
@@ -212,8 +211,8 @@ describe('PlantToolSoftwareMapper', () => {
 
     it('should use inventory location if objectMapping not available', async () => {
       const mockInventory = createMockInventory({
-        longitude: 114.2000,
-        latitude: 22.3000,
+        longitude: 114.2,
+        latitude: 22.3,
       });
 
       objectMappingRepository.findAll.mockResolvedValue([]);
@@ -224,8 +223,8 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.longitude).toBe(114.2000);
-      expect(result[0].softwareProperties.latitude).toBe(22.3000);
+      expect(result[0].softwareProperties.longitude).toBe(114.2);
+      expect(result[0].softwareProperties.latitude).toBe(22.3);
     });
 
     it('should build locationDesc from objectMapping parent_type', async () => {
@@ -321,7 +320,9 @@ describe('PlantToolSoftwareMapper', () => {
       ];
 
       objectMappingRepository.findAll.mockResolvedValue([]);
-      inventoryCertificateRepository.findAll.mockResolvedValue(mockCertificates);
+      inventoryCertificateRepository.findAll.mockResolvedValue(
+        mockCertificates,
+      );
       companyService.findAndMapCompanyCodeWithCicSiteId.mockResolvedValue({
         XPC: { siteId: 'XPC' },
       });
@@ -395,8 +396,12 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.certificateStartDate).toBe('2024-01-01');
-      expect(result[0].softwareProperties.certificateEndDate).toBe('2025-12-31');
+      expect(result[0].softwareProperties.certificateStartDate).toBe(
+        '2024-01-01',
+      );
+      expect(result[0].softwareProperties.certificateEndDate).toBe(
+        '2025-12-31',
+      );
     });
 
     it('should default dates to 1970-01-01 if null', async () => {
@@ -413,8 +418,12 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.certificateStartDate).toBe('1970-01-01');
-      expect(result[0].softwareProperties.certificateEndDate).toBe('1970-01-01');
+      expect(result[0].softwareProperties.certificateStartDate).toBe(
+        '1970-01-01',
+      );
+      expect(result[0].softwareProperties.certificateEndDate).toBe(
+        '1970-01-01',
+      );
     });
   });
 
@@ -593,8 +602,12 @@ describe('PlantToolSoftwareMapper', () => {
 
       const result = await mapper.toCreate(mockInventory);
 
-      expect(result[0].softwareProperties.certificateStartDate).toBe('1970-01-01');
-      expect(result[0].softwareProperties.certificateEndDate).toBe('1970-01-01');
+      expect(result[0].softwareProperties.certificateStartDate).toBe(
+        '1970-01-01',
+      );
+      expect(result[0].softwareProperties.certificateEndDate).toBe(
+        '1970-01-01',
+      );
       expect(result[0].softwareProperties.certificateStatus).toBe(0); // Normal
     });
 
@@ -674,4 +687,3 @@ describe('PlantToolSoftwareMapper', () => {
     });
   });
 });
-

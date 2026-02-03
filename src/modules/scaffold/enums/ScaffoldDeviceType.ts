@@ -12,4 +12,3 @@ export enum ScaffoldDeviceType {
   QI_ZAI = 2, // 七仔
   DIAO_SHENG = 3, // 吊繩
 }
-

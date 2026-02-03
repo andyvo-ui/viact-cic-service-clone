@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-declaration-merging */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
@@ -100,7 +101,10 @@ export class AlertUpdateRequestDto {
   @ApiProperty({
     description: '4S device/software category',
     example: 'smart-monitoring-device',
-    enum: [...Object.values(CicDeviceCategory), ...Object.values(CicSoftwareCategory)],
+    enum: [
+      ...Object.values(CicDeviceCategory),
+      ...Object.values(CicSoftwareCategory),
+    ],
   })
   @IsString()
   @IsNotEmpty()
@@ -186,4 +190,3 @@ AlertUpdateRequestDto.prototype.toSPAlert = function (
     processRemarks: this.additionalProperties?.processRemarks,
   };
 };
-

@@ -5,7 +5,7 @@ export interface AlertRepo {
    * Get existing alert record by alertId.
    * Should return null/undefined if not found.
    */
-  get(alertId: string): Promise<unknown | null>;
+  get(alertId: string): Promise<unknown>;
 
   /**
    * Update alert handling status/metadata in SP database.
@@ -13,4 +13,3 @@ export interface AlertRepo {
    */
   update(alertId: string, payload: SpAlertUpdate): Promise<void>;
 }
-

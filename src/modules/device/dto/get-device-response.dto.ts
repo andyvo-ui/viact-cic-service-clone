@@ -194,7 +194,6 @@ export class AdditionalPropertiesDto {
   operationManual?: string;
 }
 
-
 export class WorkerDto {
   @ApiPropertyOptional({ description: 'Worker ID', example: '30054722' })
   @Expose()

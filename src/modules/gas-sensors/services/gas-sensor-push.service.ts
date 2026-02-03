@@ -15,7 +15,8 @@ import { McpPushService } from 'src/common/services/mcp-push.service';
 @Injectable()
 export class GasSensorPushService
   extends McpPushService
-  implements OnModuleInit {
+  implements OnModuleInit
+{
   private readonly logger = new Logger(GasSensorPushService.name);
 
   constructor(
@@ -54,7 +55,8 @@ export class GasSensorPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
       throw error;
@@ -77,7 +79,8 @@ export class GasSensorPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleAlertUpdate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleAlertUpdate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
       throw error;
@@ -100,7 +103,8 @@ export class GasSensorPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
       throw error;
@@ -123,7 +127,8 @@ export class GasSensorPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceUpdate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceUpdate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
       throw error;
@@ -146,7 +151,8 @@ export class GasSensorPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleDeviceDelete: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleDeviceDelete: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
       throw error;
@@ -164,7 +170,8 @@ export class GasSensorPushService
       const events = this.parseMeasurementMessage(message);
       if (!events.length) return;
 
-      const measurements = await this.measurementMapper.toCmpMeasurements(events);
+      const measurements =
+        await this.measurementMapper.toCmpMeasurements(events);
       if (!measurements.length) return;
 
       await this.cmpOAuthService.callApi(
@@ -178,7 +185,8 @@ export class GasSensorPushService
       );
     } catch (error: unknown) {
       this.logger.error(
-        `Error handleMeasurementCreate: ${error instanceof Error ? error.message : 'Unknown error'
+        `Error handleMeasurementCreate: ${
+          error instanceof Error ? error.message : 'Unknown error'
         }`,
       );
       throw error;

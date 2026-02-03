@@ -12,9 +12,10 @@ import { CompanyService } from '../../company/services/company.service';
 import { LocationType } from '../constants/location-type.constant';
 
 @Injectable()
-export class GasSensorDeviceMapper
-  implements McpDeviceMapper<GasDeviceWithMapping[] | GasDeviceWithMapping> {
-  constructor(private readonly companyService: CompanyService) { }
+export class GasSensorDeviceMapper implements McpDeviceMapper<
+  GasDeviceWithMapping[] | GasDeviceWithMapping
+> {
+  constructor(private readonly companyService: CompanyService) {}
 
   async toCreate(
     source: GasDeviceWithMapping[] | GasDeviceWithMapping,
@@ -91,29 +92,29 @@ export class GasSensorDeviceMapper
       additionalProperties: {
         planX:
           locationType === LocationType.FLOOR_PLAN_POSITIONING &&
-            device.longitude !== null &&
-            device.longitude !== undefined
+          device.longitude !== null &&
+          device.longitude !== undefined
             ? String(device.longitude)
             : undefined,
         planY:
           locationType === LocationType.FLOOR_PLAN_POSITIONING &&
-            device.latitude !== null &&
-            device.latitude !== undefined
+          device.latitude !== null &&
+          device.latitude !== undefined
             ? String(device.latitude)
             : undefined,
         longitude:
           locationType === LocationType.GPS_POSITIONING &&
-            device.longitude !== null &&
-            device.longitude !== undefined
+          device.longitude !== null &&
+          device.longitude !== undefined
             ? String(device.longitude)
             : undefined,
         latitude:
           locationType === LocationType.GPS_POSITIONING &&
-            device.latitude !== null &&
-            device.latitude !== undefined
+          device.latitude !== null &&
+          device.latitude !== undefined
             ? String(device.latitude)
             : undefined,
-      }
+      },
     };
   }
 

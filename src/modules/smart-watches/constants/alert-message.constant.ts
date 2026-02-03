@@ -68,7 +68,6 @@ export const DEFAULT_ALERT_MESSAGE: AlertMessageDto = {
   'en-HK': 'Others',
 };
 
-
 /**
  * Get AlertMessage object for a given AlertType
  * @param alertType - The alert type
@@ -76,6 +75,8 @@ export const DEFAULT_ALERT_MESSAGE: AlertMessageDto = {
  */
 export function getAlertMessage(alertType: string): AlertMessage {
   return (
-    ALERT_TYPE_MESSAGES[alertType] || ALERT_TYPE_MESSAGES[AlertType.OTHERS]
+    (ALERT_TYPE_MESSAGES[alertType] as AlertMessage | undefined) ||
+    (ALERT_TYPE_MESSAGES[AlertType.OTHERS] as AlertMessage | undefined) ||
+    DEFAULT_ALERT_MESSAGE
   );
 }

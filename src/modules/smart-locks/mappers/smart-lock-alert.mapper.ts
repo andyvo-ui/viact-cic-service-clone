@@ -20,7 +20,7 @@ import { AlertLevel } from 'src/modules/mcp/enums/alert-level.enum';
 export class SmartLockAlertMapper implements McpAlertMapper<
   SmartLockAlertEvent[] | SmartLockAlertEvent
 > {
-  constructor(private readonly companyService: CompanyService) { }
+  constructor(private readonly companyService: CompanyService) {}
 
   async toAlert(
     source: SmartLockAlertEvent[] | SmartLockAlertEvent,

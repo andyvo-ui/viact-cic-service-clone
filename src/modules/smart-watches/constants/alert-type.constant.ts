@@ -78,7 +78,7 @@ export const CMP_SMART_WATCH_ALERT_TYPE = {
   SOS: 'SOS',
   FALL: 'fall-detection',
   STANDSTILL: 'standstill-idling-detection',
-}
+};
 
 /**
  * Maps smart watch alert message (en-HK) to CMP Smart Monitoring Alert Type code.
@@ -98,7 +98,6 @@ export const SMART_WATCH_MESSAGE_TO_CMP_ALERT_TYPE: Record<string, string> = {
   [EventType.SOS]: 'SOS',
   'abnormal-blood-pressure': 'abnormal-blood-pressure',
 };
-
 
 /**
  * Parse event_types string or array to array of strings

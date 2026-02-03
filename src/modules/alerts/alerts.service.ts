@@ -31,9 +31,11 @@ export class AlertsService {
     private readonly alertProcessingRepo: typeof AlertProcessing,
     @InjectModel(InventoryReminder)
     private readonly inventoryReminderRepo: typeof InventoryReminder,
-  ) { }
+  ) {}
 
-  async verifyAlertsExistAndUpdate(alerts: AlertUpdateRequestDto[]): Promise<void> {
+  async verifyAlertsExistAndUpdate(
+    alerts: AlertUpdateRequestDto[],
+  ): Promise<void> {
     if (!Array.isArray(alerts) || alerts.length === 0) {
       throw new BadRequestException('Request body must be a non-empty array');
     }
@@ -96,10 +98,9 @@ export class AlertsService {
               FROM iot_raw_data.smart_watch_alert_events
               WHERE id = {alertId:String}
             `;
-            const result = await this.clickhouseService.query<{ total: number }>(
-              query,
-              { alertId },
-            );
+            const result = await this.clickhouseService.query<{
+              total: number;
+            }>(query, { alertId });
             return result[0]?.total ? true : null;
           },
           update: async () => {
@@ -115,10 +116,9 @@ export class AlertsService {
               FROM iot_raw_data.gas_meter_alert_events
               WHERE id = {alertId:String}
             `;
-            const result = await this.clickhouseService.query<{ total: number }>(
-              query,
-              { alertId },
-            );
+            const result = await this.clickhouseService.query<{
+              total: number;
+            }>(query, { alertId });
             return Number(result[0]?.total || 0) > 0 ? true : null;
           },
           update: async () => {
@@ -191,4 +191,3 @@ export class AlertsService {
     }
   }
 }
-

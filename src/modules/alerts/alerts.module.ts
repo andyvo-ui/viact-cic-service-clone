@@ -24,4 +24,3 @@ import InventoryReminder from '../digitalized-tracking-system/entities/inventory
   providers: [AlertsService],
 })
 export class AlertsModule {}
-
