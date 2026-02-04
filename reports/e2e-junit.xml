@@ -1,710 +1,237 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="221" failures="39" errors="0" time="17.197">
-  <testsuite name="Device Pull APIs - tower-crane (E2E)" errors="0" failures="1" skipped="0" timestamp="2026-02-04T07:55:46" time="10.601" tests="9">
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should return devices for siteId=XPC" name="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should return devices for siteId=XPC" time="0.283">
+<testsuites name="jest tests" tests="114" failures="0" errors="0" time="42.801">
+  <testsuite name="Smart Lock Push Service - Devices (E2E)" errors="0" failures="0" skipped="0" timestamp="2026-02-04T12:43:04" time="20.734" tests="48">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-000: should complete successfully when CMP returns 200 status (success response)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-000: should complete successfully when CMP returns 200 status (success response)" time="0.965">
     </testcase>
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should return devices for cicSiteId=1001" name="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should return devices for cicSiteId=1001" time="0.207">
-      <failure>Error: expect(received).toBeGreaterThan(expected)
-
-Expected: &gt; 0
-Received:   0
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-tower-crane.e2e-spec.ts:78:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-001: should call CMP Device-001 (POST /api/v1/devices) when one valid device is received and site mapping exists" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-001: should call CMP Device-001 (POST /api/v1/devices) when one valid device is received and site mapping exists" time="0.318">
     </testcase>
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should validate Appendix B required fields for tower-crane" name="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should validate Appendix B required fields for tower-crane" time="0.208">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-002: should fall back siteId=company_code and omit cicSiteId when no site mapping exists" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-002: should fall back siteId=company_code and omit cicSiteId when no site mapping exists" time="0.33">
     </testcase>
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should filter by deviceSn when provided" name="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should filter by deviceSn when provided" time="0.415">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-003: should send one CMP POST with an array body when multiple devices are received" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-003: should send one CMP POST with an array body when multiple devices are received" time="0.321">
     </testcase>
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should filter by startTime (CIC §5.1.4)" name="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should filter by startTime (CIC §5.1.4)" time="0.209">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-004: should set category4S=lock-key for all created devices" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-004: should set category4S=lock-key for all created devices" time="0.338">
     </testcase>
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should filter by endTime (CIC §5.1.4)" name="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should filter by endTime (CIC §5.1.4)" time="0.202">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-005: should output pushAt in ISO 8601 with timezone" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-005: should output pushAt in ISO 8601 with timezone" time="0.385">
     </testcase>
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should filter by both startTime and endTime (CIC §5.1.4)" name="Device Pull APIs - tower-crane (E2E) Device-004: GET /api/v1/devices?category4S=tower-crane should filter by both startTime and endTime (CIC §5.1.4)" time="0.247">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-006: should encode deviceProperties.deviceSn as LK.{id}" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) CMP API Contract SP-SL-DC-006: should encode deviceProperties.deviceSn as LK.{id}" time="0.331">
     </testcase>
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" name="Device Pull APIs - tower-crane (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" time="0.21">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-00 should map lock type to lockType=1 for WiFi lock" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-00 should map lock type to lockType=1 for WiFi lock" time="0.341">
     </testcase>
-    <testcase classname="Device Pull APIs - tower-crane (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate machineProperties for single tower-crane device" name="Device Pull APIs - tower-crane (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate machineProperties for single tower-crane device" time="0.208">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-01 should map lock type to lockType=2 for Bluetooth lock" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-01 should map lock type to lockType=2 for Bluetooth lock" time="0.345">
     </testcase>
-  </testsuite>
-  <testsuite name="Device Pull APIs - ai-monitoring (E2E)" errors="0" failures="3" skipped="0" timestamp="2026-02-04T07:55:46" time="10.692" tests="9">
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should return devices for siteId=XPC" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should return devices for siteId=XPC" time="0.333">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: &quot;ai-monitoring&quot;
-Received: &quot;tower-crane&quot;
-    at toBe (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/support/cic-assertions.ts:183:24)
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-ai-monitoring.e2e-spec.ts:60:33)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-02 should map lock type to lockType=3 for 4G lock" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-02 should map lock type to lockType=3 for 4G lock" time="0.33">
     </testcase>
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should return devices for cicSiteId=1001" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should return devices for cicSiteId=1001" time="0.21">
-      <failure>Error: expect(received).toBeGreaterThan(expected)
-
-Expected: &gt; 0
-Received:   0
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-ai-monitoring.e2e-spec.ts:78:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-03 should map lock type to lockType=4 for LoRa lock" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-03 should map lock type to lockType=4 for LoRa lock" time="0.347">
     </testcase>
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should validate Appendix B required fields for ai-monitoring" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should validate Appendix B required fields for ai-monitoring" time="0.213">
-      <failure>Error: expect(received).toHaveProperty(path, value)
-
-Expected path: &quot;category4S&quot;
-
-Expected value: &quot;ai-monitoring&quot;
-Received value: &quot;tower-crane&quot;
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-ai-monitoring.e2e-spec.ts:102:24)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-04 should map lock type to lockType=5 for Other lock" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-04 should map lock type to lockType=5 for Other lock" time="0.318">
     </testcase>
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by deviceSn when provided" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by deviceSn when provided" time="0.422">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-05 should map lock type to lockType=5 for Unknown type defaults to 5" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-05 should map lock type to lockType=5 for Unknown type defaults to 5" time="0.328">
     </testcase>
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by startTime (CIC §5.1.4)" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by startTime (CIC §5.1.4)" time="0.212">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-06 should map lock type to lockType=5 for Null defaults to 5" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-06 should map lock type to lockType=5 for Null defaults to 5" time="0.368">
     </testcase>
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by endTime (CIC §5.1.4)" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by endTime (CIC §5.1.4)" time="0.211">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-07 should map lock type to lockType=5 for Undefined defaults to 5" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) lockType Mapping (Appendix B) SP-SL-DC-07 should map lock type to lockType=5 for Undefined defaults to 5" time="0.363">
     </testcase>
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by both startTime and endTime (CIC §5.1.4)" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by both startTime and endTime (CIC §5.1.4)" time="0.249">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) blnState Mapping (lock_status) SP-SL-DC-020: should map lock_status=true to blnState=3 (Idle)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) blnState Mapping (lock_status) SP-SL-DC-020: should map lock_status=true to blnState=3 (Idle)" time="0.367">
     </testcase>
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" name="Device Pull APIs - ai-monitoring (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" time="0.211">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) blnState Mapping (lock_status) SP-SL-DC-021: should map lock_status=false to blnState=2 (Disabled)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) blnState Mapping (lock_status) SP-SL-DC-021: should map lock_status=false to blnState=2 (Disabled)" time="0.395">
     </testcase>
-    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate machineProperties for single ai-monitoring device" name="Device Pull APIs - ai-monitoring (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate machineProperties for single ai-monitoring device" time="0.208">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) blnState Mapping (lock_status) SP-SL-DC-022: should map lock_status=null to blnState=2 (Disabled)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) blnState Mapping (lock_status) SP-SL-DC-022: should map lock_status=null to blnState=2 (Disabled)" time="0.347">
     </testcase>
-  </testsuite>
-  <testsuite name="Device Pull APIs - mewp (E2E)" errors="0" failures="1" skipped="0" timestamp="2026-02-04T07:55:46" time="10.733" tests="9">
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should return devices for siteId=XPC" name="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should return devices for siteId=XPC" time="0.348">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) blnState Mapping (lock_status) SP-SL-DC-023: should map lock_status=undefined to blnState=2 (Disabled)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) blnState Mapping (lock_status) SP-SL-DC-023: should map lock_status=undefined to blnState=2 (Disabled)" time="0.344">
     </testcase>
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should return devices for cicSiteId=1001" name="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should return devices for cicSiteId=1001" time="0.214">
-      <failure>Error: expect(received).toBeGreaterThan(expected)
-
-Expected: &gt; 0
-Received:   0
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-mewp.e2e-spec.ts:78:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-030: should map loc_type=1 to locationType=1 (GPS)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-030: should map loc_type=1 to locationType=1 (GPS)" time="0.371">
     </testcase>
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should validate Appendix B required fields for mewp" name="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should validate Appendix B required fields for mewp" time="0.211">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-031: should map loc_type=2 to locationType=2 (Floor plan)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-031: should map loc_type=2 to locationType=2 (Floor plan)" time="0.1">
     </testcase>
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should filter by deviceSn when provided" name="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should filter by deviceSn when provided" time="0.428">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-032: should default locationType=1 (GPS) when loc_type=0" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-032: should default locationType=1 (GPS) when loc_type=0" time="0.352">
     </testcase>
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should filter by startTime (CIC §5.1.4)" name="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should filter by startTime (CIC §5.1.4)" time="0.216">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-033: should default locationType=1 (GPS) when loc_type is null" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-033: should default locationType=1 (GPS) when loc_type is null" time="0.35">
     </testcase>
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should filter by endTime (CIC §5.1.4)" name="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should filter by endTime (CIC §5.1.4)" time="0.213">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-034: should default locationType=1 (GPS) when loc_type is undefined" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) locationType Mapping (loc_type) SP-SL-DC-034: should default locationType=1 (GPS) when loc_type is undefined" time="0.341">
     </testcase>
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should filter by both startTime and endTime (CIC §5.1.4)" name="Device Pull APIs - mewp (E2E) Device-004: GET /api/v1/devices?category4S=mewp should filter by both startTime and endTime (CIC §5.1.4)" time="0.251">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Location Fields (additionalProperties) SP-SL-DC-040: should include longitude/latitude in additionalProperties when locationType=1 (GPS) and coords exist" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Location Fields (additionalProperties) SP-SL-DC-040: should include longitude/latitude in additionalProperties when locationType=1 (GPS) and coords exist" time="0.343">
     </testcase>
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" name="Device Pull APIs - mewp (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" time="0.212">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Location Fields (additionalProperties) SP-SL-DC-041: should default longitude/latitude to 0 when coordinates are missing" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Location Fields (additionalProperties) SP-SL-DC-041: should default longitude/latitude to 0 when coordinates are missing" time="0.668">
     </testcase>
-    <testcase classname="Device Pull APIs - mewp (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate mewp specific fields for single device" name="Device Pull APIs - mewp (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate mewp specific fields for single device" time="0.214">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Location Fields (additionalProperties) SP-SL-DC-042: should include planX/planY in additionalProperties when locationType=2 (Floor plan) per CIC Appendix B" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Location Fields (additionalProperties) SP-SL-DC-042: should include planX/planY in additionalProperties when locationType=2 (Floor plan) per CIC Appendix B" time="0.122">
     </testcase>
-  </testsuite>
-  <testsuite name="Device Pull APIs - confined-space (E2E)" errors="0" failures="1" skipped="0" timestamp="2026-02-04T07:55:46" time="10.942" tests="10">
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should return devices for siteId=XPC" name="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should return devices for siteId=XPC" time="0.313">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) deviceName Mapping SP-SL-DC-050: should use deviceProperties.deviceName when name is provided" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) deviceName Mapping SP-SL-DC-050: should use deviceProperties.deviceName when name is provided" time="0.368">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should return devices for cicSiteId=1001" name="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should return devices for cicSiteId=1001" time="0.224">
-      <failure>Error: expect(received).toBeGreaterThan(expected)
-
-Expected: &gt; 0
-Received:   0
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-confined-space.e2e-spec.ts:78:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) deviceName Mapping SP-SL-DC-051: should fall back deviceName to LK.{id} when name is null" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) deviceName Mapping SP-SL-DC-051: should fall back deviceName to LK.{id} when name is null" time="0.369">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should validate Appendix B required fields for confined-space" name="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should validate Appendix B required fields for confined-space" time="0.215">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) deviceName Mapping SP-SL-DC-052: should fall back deviceName to LK.{id} when name is undefined" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) deviceName Mapping SP-SL-DC-052: should fall back deviceName to LK.{id} when name is undefined" time="0.343">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should validate locationType conditional rules (Appendix B)" name="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should validate locationType conditional rules (Appendix B)" time="0.216">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) deviceName Mapping SP-SL-DC-053: should keep deviceName as empty string when name is empty string (current behavior)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) deviceName Mapping SP-SL-DC-053: should keep deviceName as empty string when name is empty string (current behavior)" time="0.088">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should filter by deviceSn when provided" name="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should filter by deviceSn when provided" time="0.418">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-060: should no-op and not call CMP when the input array is empty" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-060: should no-op and not call CMP when the input array is empty" time="0.01">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should filter by startTime (CIC §5.1.4)" name="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should filter by startTime (CIC §5.1.4)" time="0.217">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-061: should not call CMP when the input JSON is invalid (handler catches)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-061: should not call CMP when the input JSON is invalid (handler catches)" time="0.004">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should filter by endTime (CIC §5.1.4)" name="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should filter by endTime (CIC §5.1.4)" time="0.277">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-062: should not call CMP when company_code is null (validation error, handler catches)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-062: should not call CMP when company_code is null (validation error, handler catches)" time="0.003">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should filter by both startTime and endTime (CIC §5.1.4)" name="Device Pull APIs - confined-space (E2E) Device-004: GET /api/v1/devices?category4S=confined-space should filter by both startTime and endTime (CIC §5.1.4)" time="0.215">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-063: should not call CMP when company_code is empty string (validation error, handler catches)" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-063: should not call CMP when company_code is empty string (validation error, handler catches)" time="0.003">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" name="Device Pull APIs - confined-space (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" time="0.209">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-064: should still produce a CIC payload and call CMP when only id and company_code are provided" name="Smart Lock Push Service - Devices (E2E) handleDeviceCreate (Device-001) Edge Cases SP-SL-DC-064: should still produce a CIC payload and call CMP when only id and company_code are provided" time="0.377">
     </testcase>
-    <testcase classname="Device Pull APIs - confined-space (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate confined-space specific fields for single device" name="Device Pull APIs - confined-space (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate confined-space specific fields for single device" time="0.21">
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-000: should complete successfully when CMP returns 200 status (success response)" name="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-000: should complete successfully when CMP returns 200 status (success response)" time="0.373">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-001: should call CMP Device-002 (PATCH /api/v1/devices/{deviceSn}) when one valid device update is received" name="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-001: should call CMP Device-002 (PATCH /api/v1/devices/{deviceSn}) when one valid device update is received" time="1.607">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-002: should call CMP once per device when multiple device updates are received" name="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-002: should call CMP once per device when multiple device updates are received" time="1.386">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-003: should pass the resolved siteId into CMP callApi for token resolution when updating devices" name="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-003: should pass the resolved siteId into CMP callApi for token resolution when updating devices" time="0.366">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-010: should no-op and not call CMP when the input array is empty" name="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-010: should no-op and not call CMP when the input array is empty" time="0.005">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-011: should not call CMP when company_code is invalid (validation error, handler catches)" name="Smart Lock Push Service - Devices (E2E) handleDeviceUpdate (Device-002) SP-SL-DU-011: should not call CMP when company_code is invalid (validation error, handler catches)" time="0.004">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-000: should complete successfully when CMP returns 200 status (success response)" name="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-000: should complete successfully when CMP returns 200 status (success response)" time="1.325">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-001: should call CMP Device-003 (DELETE /api/v1/devices/{deviceSn}) when one device delete event is received" name="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-001: should call CMP Device-003 (DELETE /api/v1/devices/{deviceSn}) when one device delete event is received" time="0.617">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-002: should call CMP once per device when multiple device deletions are received" name="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-002: should call CMP once per device when multiple device deletions are received" time="1.923">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-003: should send the minimal CIC delete payload shape (category4S/siteId/cicSiteId/deviceSn only)" name="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-003: should send the minimal CIC delete payload shape (category4S/siteId/cicSiteId/deviceSn only)" time="1.282">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-010: should no-op and not call CMP when the input array is empty" name="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-010: should no-op and not call CMP when the input array is empty" time="0.005">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-011: should not call CMP when company_code is invalid (validation error, handler catches)" name="Smart Lock Push Service - Devices (E2E) handleDeviceDelete (Device-003) SP-SL-DD-011: should not call CMP when company_code is invalid (validation error, handler catches)" time="0.007">
     </testcase>
   </testsuite>
-  <testsuite name="Device Pull APIs - smart-monitoring-device (E2E)" errors="0" failures="3" skipped="0" timestamp="2026-02-04T07:55:46" time="12.031" tests="10">
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should return devices for siteId=XPC" name="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should return devices for siteId=XPC" time="0.383">
+  <testsuite name="Smart Lock Push Service - Alerts (E2E)" errors="0" failures="0" skipped="0" timestamp="2026-02-04T12:43:24" time="16.966" tests="35">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-000: should complete successfully when CMP returns 200 status (success response)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-000: should complete successfully when CMP returns 200 status (success response)" time="0.801">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should return devices for cicSiteId=1001" name="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should return devices for cicSiteId=1001" time="0.377">
-      <failure>Error: expect(received).toBeGreaterThan(expected)
-
-Expected: &gt; 0
-Received:   0
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-smart-monitoring-device.e2e-spec.ts:78:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-001: should call CMP Alert-001 (POST /api/v1/alerts) with an array body when one valid alert event is received" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-001: should call CMP Alert-001 (POST /api/v1/alerts) with an array body when one valid alert event is received" time="0.658">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should validate Appendix B required fields for smart-monitoring-device" name="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should validate Appendix B required fields for smart-monitoring-device" time="0.324">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-002: should call CMP once with an array body when multiple valid alert events are received" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-002: should call CMP once with an array body when multiple valid alert events are received" time="0.388">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should filter by deviceSn when provided" name="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should filter by deviceSn when provided" time="0.638">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-003: should set category4S=lock-key for all created alerts" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-003: should set category4S=lock-key for all created alerts" time="0.634">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should filter by startTime (CIC §5.1.4)" name="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should filter by startTime (CIC §5.1.4)" time="0.314">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-004: should encode deviceSn as LK.{asset_id}" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-004: should encode deviceSn as LK.{asset_id}" time="0.36">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should filter by endTime (CIC §5.1.4)" name="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should filter by endTime (CIC §5.1.4)" time="0.301">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-005: should output pushAt in ISO 8601 with timezone" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-005: should output pushAt in ISO 8601 with timezone" time="0.675">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should filter by both startTime and endTime (CIC §5.1.4)" name="Device Pull APIs - smart-monitoring-device (E2E) Device-004: GET /api/v1/devices?category4S=smart-monitoring-device should filter by both startTime and endTime (CIC §5.1.4)" time="0.312">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-006: should output alertProperties.alertTime in ISO 8601" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-006: should output alertProperties.alertTime in ISO 8601" time="0.951">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" name="Device Pull APIs - smart-monitoring-device (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" time="0.314">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 500
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-smart-monitoring-device.e2e-spec.ts:261:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-007: should set alertLevel within allowed range (0..2)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-007: should set alertLevel within allowed range (0..2)" time="1.03">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-005: GET /api/v1/devices/:deviceSn should return 400 for non-existent deviceSn in this category" name="Device Pull APIs - smart-monitoring-device (E2E) Device-005: GET /api/v1/devices/:deviceSn should return 400 for non-existent deviceSn in this category" time="0.205">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-008: should set alertStatus within allowed range (0..2)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-SL-AC-008: should set alertStatus within allowed range (0..2)" time="0.726">
     </testcase>
-    <testcase classname="Device Pull APIs - smart-monitoring-device (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate Appendix B required fields for single device" name="Device Pull APIs - smart-monitoring-device (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate Appendix B required fields for single device" time="0.306">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 500
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-smart-monitoring-device.e2e-spec.ts:287:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-00 should map alarm_type=45 to alertType=low-battery (Low battery)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-00 should map alarm_type=45 to alertType=low-battery (Low battery)" time="0.455">
     </testcase>
-  </testsuite>
-  <testsuite name="Device Pull APIs - mobile-plant-operation (E2E)" errors="0" failures="4" skipped="0" timestamp="2026-02-04T07:55:46" time="12.141" tests="9">
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should return devices for siteId=XPC" name="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should return devices for siteId=XPC" time="0.452">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: &quot;mobile-plant-operation&quot;
-Received: &quot;ai-monitoring&quot;
-    at toBe (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/support/cic-assertions.ts:165:24)
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-mobile-plant-operation.e2e-spec.ts:60:41)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-01 should map alarm_type=42 to alertType=unlock-for-long-time (Unlock for long time)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-01 should map alarm_type=42 to alertType=unlock-for-long-time (Unlock for long time)" time="0.461">
     </testcase>
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should return devices for cicSiteId=1001" name="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should return devices for cicSiteId=1001" time="0.308">
-      <failure>Error: expect(received).toBeGreaterThan(expected)
-
-Expected: &gt; 0
-Received:   0
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-mobile-plant-operation.e2e-spec.ts:78:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-02 should map alarm_type=40 to alertType=lock-damaged (Lock damaged (rope cut))" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-02 should map alarm_type=40 to alertType=lock-damaged (Lock damaged (rope cut))" time="0.454">
     </testcase>
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should validate Appendix B required fields for mobile-plant-operation" name="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should validate Appendix B required fields for mobile-plant-operation" time="0.322">
-      <failure>Error: expect(received).toHaveProperty(path, value)
-
-Expected path: &quot;category4S&quot;
-
-Expected value: &quot;mobile-plant-operation&quot;
-Received value: &quot;ai-monitoring&quot;
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-mobile-plant-operation.e2e-spec.ts:102:24)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-03 should map alarm_type=43 to alertType=failed-to-unlock (Failed to unlock)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-03 should map alarm_type=43 to alertType=failed-to-unlock (Failed to unlock)" time="0.542">
     </testcase>
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should filter by deviceSn when provided" name="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should filter by deviceSn when provided" time="0.685">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-04 should map alarm_type=44 to alertType=others (Invalid card (mapped to others))" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-04 should map alarm_type=44 to alertType=others (Invalid card (mapped to others))" time="0.452">
     </testcase>
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should filter by startTime (CIC §5.1.4)" name="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should filter by startTime (CIC §5.1.4)" time="0.317">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-05 should map alarm_type=46 to alertType=open-main-unit (Open main unit (back cover))" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-05 should map alarm_type=46 to alertType=open-main-unit (Open main unit (back cover))" time="0.482">
     </testcase>
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should filter by endTime (CIC §5.1.4)" name="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should filter by endTime (CIC §5.1.4)" time="0.311">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-06 should map alarm_type=41 to alertType=motor-abnormality (Motor abnormality)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-06 should map alarm_type=41 to alertType=motor-abnormality (Motor abnormality)" time="0.439">
     </testcase>
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should filter by both startTime and endTime (CIC §5.1.4)" name="Device Pull APIs - mobile-plant-operation (E2E) Device-004: GET /api/v1/devices?category4S=mobile-plant-operation should filter by both startTime and endTime (CIC §5.1.4)" time="0.308">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-07 should map alarm_type=47 to alertType=others (Card lock (mapped to others))" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-07 should map alarm_type=47 to alertType=others (Card lock (mapped to others))" time="0.476">
     </testcase>
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" name="Device Pull APIs - mobile-plant-operation (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" time="0.323">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: &quot;mobile-plant-operation&quot;
-Received: &quot;ai-monitoring&quot;
-    at toBe (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/support/cic-assertions.ts:165:24)
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-mobile-plant-operation.e2e-spec.ts:256:39)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-08 should map alarm_type=999 to alertType=others (Unknown type defaults to others)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-08 should map alarm_type=999 to alertType=others (Unknown type defaults to others)" time="0.438">
     </testcase>
-    <testcase classname="Device Pull APIs - mobile-plant-operation (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate machineProperties for single device" name="Device Pull APIs - mobile-plant-operation (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate machineProperties for single device" time="0.312">
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-09 should map alarm_type=null to alertType=999 (Null defaults to 999 (OTHERS constant))" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-09 should map alarm_type=null to alertType=999 (Null defaults to 999 (OTHERS constant))" time="0.724">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-010 should map alarm_type=undefined to alertType=999 (Undefined defaults to 999 (OTHERS constant))" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertType Mapping (Appendix E lock-key) SP-SL-AC-010 should map alarm_type=undefined to alertType=999 (Undefined defaults to 999 (OTHERS constant))" time="0.765">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertMessage Localization SP-SL-AC-030: should include alertMessage locales en-HK/zh-HK/zh-CN" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertMessage Localization SP-SL-AC-030: should include alertMessage locales en-HK/zh-HK/zh-CN" time="0.715">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertMessage Localization SP-SL-AC-031: should default alertMessage to Others/其他 when alarm_type is unknown" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) alertMessage Localization SP-SL-AC-031: should default alertMessage to Others/其他 when alarm_type is unknown" time="0.451">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) additionalProperties Mapping SP-SL-AC-040: should map optional SmartLockAlertEvent fields into additionalProperties when provided" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) additionalProperties Mapping SP-SL-AC-040: should map optional SmartLockAlertEvent fields into additionalProperties when provided" time="0.461">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) additionalProperties Mapping SP-SL-AC-041: should not coerce missing optional fields in additionalProperties" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) additionalProperties Mapping SP-SL-AC-041: should not coerce missing optional fields in additionalProperties" time="0.467">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Site Mapping should use siteId from mapping when company mapping exists" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Site Mapping should use siteId from mapping when company mapping exists" time="0.36">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Site Mapping should fall back to company_code when no mapping exists" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Site Mapping should fall back to company_code when no mapping exists" time="0.362">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge Cases SP-SL-AC-050: should no-op and not call CMP when the input array is empty" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge Cases SP-SL-AC-050: should no-op and not call CMP when the input array is empty" time="0.004">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge Cases SP-SL-AC-051: should not call CMP when the input JSON is invalid (handler catches)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge Cases SP-SL-AC-051: should not call CMP when the input JSON is invalid (handler catches)" time="0.004">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge Cases SP-SL-AC-052: should not call CMP when asset_id is empty (mapper error, handler catches)" name="Smart Lock Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge Cases SP-SL-AC-052: should not call CMP when asset_id is empty (mapper error, handler catches)" time="0.004">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-000: should complete successfully when CMP returns 200 status (success response)" name="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-000: should complete successfully when CMP returns 200 status (success response)" time="1.108">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-001: should call CMP Alert-002 (PATCH /api/v1/alerts/{alertId}) when one valid alert update event is received" name="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-001: should call CMP Alert-002 (PATCH /api/v1/alerts/{alertId}) when one valid alert update event is received" time="0.181">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-002: should call CMP once per alertId when multiple alert update events are received" name="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-002: should call CMP once per alertId when multiple alert update events are received" time="0.536">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-003: should send a CIC Appendix E-compliant payload when updating an alert" name="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-003: should send a CIC Appendix E-compliant payload when updating an alert" time="0.166">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-010: should no-op and not call CMP when the input array is empty" name="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-010: should no-op and not call CMP when the input array is empty" time="0.004">
+    </testcase>
+    <testcase classname="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-011: should skip CMP PATCH when alert id is missing or empty" name="Smart Lock Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-SL-AU-011: should skip CMP PATCH when alert id is missing or empty" time="0.005">
     </testcase>
   </testsuite>
-  <testsuite name="Device Pull APIs - lock-key (E2E)" errors="0" failures="4" skipped="0" timestamp="2026-02-04T07:55:46" time="12.478" tests="12">
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should return devices for siteId=XPC" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should return devices for siteId=XPC" time="0.327">
+  <testsuite name="Smart Lock Push Service - Measurements (E2E)" errors="0" failures="0" skipped="0" timestamp="2026-02-04T12:43:41" time="4.944" tests="31">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-000: should complete successfully when CMP returns 200 status (success response)" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-000: should complete successfully when CMP returns 200 status (success response)" time="0.623">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should return devices for cicSiteId=1001" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should return devices for cicSiteId=1001" time="0.295">
-      <failure>Error: expect(received).toBeGreaterThan(expected)
-
-Expected: &gt; 0
-Received:   0
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-lock-key.e2e-spec.ts:78:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-001: should call CMP Measurement-001 (POST /api/v1/measurements) when one measurement event is received" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-001: should call CMP Measurement-001 (POST /api/v1/measurements) when one measurement event is received" time="0.455">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should validate Appendix B required fields for lock-key" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should validate Appendix B required fields for lock-key" time="0.307">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: &quot;string&quot;
-Received: &quot;object&quot;
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-lock-key.e2e-spec.ts:141:63)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-002: should group events into one measurement request when they are for the same device" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-002: should group events into one measurement request when they are for the same device" time="0.437">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should validate lockType enum values (1-5)" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should validate lockType enum values (1-5)" time="0.303">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-003: should split events into multiple measurement requests when they are for different devices" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-003: should split events into multiple measurement requests when they are for different devices" time="0.182">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should validate blnState enum values (1-3)" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should validate blnState enum values (1-3)" time="0.308">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-004: should set category4S=lock-key for every measurement request" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-004: should set category4S=lock-key for every measurement request" time="0.474">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should validate locationType conditional rules (Appendix B p.111)" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should validate locationType conditional rules (Appendix B p.111)" time="0.333">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-005: should encode deviceSn as LK.{asset_id} for every measurement request" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-005: should encode deviceSn as LK.{asset_id} for every measurement request" time="0.724">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should filter by deviceSn when provided" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should filter by deviceSn when provided" time="0.613">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-006: should output pushAt in ISO 8601 with timezone for measurements" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-006: should output pushAt in ISO 8601 with timezone for measurements" time="0.085">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should filter by startTime (CIC §5.1.4)" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should filter by startTime (CIC §5.1.4)" time="0.311">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-007: should use the latest event datetime as pushAt within a device group" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) CMP API Contract SP-SL-MC-007: should use the latest event datetime as pushAt within a device group" time="0.086">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should filter by endTime (CIC §5.1.4)" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should filter by endTime (CIC §5.1.4)" time="0.313">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) signalStrength Metric SP-SL-MC-010: should always include signalStrength metric" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) signalStrength Metric SP-SL-MC-010: should always include signalStrength metric" time="0.088">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should filter by both startTime and endTime (CIC §5.1.4)" name="Device Pull APIs - lock-key (E2E) Device-004: GET /api/v1/devices?category4S=lock-key should filter by both startTime and endTime (CIC §5.1.4)" time="0.306">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) signalStrength Metric SP-SL-MC-011: should default signalStrength value to 100 when missing" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) signalStrength Metric SP-SL-MC-011: should default signalStrength value to 100 when missing" time="0.085">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" name="Device Pull APIs - lock-key (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" time="0.31">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 500
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-lock-key.e2e-spec.ts:372:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) signalStrength Metric SP-SL-MC-012: should use provided signalStrength value when present" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) signalStrength Metric SP-SL-MC-012: should use provided signalStrength value when present" time="0.089">
     </testcase>
-    <testcase classname="Device Pull APIs - lock-key (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate lock-key specific fields for single device" name="Device Pull APIs - lock-key (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate lock-key specific fields for single device" time="0.302">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 500
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-lock-key.e2e-spec.ts:386:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) battery Metric SP-SL-MC-020: should include battery metric when battery is provided" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) battery Metric SP-SL-MC-020: should include battery metric when battery is provided" time="0.082">
     </testcase>
-  </testsuite>
-  <testsuite name="Device Pull APIs - Scaffold (E2E)" errors="0" failures="4" skipped="0" timestamp="2026-02-04T07:55:46" time="12.724" tests="40">
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return paginated list with valid category4S and siteId" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return paginated list with valid category4S and siteId" time="0.23">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) battery Metric SP-SL-MC-021: should exclude battery metric when battery is null" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) battery Metric SP-SL-MC-021: should exclude battery metric when battery is null" time="0.084">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return paginated list with cicSiteId instead of siteId" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return paginated list with cicSiteId instead of siteId" time="0.183">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) battery Metric SP-SL-MC-022: should exclude battery metric when battery is undefined" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) battery Metric SP-SL-MC-022: should exclude battery metric when battery is undefined" time="0.08">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should use default pagination (pageNum=1, pageSize=10)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should use default pagination (pageNum=1, pageSize=10)" time="0.146">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) onlineStatus Metric SP-SL-MC-030: should include onlineStatus metric when online_status=true" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) onlineStatus Metric SP-SL-MC-030: should include onlineStatus metric when online_status=true" time="0.087">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should support custom pagination" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should support custom pagination" time="0.149">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) onlineStatus Metric SP-SL-MC-031: should include onlineStatus metric when online_status=false" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) onlineStatus Metric SP-SL-MC-031: should include onlineStatus metric when online_status=false" time="0.088">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return list sorted by pushAt descending (CIC spec requirement)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return list sorted by pushAt descending (CIC spec requirement)" time="0.143">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) onlineStatus Metric SP-SL-MC-032: should exclude onlineStatus metric when online_status is null or undefined" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) onlineStatus Metric SP-SL-MC-032: should exclude onlineStatus metric when online_status is null or undefined" time="0.084">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return device with deviceProperties for scaffold" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return device with deviceProperties for scaffold" time="0.142">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) lockEvent Metric SP-SL-MC-040: should set lockEvent metric to locked when lock state is locked (CIC)" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) lockEvent Metric SP-SL-MC-040: should set lockEvent metric to locked when lock state is locked (CIC)" time="0.084">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should filter by deviceSn when provided" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should filter by deviceSn when provided" time="0.144">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) lockEvent Metric SP-SL-MC-041: should set lockEvent metric to unlocked when lock state is unlocked (CIC)" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) lockEvent Metric SP-SL-MC-041: should set lockEvent metric to unlocked when lock state is unlocked (CIC)" time="0.085">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should filter by startTime and endTime when provided (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should filter by startTime and endTime when provided (CIC spec)" time="0.147">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) lockEvent Metric SP-SL-MC-042: should exclude lockEvent metric when lock state cannot be determined" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) lockEvent Metric SP-SL-MC-042: should exclude lockEvent metric when lock state cannot be determined" time="0.087">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return correct totalCount matching list length across pages" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return correct totalCount matching list length across pages" time="0.285">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) All Metrics Together SP-SL-MC-050: should include all four lock-key metrics when all values are present" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) All Metrics Together SP-SL-MC-050: should include all four lock-key metrics when all values are present" time="0.083">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 when category4S is missing (validation error)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 when category4S is missing (validation error)" time="0.004">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) All Metrics Together SP-SL-MC-051: should include only signalStrength when other metrics are missing" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) All Metrics Together SP-SL-MC-051: should include only signalStrength when other metrics are missing" time="0.082">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10002 when both siteId and cicSiteId are missing (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10002 when both siteId and cicSiteId are missing (CIC spec)" time="0.002">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) observedAt Field SP-SL-MC-060: should set observedAt for every metric in ISO 8601" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) observedAt Field SP-SL-MC-060: should set observedAt for every metric in ISO 8601" time="0.081">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid category4S (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid category4S (CIC spec)" time="0.003">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) observedAt Field SP-SL-MC-061: should set observedAt equal to pushAt (current behavior)" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) observedAt Field SP-SL-MC-061: should set observedAt equal to pushAt (current behavior)" time="0.085">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return empty list when no devices match" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return empty list when no devices match" time="0.146">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Site Mapping should use siteId from mapping when company mapping exists" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Site Mapping should use siteId from mapping when company mapping exists" time="0.084">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid pageNum (negative) (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid pageNum (negative) (CIC spec)" time="0.003">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Site Mapping should fall back to company_code when no mapping exists" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Site Mapping should fall back to company_code when no mapping exists" time="0.086">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid pageNum (zero) (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid pageNum (zero) (CIC spec)" time="0.001">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Edge Cases SP-SL-MC-080: should no-op and not call CMP when the input array is empty" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Edge Cases SP-SL-MC-080: should no-op and not call CMP when the input array is empty" time="0.005">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid pageSize (exceeds max 200) (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid pageSize (exceeds max 200) (CIC spec)" time="0.002">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Edge Cases SP-SL-MC-081: should throw when the input JSON is invalid (handler rethrows)" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Edge Cases SP-SL-MC-081: should throw when the input JSON is invalid (handler rethrows)" time="0.029">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should accept max pageSize (200)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should accept max pageSize (200)" time="0.141">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Edge Cases SP-SL-MC-082: should throw when asset_id is empty (handler rethrows mapper error)" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Edge Cases SP-SL-MC-082: should throw when asset_id is empty (handler rethrows mapper error)" time="0.005">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid startTime format (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid startTime format (CIC spec)" time="0.002">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Array vs Single Object Input should handle array input correctly" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Array vs Single Object Input should handle array input correctly" time="0.086">
     </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid endTime format (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Edge Cases &amp; Validation should return 10001 for invalid endTime format (CIC spec)" time="0.001">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return ISO 8601 format for pushAt" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return ISO 8601 format for pushAt" time="0.174">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include required fields in deviceProperties" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include required fields in deviceProperties" time="0.15">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include siteId in response" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include siteId in response" time="0.146">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return correct types for all fields" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return correct types for all fields" time="0.143">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return valid enum values" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return valid enum values" time="0.143">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return deviceType values according to CIC docs (1, 2, 3 only)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return deviceType values according to CIC docs (1, 2, 3 only)" time="0.163">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 0
-Received: 1
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/devices-scaffold.e2e-spec.ts:793:49)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return direction values according to CIC docs (not &quot;N/A&quot;)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return direction values according to CIC docs (not &quot;N/A&quot;)" time="0.143">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 0
-Received: 1
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/devices-scaffold.e2e-spec.ts:833:54)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return expirationTime according to CIC docs (not default &quot;1970-01-01T00:00:00Z&quot;)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return expirationTime according to CIC docs (not default &quot;1970-01-01T00:00:00Z&quot;)" time="0.144">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 0
-Received: 1
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/devices-scaffold.e2e-spec.ts:873:55)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return remark values according to CIC docs (not &quot;N/A&quot;)" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return remark values according to CIC docs (not &quot;N/A&quot;)" time="0.141">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 0
-Received: 1
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/devices-scaffold.e2e-spec.ts:915:51)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include all required fields in deviceProperties" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include all required fields in deviceProperties" time="0.146">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return valid ISO 8601 format for expirationTime" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return valid ISO 8601 format for expirationTime" time="0.143">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should not return empty strings for required string fields" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should not return empty strings for required string fields" time="0.143">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include additionalProperties in response" name="Device Pull APIs - Scaffold (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include additionalProperties in response" time="0.144">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return single device by deviceSn" name="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return single device by deviceSn" time="0.082">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return device with all required fields" name="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return device with all required fields" time="0.072">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return ISO 8601 format for pushAt" name="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return ISO 8601 format for pushAt" time="0.078">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return correct types for all fields (Device-005)" name="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return correct types for all fields (Device-005)" time="0.291">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return same structure as Device-004 list item" name="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Happy Path should return same structure as Device-004 list item" time="0.292">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Error Cases should return 40400 when deviceSn does not exist (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Error Cases should return 40400 when deviceSn does not exist (CIC spec)" time="0.078">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Error Cases should return 10001 for invalid deviceSn format (CIC spec)" name="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Error Cases should return 10001 for invalid deviceSn format (CIC spec)" time="0.005">
-    </testcase>
-    <testcase classname="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Error Cases should handle encoded deviceSn correctly" name="Device Pull APIs - Scaffold (E2E) Device-005: Query 4S IoT Device Properties by SN Error Cases should handle encoded deviceSn correctly" time="0.073">
-    </testcase>
-  </testsuite>
-  <testsuite name="Software Pull APIs - E-Permit (E2E)" errors="0" failures="0" skipped="0" timestamp="2026-02-04T07:55:46" time="12.839" tests="25">
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return paginated list with valid category4S and siteId" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return paginated list with valid category4S and siteId" time="0.264">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return paginated list with cicSiteId instead of siteId" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return paginated list with cicSiteId instead of siteId" time="0.149">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should use default pagination (pageNum=1, pageSize=10)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should use default pagination (pageNum=1, pageSize=10)" time="0.179">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should support custom pagination" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should support custom pagination" time="0.172">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return list sorted by createTime descending (CIC spec requirement)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return list sorted by createTime descending (CIC spec requirement)" time="0.177">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return software with epermitProperties for e-permit" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return software with epermitProperties for e-permit" time="0.148">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return correct totalCount matching list length across pages" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Happy Path should return correct totalCount matching list length across pages" time="0.301">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return 10002 when both siteId and cicSiteId are missing (CIC spec)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return 10002 when both siteId and cicSiteId are missing (CIC spec)" time="0.006">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return empty list when no software match" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return empty list when no software match" time="0.15">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return 10001 for invalid pageNum (negative) (CIC spec)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return 10001 for invalid pageNum (negative) (CIC spec)" time="0.002">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return 10001 for invalid pageNum (zero) (CIC spec)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return 10001 for invalid pageNum (zero) (CIC spec)" time="0.001">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return 10001 for invalid pageSize (exceeds max 200) (CIC spec)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should return 10001 for invalid pageSize (exceeds max 200) (CIC spec)" time="0.001">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should NOT support startTime/endTime parameters (unlike Device-004)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Error Handling should NOT support startTime/endTime parameters (unlike Device-004)" time="0.149">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should return correct types for all fields" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should return correct types for all fields" time="0.171">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should include all required fields in epermitProperties" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should include all required fields in epermitProperties" time="0.186">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should return category4S as &quot;e-permit&quot; (according to CIC docs)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should return category4S as &quot;e-permit&quot; (according to CIC docs)" time="0.175">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should return ISO 8601 format for pushAt, expirationTime, and createTime" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should return ISO 8601 format for pushAt, expirationTime, and createTime" time="0.157">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should not return empty strings for required string fields" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should not return empty strings for required string fields" time="0.16">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should return epermitStatus enum values according to CIC docs (1-13 only)" name="Software Pull APIs - E-Permit (E2E) Software-004: Query software related data Response Structure Validation should return epermitStatus enum values according to CIC docs (1-13 only)" time="0.155">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Happy Path should return single software by epermitId" name="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Happy Path should return single software by epermitId" time="0.355">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Happy Path should return software with all required fields" name="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Happy Path should return software with all required fields" time="0.36">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Happy Path should return same data structure as Software-004 list item" name="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Happy Path should return same data structure as Software-004 list item" time="0.384">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Error Handling should return 404 when epermitId does not exist (CIC spec)" name="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Error Handling should return 404 when epermitId does not exist (CIC spec)" time="0.201">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Response Structure Validation should return ISO 8601 format for timestamps" name="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Response Structure Validation should return ISO 8601 format for timestamps" time="0.45">
-    </testcase>
-    <testcase classname="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Response Structure Validation should return correct types for all fields (Software-005)" name="Software Pull APIs - E-Permit (E2E) Software-005: Query software properties by ID Response Structure Validation should return correct types for all fields (Software-005)" time="0.474">
-    </testcase>
-  </testsuite>
-  <testsuite name="Device Pull APIs - MEWP (E2E)" errors="0" failures="0" skipped="0" timestamp="2026-02-04T07:55:46" time="14.348" tests="26">
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return paginated list with valid category4S and siteId" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return paginated list with valid category4S and siteId" time="0.24">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return paginated list with cicSiteId instead of siteId" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return paginated list with cicSiteId instead of siteId" time="0.145">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should use default pagination (pageNum=1, pageSize=10)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should use default pagination (pageNum=1, pageSize=10)" time="0.158">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should support custom pagination" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should support custom pagination" time="0.145">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return list sorted by pushAt descending (CIC spec requirement)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return list sorted by pushAt descending (CIC spec requirement)" time="0.231">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return devices with deviceProperties for MEWP" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return devices with deviceProperties for MEWP" time="0.239">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return correct totalCount matching list length across pages" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Happy Path should return correct totalCount matching list length across pages" time="0.457">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return 10002 when both siteId and cicSiteId are missing (CIC spec)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return 10002 when both siteId and cicSiteId are missing (CIC spec)" time="0.004">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return empty list when no devices match" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return empty list when no devices match" time="0.228">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return 10001 for invalid pageNum (negative) (CIC spec)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return 10001 for invalid pageNum (negative) (CIC spec)" time="0.002">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return 10001 for invalid pageNum (zero) (CIC spec)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return 10001 for invalid pageNum (zero) (CIC spec)" time="0.002">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return 10001 for invalid pageSize (exceeds max 200) (CIC spec)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should return 10001 for invalid pageSize (exceeds max 200) (CIC spec)" time="0.003">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should filter by deviceSn when provided" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should filter by deviceSn when provided" time="0.491">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should filter by startTime and endTime when provided (CIC spec)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Error Handling should filter by startTime and endTime when provided (CIC spec)" time="0.228">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return correct types for all fields" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return correct types for all fields" time="0.228">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include all required fields in deviceProperties" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should include all required fields in deviceProperties" time="0.228">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return category4S as &quot;mewp&quot; (according to CIC docs)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return category4S as &quot;mewp&quot; (according to CIC docs)" time="0.228">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return ISO 8601 format for pushAt" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return ISO 8601 format for pushAt" time="0.228">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should not return empty strings for required string fields" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should not return empty strings for required string fields" time="0.229">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return additionalProperties with remark field (if available)" name="Device Pull APIs - MEWP (E2E) Device-004: Query 4S IoT Device Related Data Response Structure Validation should return additionalProperties with remark field (if available)" time="0.232">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Happy Path should return single device by deviceSn" name="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Happy Path should return single device by deviceSn" time="0.462">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Happy Path should return device with all required fields" name="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Happy Path should return device with all required fields" time="0.46">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Happy Path should return same data structure as Device-004 list item" name="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Happy Path should return same data structure as Device-004 list item" time="0.47">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Error Handling should return 404 when deviceSn does not exist (CIC spec)" name="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Error Handling should return 404 when deviceSn does not exist (CIC spec)" time="0.119">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Response Structure Validation should return ISO 8601 format for timestamps" name="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Response Structure Validation should return ISO 8601 format for timestamps" time="0.467">
-    </testcase>
-    <testcase classname="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Response Structure Validation should return correct types for all fields (Device-005)" name="Device Pull APIs - MEWP (E2E) Device-005: Query device properties by deviceSn Response Structure Validation should return correct types for all fields (Device-005)" time="0.462">
-    </testcase>
-  </testsuite>
-  <testsuite name="Device Pull APIs - Common Tests (E2E)" errors="0" failures="16" skipped="0" timestamp="2026-02-04T07:55:57" time="4.499" tests="29">
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Authentication (CIC §2.2, §3) DEV004-AUTH-001: should return 401 when Authorization header is missing" name="Device Pull APIs - Common Tests (E2E) Device-004: Authentication (CIC §2.2, §3) DEV004-AUTH-001: should return 401 when Authorization header is missing" time="0.005">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Authentication (CIC §2.2, §3) DEV004-AUTH-002: should return 401 when Authorization header is malformed" name="Device Pull APIs - Common Tests (E2E) Device-004: Authentication (CIC §2.2, §3) DEV004-AUTH-002: should return 401 when Authorization header is malformed" time="0.002">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Authentication (CIC §2.2, §3) DEV004-AUTH-003: should return 401 when bearer token is invalid" name="Device Pull APIs - Common Tests (E2E) Device-004: Authentication (CIC §2.2, §3) DEV004-AUTH-003: should return 401 when bearer token is invalid" time="0.093">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Required Parameters Validation (CIC §5.1.4) DEV004-VAL-001: should return 400 (10002) when category4S is missing" name="Device Pull APIs - Common Tests (E2E) Device-004: Required Parameters Validation (CIC §5.1.4) DEV004-VAL-001: should return 400 (10002) when category4S is missing" time="0.075">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Required Parameters Validation (CIC §5.1.4) DEV004-VAL-002: should return 400 (10002) when both siteId and cicSiteId are missing" name="Device Pull APIs - Common Tests (E2E) Device-004: Required Parameters Validation (CIC §5.1.4) DEV004-VAL-002: should return 400 (10002) when both siteId and cicSiteId are missing" time="0.074">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 400
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:106:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Required Parameters Validation (CIC §5.1.4) DEV004-VAL-003: should accept request with siteId only (cicSiteId optional)" name="Device Pull APIs - Common Tests (E2E) Device-004: Required Parameters Validation (CIC §5.1.4) DEV004-VAL-003: should accept request with siteId only (cicSiteId optional)" time="0.072">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:119:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Required Parameters Validation (CIC §5.1.4) DEV004-VAL-004: should accept request with cicSiteId only (siteId optional)" name="Device Pull APIs - Common Tests (E2E) Device-004: Required Parameters Validation (CIC §5.1.4) DEV004-VAL-004: should accept request with cicSiteId only (siteId optional)" time="0.424">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-005: should return 400 (10001) when startTime is not ISO 8601" name="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-005: should return 400 (10001) when startTime is not ISO 8601" time="0.069">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 400
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:148:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-006: should return 400 (10001) when endTime is not ISO 8601" name="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-006: should return 400 (10001) when endTime is not ISO 8601" time="0.073">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 400
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:162:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-007: should return 400 (10001) when pageNum is 0" name="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-007: should return 400 (10001) when pageNum is 0" time="0.075">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-008: should return 400 (10001) when pageNum is negative" name="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-008: should return 400 (10001) when pageNum is negative" time="0.076">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 400
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:190:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-009: should return 400 (10001) when pageSize is 0" name="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-009: should return 400 (10001) when pageSize is 0" time="0.074">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 400
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:204:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-010: should return 400 (10001) when category4S is unknown" name="Device Pull APIs - Common Tests (E2E) Device-004: Invalid Parameter Validation (CIC §2.12 - code 10001) DEV004-VAL-010: should return 400 (10001) when category4S is unknown" time="0.077">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Software Categories Rejection (CIC Appendix A) DEV004-CAT-SW-e-permit: should return 400 (10001) for software category %s" name="Device Pull APIs - Common Tests (E2E) Device-004: Software Categories Rejection (CIC Appendix A) DEV004-CAT-SW-e-permit: should return 400 (10001) for software category %s" time="0.079">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 400
-Received: 401
-    at /Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:235:33
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Software Categories Rejection (CIC Appendix A) DEV004-CAT-SW-digitalised-tracking-system: should return 400 (10001) for software category %s" name="Device Pull APIs - Common Tests (E2E) Device-004: Software Categories Rejection (CIC Appendix A) DEV004-CAT-SW-digitalised-tracking-system: should return 400 (10001) for software category %s" time="0.073">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 400
-Received: 401
-    at /Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:235:33
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Software Categories Rejection (CIC Appendix A) DEV004-CAT-SW-vr-training: should return 400 (10001) for software category %s" name="Device Pull APIs - Common Tests (E2E) Device-004: Software Categories Rejection (CIC Appendix A) DEV004-CAT-SW-vr-training: should return 400 (10001) for software category %s" time="0.078">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Pagination Defaults (CIC §2.9) DEV004-PAGE-001: should use default pageNum=1 when not specified" name="Device Pull APIs - Common Tests (E2E) Device-004: Pagination Defaults (CIC §2.9) DEV004-PAGE-001: should use default pageNum=1 when not specified" time="0.073">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:251:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Pagination Defaults (CIC §2.9) DEV004-PAGE-002: should use default pageSize=10 when not specified" name="Device Pull APIs - Common Tests (E2E) Device-004: Pagination Defaults (CIC §2.9) DEV004-PAGE-002: should use default pageSize=10 when not specified" time="0.173">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:265:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Pagination Defaults (CIC §2.9) DEV004-PAGE-003: should cap pageSize at 200 per CIC §2.9" name="Device Pull APIs - Common Tests (E2E) Device-004: Pagination Defaults (CIC §2.9) DEV004-PAGE-003: should cap pageSize at 200 per CIC §2.9" time="0.077">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Pagination Defaults (CIC §2.9) DEV004-PAGE-004: should respect custom pageNum and pageSize" name="Device Pull APIs - Common Tests (E2E) Device-004: Pagination Defaults (CIC §2.9) DEV004-PAGE-004: should respect custom pageNum and pageSize" time="0.071">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:301:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Sorting by pushAt (CIC §5.1.4) DEV004-SORT-001: should return list sorted by pushAt descending" name="Device Pull APIs - Common Tests (E2E) Device-004: Sorting by pushAt (CIC §5.1.4) DEV004-SORT-001: should return list sorted by pushAt descending" time="0.073">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:319:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Time Range Filtering (CIC §5.1.4) DEV004-FILTER-001: should filter by startTime" name="Device Pull APIs - Common Tests (E2E) Device-004: Time Range Filtering (CIC §5.1.4) DEV004-FILTER-001: should filter by startTime" time="0.335">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Time Range Filtering (CIC §5.1.4) DEV004-FILTER-002: should filter by endTime" name="Device Pull APIs - Common Tests (E2E) Device-004: Time Range Filtering (CIC §5.1.4) DEV004-FILTER-002: should filter by endTime" time="0.077">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:361:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: Time Range Filtering (CIC §5.1.4) DEV004-FILTER-003: should filter by both startTime and endTime" name="Device Pull APIs - Common Tests (E2E) Device-004: Time Range Filtering (CIC §5.1.4) DEV004-FILTER-003: should filter by both startTime and endTime" time="0.073">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:384:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-004: deviceSn Filtering (CIC §5.1.4) DEV004-FILTER-004: should filter by deviceSn when provided" name="Device Pull APIs - Common Tests (E2E) Device-004: deviceSn Filtering (CIC §5.1.4) DEV004-FILTER-004: should filter by deviceSn when provided" time="0.383">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:429:37)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-005: Authentication (CIC §5.1.5) DEV005-AUTH-001: should return 401 when Authorization header is missing" name="Device Pull APIs - Common Tests (E2E) Device-005: Authentication (CIC §5.1.5) DEV005-AUTH-001: should return 401 when Authorization header is missing" time="0.001">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-005: Authentication (CIC §5.1.5) DEV005-AUTH-002: should return 401 when bearer token is invalid" name="Device Pull APIs - Common Tests (E2E) Device-005: Authentication (CIC §5.1.5) DEV005-AUTH-002: should return 401 when bearer token is invalid" time="0.071">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-005: Invalid deviceSn Format DEV005-VAL-001: should return 400 for deviceSn without category prefix" name="Device Pull APIs - Common Tests (E2E) Device-005: Invalid deviceSn Format DEV005-VAL-001: should return 400 for deviceSn without category prefix" time="0.078">
-    </testcase>
-    <testcase classname="Device Pull APIs - Common Tests (E2E) Device-005: Invalid deviceSn Format DEV005-VAL-002: should return 400 for deviceSn with unknown category prefix" name="Device Pull APIs - Common Tests (E2E) Device-005: Invalid deviceSn Format DEV005-VAL-002: should return 400 for deviceSn with unknown category prefix" time="0.074">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 400
-Received: 401
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-common.e2e-spec.ts:478:31)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-  </testsuite>
-  <testsuite name="Software Pull APIs - Digitalised Tracking System (E2E)" errors="0" failures="2" skipped="0" timestamp="2026-02-04T07:55:46" time="16.466" tests="33">
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return paginated list with valid category4S and siteId" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return paginated list with valid category4S and siteId" time="0.369">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return paginated list with cicSiteId instead of siteId" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return paginated list with cicSiteId instead of siteId" time="0.215">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should use default pagination (pageNum=1, pageSize=10)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should use default pagination (pageNum=1, pageSize=10)" time="0.285">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should support custom pagination" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should support custom pagination" time="0.283">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return list sorted by createTime descending (CIC spec requirement)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return list sorted by createTime descending (CIC spec requirement)" time="0.272">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return software with plantToolProperties for digitalised-tracking-system" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return software with plantToolProperties for digitalised-tracking-system" time="0.205">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return correct totalCount matching list length across pages" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Happy Path should return correct totalCount matching list length across pages" time="0.571">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return 10002 when both siteId and cicSiteId are missing (CIC spec)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return 10002 when both siteId and cicSiteId are missing (CIC spec)" time="0.004">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return empty list when no software matches" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return empty list when no software matches" time="0.206">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return 10001 for invalid pageNum (negative) (CIC spec)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return 10001 for invalid pageNum (negative) (CIC spec)" time="0.002">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return 10001 for invalid pageNum (zero) (CIC spec)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return 10001 for invalid pageNum (zero) (CIC spec)" time="0.002">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return 10001 for invalid pageSize (exceeds max 200) (CIC spec)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should return 10001 for invalid pageSize (exceeds max 200) (CIC spec)" time="0.001">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should accept max pageSize (200)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should accept max pageSize (200)" time="0.279">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should NOT support startTime/endTime parameters (unlike Device-004)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Edge Cases &amp; Validation should NOT support startTime/endTime parameters (unlike Device-004)" time="0.279">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return ISO 8601 format for createTime" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return ISO 8601 format for createTime" time="0.206">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should include required fields in plantToolProperties" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should include required fields in plantToolProperties" time="0.207">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return correct types for all fields" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return correct types for all fields" time="0.281">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should include all required fields in plantToolProperties" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should include all required fields in plantToolProperties" time="0.289">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return voltage enum values according to CIC docs (1, 2, 3, or 4 only)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return voltage enum values according to CIC docs (1, 2, 3, or 4 only)" time="0.275">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 0
-Received: 10
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/software-digitalised-tracking-system.e2e-spec.ts:675:53)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return checkStatus enum values according to CIC docs (0, 1, or 2 only)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return checkStatus enum values according to CIC docs (0, 1, or 2 only)" time="0.276">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return certificateStatus enum values according to CIC docs (0, 1, 2, 3, 4, or 5 only)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return certificateStatus enum values according to CIC docs (0, 1, 2, 3, 4, or 5 only)" time="0.301">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return values according to CIC docs (not default &quot;N/A&quot; or &quot;1970-01-01&quot;)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return values according to CIC docs (not default &quot;N/A&quot; or &quot;1970-01-01&quot;)" time="0.287">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 0
-Received: 120
-    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/software-digitalised-tracking-system.e2e-spec.ts:894:47)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return ISO 8601 format for createTime" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should return ISO 8601 format for createTime" time="0.283">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should not return empty strings for required string fields" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-004: Query software related data Response Structure Validation should not return empty strings for required string fields" time="0.405">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Happy Path should return single software by machineId" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Happy Path should return single software by machineId" time="0.434">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Happy Path should return software with all required fields" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Happy Path should return software with all required fields" time="0.423">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Happy Path should return same data structure as Software-004 list item" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Happy Path should return same data structure as Software-004 list item" time="0.432">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Edge Cases should return 400/404 when machineId does not exist" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Edge Cases should return 400/404 when machineId does not exist" time="0.081">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Edge Cases should return 10001 for invalid category4S (CIC spec)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Edge Cases should return 10001 for invalid category4S (CIC spec)" time="0.003">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Edge Cases should return 400 when machineId is empty" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Edge Cases should return 400 when machineId is empty" time="0.002">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Response Structure Validation should return ISO 8601 format for timestamps" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Response Structure Validation should return ISO 8601 format for timestamps" time="0.425">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Response Structure Validation should return correct types for all fields (Software-005)" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Response Structure Validation should return correct types for all fields (Software-005)" time="0.437">
-    </testcase>
-    <testcase classname="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Response Structure Validation should return same structure as Software-004 list item" name="Software Pull APIs - Digitalised Tracking System (E2E) Software-005: Query software properties by ID Response Structure Validation should return same structure as Software-004 list item" time="0.434">
+    <testcase classname="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Array vs Single Object Input should handle single object input correctly" name="Smart Lock Push Service - Measurements (E2E) handleMeasurementCreate (Measurement-001) Array vs Single Object Input should handle single object input correctly" time="0.077">
     </testcase>
   </testsuite>
 </testsuites>
