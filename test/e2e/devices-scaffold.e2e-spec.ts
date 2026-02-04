@@ -14,6 +14,7 @@ import { getTestDatabaseConfig } from './helpers/database.helper';
 import { TransformInterceptor } from '../../src/common/interceptors/transform.interceptor';
 import { LoggingInterceptor } from '../../src/common/interceptors/logging.interceptor';
 import { ResponseCode } from '../../src/common/constants/response-code.constant';
+import { ScaffoldDeviceType } from '../../src/modules/scaffold/enums/ScaffoldDeviceType';
 
 describe('Device Pull APIs - Scaffold (E2E)', () => {
   let app: INestApplication;
@@ -665,6 +666,352 @@ describe('Device Pull APIs - Scaffold (E2E)', () => {
           expect(device.siteId).toBeDefined();
         }
       });
+
+      it('should return correct types for all fields', async () => {
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        if (response.body.data.list.length > 0) {
+          response.body.data.list.forEach((device: any) => {
+            // Top level fields
+            expect(typeof device.category4S).toBe('string');
+            expect(typeof device.siteId).toBe('string');
+            if (device.cicSiteId !== undefined) {
+              expect(typeof device.cicSiteId).toBe('number');
+            }
+            expect(typeof device.pushAt).toBe('string');
+
+            // deviceProperties
+            expect(typeof device.deviceProperties).toBe('object');
+            expect(Array.isArray(device.deviceProperties)).toBe(false);
+            expect(typeof device.deviceProperties.deviceSn).toBe('string');
+            expect(typeof device.deviceProperties.deviceName).toBe('string');
+            expect(typeof device.deviceProperties.expirationTime).toBe(
+              'string',
+            );
+            expect(typeof device.deviceProperties.deviceType).toBe('number');
+            expect(typeof device.deviceProperties.direction).toBe('string');
+
+            // additionalProperties (optional)
+            if (device.additionalProperties) {
+              expect(typeof device.additionalProperties).toBe('object');
+              expect(Array.isArray(device.additionalProperties)).toBe(false);
+              if (device.additionalProperties.locationDesc) {
+                expect(typeof device.additionalProperties.locationDesc).toBe(
+                  'string',
+                );
+              }
+              if (device.additionalProperties.remark) {
+                expect(typeof device.additionalProperties.remark).toBe(
+                  'string',
+                );
+              }
+            }
+          });
+        }
+      });
+
+      it('should return valid enum values', async () => {
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        const validDeviceTypes = [
+          ScaffoldDeviceType.UNKNOWN, // 0
+          ScaffoldDeviceType.LIANG_FEN, // 1
+          ScaffoldDeviceType.QI_ZAI, // 2
+          ScaffoldDeviceType.DIAO_SHENG, // 3
+        ];
+
+        if (response.body.data.list.length > 0) {
+          response.body.data.list.forEach((device: any) => {
+            // category4S enum
+            expect(device.category4S).toBe(CicDeviceCategory.SCAFFOLD_COUPLER);
+
+            // deviceType enum
+            expect(validDeviceTypes).toContain(
+              device.deviceProperties.deviceType,
+            );
+
+            // direction (currently always "N/A" but should be validated)
+            expect(typeof device.deviceProperties.direction).toBe('string');
+          });
+        }
+      });
+
+      it('should return deviceType values according to CIC docs (1, 2, 3 only)', async () => {
+        // According to CIC docs: deviceType should be 1 (兩分), 2 (七仔), or 3 (吊繩)
+        // Value 0 (UNKNOWN) is implementation default, not in docs
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        const validDeviceTypesPerDocs = new Set([
+          ScaffoldDeviceType.LIANG_FEN, // 1 - 兩分
+          ScaffoldDeviceType.QI_ZAI, // 2 - 七仔
+          ScaffoldDeviceType.DIAO_SHENG, // 3 - 吊繩
+        ]);
+
+        if (response.body.data.list.length > 0) {
+          const devicesWithInvalidType: string[] = [];
+          response.body.data.list.forEach((device: any) => {
+            const deviceType = device.deviceProperties.deviceType;
+            if (!validDeviceTypesPerDocs.has(deviceType)) {
+              devicesWithInvalidType.push(
+                `${device.deviceProperties.deviceSn}: deviceType=${deviceType} (expected 1, 2, or 3)`,
+              );
+            }
+          });
+
+          if (devicesWithInvalidType.length > 0) {
+            console.warn(
+              `⚠️  deviceType values not matching CIC docs. Devices with invalid type: ${devicesWithInvalidType.join(', ')}`,
+            );
+            // Note: This test documents the gap - deviceType=0 (UNKNOWN) is not in CIC docs
+            // Will fail if any device has deviceType=0, which is current implementation default
+          }
+
+          // Assert: All devices should have deviceType in {1, 2, 3} according to docs
+          // But current implementation returns 0 (UNKNOWN) as default
+          // This test will fail to document the discrepancy
+          expect(devicesWithInvalidType.length).toBe(0);
+        }
+      });
+
+      it('should return direction values according to CIC docs (not "N/A")', async () => {
+        // According to CIC docs: direction should be "e.g., North or East"
+        // Current implementation returns "N/A" as default
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        if (response.body.data.list.length > 0) {
+          const devicesWithInvalidDirection: string[] = [];
+          response.body.data.list.forEach((device: any) => {
+            const direction = device.deviceProperties.direction;
+            // Docs expect actual direction values like "North", "East", etc.
+            // Not "N/A"
+            if (direction === 'N/A' || direction === '') {
+              devicesWithInvalidDirection.push(
+                `${device.deviceProperties.deviceSn}: direction="${direction}" (expected actual direction like "North" or "East")`,
+              );
+            }
+          });
+
+          if (devicesWithInvalidDirection.length > 0) {
+            console.warn(
+              `⚠️  direction values not matching CIC docs. Devices with invalid direction: ${devicesWithInvalidDirection.join(', ')}`,
+            );
+            // Note: This test documents the gap - direction="N/A" is not in CIC docs
+            // Will fail if any device has direction="N/A", which is current implementation default
+          }
+
+          // Assert: All devices should have valid direction values according to docs
+          // But current implementation returns "N/A" as default
+          // This test will fail to document the discrepancy
+          expect(devicesWithInvalidDirection.length).toBe(0);
+        }
+      });
+
+      it('should return expirationTime according to CIC docs (not default "1970-01-01T00:00:00Z")', async () => {
+        // According to CIC docs: expirationTime should be "Timestamp of device expiration"
+        // Current implementation returns "1970-01-01T00:00:00Z" as default
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        const defaultExpirationTime = '1970-01-01T00:00:00Z';
+
+        if (response.body.data.list.length > 0) {
+          const devicesWithDefaultExpiration: string[] = [];
+          response.body.data.list.forEach((device: any) => {
+            const expirationTime = device.deviceProperties.expirationTime;
+            if (expirationTime === defaultExpirationTime) {
+              devicesWithDefaultExpiration.push(
+                `${device.deviceProperties.deviceSn}: expirationTime="${expirationTime}" (expected actual expiration timestamp)`,
+              );
+            }
+          });
+
+          if (devicesWithDefaultExpiration.length > 0) {
+            console.warn(
+              `⚠️  expirationTime values not matching CIC docs. Devices with default expiration: ${devicesWithDefaultExpiration.join(', ')}`,
+            );
+            // Note: This test documents the gap - expirationTime="1970-01-01T00:00:00Z" is default, not actual expiration
+            // Will fail if any device has default expiration time
+          }
+
+          // Assert: All devices should have actual expirationTime according to docs
+          // But current implementation returns default "1970-01-01T00:00:00Z"
+          // This test will fail to document the discrepancy
+          expect(devicesWithDefaultExpiration.length).toBe(0);
+        }
+      });
+
+      it('should return remark values according to CIC docs (not "N/A")', async () => {
+        // According to CIC docs: remark should be "e.g., In good condition"
+        // Current implementation returns "N/A" as default
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        if (response.body.data.list.length > 0) {
+          const devicesWithInvalidRemark: string[] = [];
+          response.body.data.list.forEach((device: any) => {
+            if (device.additionalProperties?.remark) {
+              const remark = device.additionalProperties.remark;
+              // Docs expect actual remark values like "In good condition"
+              // Not "N/A"
+              if (remark === 'N/A' || remark === '') {
+                devicesWithInvalidRemark.push(
+                  `${device.deviceProperties.deviceSn}: remark="${remark}" (expected actual remark like "In good condition")`,
+                );
+              }
+            }
+          });
+
+          if (devicesWithInvalidRemark.length > 0) {
+            console.warn(
+              `⚠️  remark values not matching CIC docs. Devices with invalid remark: ${devicesWithInvalidRemark.join(', ')}`,
+            );
+            // Note: This test documents the gap - remark="N/A" is not in CIC docs
+            // Will fail if any device has remark="N/A", which is current implementation default
+          }
+
+          // Assert: All devices should have valid remark values according to docs
+          // But current implementation returns "N/A" as default
+          // This test will fail to document the discrepancy
+          expect(devicesWithInvalidRemark.length).toBe(0);
+        }
+      });
+
+      it('should include all required fields in deviceProperties', async () => {
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        if (response.body.data.list.length > 0) {
+          response.body.data.list.forEach((device: any) => {
+            // Top level required fields
+            expect(device).toHaveProperty('category4S');
+            expect(device).toHaveProperty('siteId');
+            expect(device).toHaveProperty('pushAt');
+            expect(device).toHaveProperty('deviceProperties');
+
+            // deviceProperties required fields
+            expect(device.deviceProperties).toHaveProperty('deviceSn');
+            expect(device.deviceProperties).toHaveProperty('deviceName');
+            expect(device.deviceProperties).toHaveProperty('expirationTime');
+            expect(device.deviceProperties).toHaveProperty('deviceType');
+            expect(device.deviceProperties).toHaveProperty('direction');
+
+            // additionalProperties (optional but if present, should have structure)
+            if (device.additionalProperties) {
+              expect(device.additionalProperties).toHaveProperty(
+                'locationDesc',
+              );
+              expect(device.additionalProperties).toHaveProperty('remark');
+            }
+          });
+        }
+      });
+
+      it('should return valid ISO 8601 format for expirationTime', async () => {
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        if (response.body.data.list.length > 0) {
+          response.body.data.list.forEach((device: any) => {
+            const expirationTime = device.deviceProperties.expirationTime;
+            // ISO 8601 format: YYYY-MM-DDTHH:mm:ss[.SSS]Z or YYYY-MM-DDTHH:mm:ss[.SSS][+-]HH:mm
+            expect(expirationTime).toMatch(
+              /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/,
+            );
+          });
+        }
+      });
+
+      it('should not return empty strings for required string fields', async () => {
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 10,
+          })
+          .expect(200);
+
+        if (response.body.data.list.length > 0) {
+          response.body.data.list.forEach((device: any) => {
+            expect(device.deviceProperties.deviceName).not.toBe('');
+            expect(device.deviceProperties.direction).not.toBe('');
+            if (device.additionalProperties?.locationDesc) {
+              expect(device.additionalProperties.locationDesc).not.toBe('');
+            }
+          });
+        }
+      });
+
+      it('should include additionalProperties in response', async () => {
+        const response = await request(app.getHttpServer())
+          .get(endpoint)
+          .query({
+            category4S,
+            siteId: 'XPC',
+            pageSize: 1,
+          })
+          .expect(200);
+
+        if (response.body.data.list.length > 0) {
+          const device = response.body.data.list[0];
+          // additionalProperties should be present (according to mapper implementation)
+          expect(device.additionalProperties).toBeDefined();
+          expect(device.additionalProperties).toHaveProperty('locationDesc');
+          expect(device.additionalProperties).toHaveProperty('remark');
+        }
+      });
     });
   });
 
@@ -739,6 +1086,91 @@ describe('Device Pull APIs - Scaffold (E2E)', () => {
           console.log(
             `Skipping test: Device ${deviceSn} not found (status: ${response.status})`,
           );
+        }
+      });
+
+      it('should return correct types for all fields (Device-005)', async () => {
+        // Get a device from Device-004 first
+        const listResponse = await request(app.getHttpServer())
+          .get('/api/v1/devices')
+          .query({ category4S, siteId: 'XPC', pageSize: 1 })
+          .expect(200);
+
+        if (listResponse.body.data.list.length > 0) {
+          const listItem = listResponse.body.data.list[0];
+          const deviceSn = listItem.deviceProperties.deviceSn;
+          const encodedSn = deviceSn.startsWith('SC.')
+            ? deviceSn
+            : `SC.${deviceSn}`;
+
+          const detailResponse = await request(app.getHttpServer())
+            .get(`/api/v1/devices/${encodeURIComponent(encodedSn)}`)
+            .expect(200);
+
+          const device = detailResponse.body.data;
+
+          // Type validation
+          expect(typeof device.category4S).toBe('string');
+          expect(typeof device.siteId).toBe('string');
+          if (device.cicSiteId !== undefined) {
+            expect(typeof device.cicSiteId).toBe('number');
+          }
+          expect(typeof device.pushAt).toBe('string');
+          expect(typeof device.deviceProperties).toBe('object');
+          expect(typeof device.deviceProperties.deviceSn).toBe('string');
+          expect(typeof device.deviceProperties.deviceName).toBe('string');
+          expect(typeof device.deviceProperties.expirationTime).toBe('string');
+          expect(typeof device.deviceProperties.deviceType).toBe('number');
+          expect(typeof device.deviceProperties.direction).toBe('string');
+
+          if (device.additionalProperties) {
+            expect(typeof device.additionalProperties).toBe('object');
+            if (device.additionalProperties.locationDesc) {
+              expect(typeof device.additionalProperties.locationDesc).toBe(
+                'string',
+              );
+            }
+            if (device.additionalProperties.remark) {
+              expect(typeof device.additionalProperties.remark).toBe('string');
+            }
+          }
+        }
+      });
+
+      it('should return same structure as Device-004 list item', async () => {
+        // Get a device from Device-004
+        const listResponse = await request(app.getHttpServer())
+          .get('/api/v1/devices')
+          .query({ category4S, siteId: 'XPC', pageSize: 1 })
+          .expect(200);
+
+        if (listResponse.body.data.list.length > 0) {
+          const listItem = listResponse.body.data.list[0];
+          const deviceSn = listItem.deviceProperties.deviceSn;
+          const encodedSn = deviceSn.startsWith('SC.')
+            ? deviceSn
+            : `SC.${deviceSn}`;
+
+          // Get same device from Device-005
+          const detailResponse = await request(app.getHttpServer())
+            .get(`/api/v1/devices/${encodeURIComponent(encodedSn)}`)
+            .expect(200);
+
+          const detailItem = detailResponse.body.data;
+
+          // Should have same structure (not exact same values, but same fields)
+          expect(detailItem).toHaveProperty('category4S');
+          expect(detailItem).toHaveProperty('siteId');
+          expect(detailItem).toHaveProperty('pushAt');
+          expect(detailItem).toHaveProperty('deviceProperties');
+          expect(detailItem.deviceProperties).toHaveProperty('deviceSn');
+          expect(detailItem.deviceProperties).toHaveProperty('deviceName');
+          expect(detailItem.deviceProperties).toHaveProperty('expirationTime');
+          expect(detailItem.deviceProperties).toHaveProperty('deviceType');
+          expect(detailItem.deviceProperties).toHaveProperty('direction');
+
+          // Should NOT have list array (Device-004 specific)
+          expect(detailItem).not.toHaveProperty('list');
         }
       });
     });
