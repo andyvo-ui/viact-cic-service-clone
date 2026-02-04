@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import {
   IsInt,
   IsOptional,
@@ -81,6 +81,14 @@ export class QueryWithTimeAndPaginationDto extends QueryWithPaginationDto {
   })
   @IsOptional()
   @IsString()
+  @Transform(({ value }) => {
+    // Fix: Express decodes + in query string to space
+    // Replace space with + in timezone offset (e.g., " 08:00" -> "+08:00")
+    if (typeof value === 'string') {
+      return value.replace(/(\d{2}:\d{2}:\d{2})\s(\d{2}:\d{2})$/, '$1+$2');
+    }
+    return value as string | undefined;
+  })
   @IsISO8601({ strict: false })
   startTime?: string;
 
@@ -91,6 +99,14 @@ export class QueryWithTimeAndPaginationDto extends QueryWithPaginationDto {
   })
   @IsOptional()
   @IsString()
+  @Transform(({ value }) => {
+    // Fix: Express decodes + in query string to space
+    // Replace space with + in timezone offset (e.g., " 08:00" -> "+08:00")
+    if (typeof value === 'string') {
+      return value.replace(/(\d{2}:\d{2}:\d{2})\s(\d{2}:\d{2})$/, '$1+$2');
+    }
+    return value as string | undefined;
+  })
   @IsISO8601({ strict: false })
   endTime?: string;
 }

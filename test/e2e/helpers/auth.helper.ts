@@ -7,10 +7,12 @@ import { Reflector } from '@nestjs/core';
  */
 @Injectable()
 export class MockAuthGuard implements CanActivate {
-  constructor(private reflector?: Reflector) {}
+  constructor(private readonly reflector?: Reflector) {}
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   canActivate(_context: ExecutionContext): boolean {
     // Bypass authentication - always allow
+    // _context is unused but required by interface
     return true;
   }
 }

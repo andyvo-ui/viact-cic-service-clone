@@ -37,17 +37,14 @@ export class PaginationService {
       return undefined;
     }
 
-    const timeFilter: WhereOptions = {};
+    const timeFilter: Record<string | symbol, unknown> = {};
 
     if (startTime && endTime) {
-      timeFilter[Op.between as unknown as string] = [
-        new Date(startTime),
-        new Date(endTime),
-      ];
+      timeFilter[Op.between] = [new Date(startTime), new Date(endTime)];
     } else if (startTime) {
-      timeFilter[Op.gte as unknown as string] = new Date(startTime);
+      timeFilter[Op.gte] = new Date(startTime);
     } else if (endTime) {
-      timeFilter[Op.lte as unknown as string] = new Date(endTime);
+      timeFilter[Op.lte] = new Date(endTime);
     }
 
     if (Object.keys(timeFilter).length > 0) {

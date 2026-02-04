@@ -117,7 +117,15 @@ export class ScaffoldDeviceMapper implements McpDeviceMapper<
       siteId,
       cicSiteId: mapping?.cicSiteId,
       deviceSn,
-      pushAt: new Date().toISOString(),
+      // pushAt: According to CIC docs, in Pull API context, pushAt should be the time when data was last updated
+      // For digitalized-tracking-system: updated_at → pushAt, created_at → createTime
+      // For scaffold: use updated_at (last update time) as pushAt
+      // Fallback to created_at if updated_at is not available
+      pushAt: device.updated_at
+        ? new Date(device.updated_at).toISOString()
+        : device.created_at
+          ? new Date(device.created_at).toISOString()
+          : new Date().toISOString(),
       deviceProperties: {
         deviceSn,
         deviceName,

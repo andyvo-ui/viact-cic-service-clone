@@ -36,7 +36,7 @@ export function makeRequest(app: INestApplication): ReturnType<typeof request> {
 export function makeAuthenticatedRequest(
   app: INestApplication,
 ): ReturnType<typeof request> {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   return request(app.getHttpServer()).set(
     'authorization',
     'Bearer mock-test-token',

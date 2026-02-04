@@ -1,5 +1,11 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
+import { Op } from 'sequelize';
 import { PaginationService } from '../../../common/services/pagination.service';
 import ScaffoldDevice from '../entities/scaffold-device.entity';
 import { ScaffoldDeviceMapper } from '../mappers/scaffold-device.mapper';
@@ -41,6 +47,19 @@ export class ScaffoldPullService implements DeviceFetchService {
       additionalWhere.device_id = query.deviceSn;
     }
 
+    // Handle time range filtering on updated_at (maps to pushAt in response)
+    // According to CIC spec: startTime/endTime filter by pushAt range
+    if (query.startTime || query.endTime) {
+      const timeFilter: Record<string | symbol, unknown> = {};
+      if (query.startTime) {
+        timeFilter[Op.gte] = new Date(query.startTime);
+      }
+      if (query.endTime) {
+        timeFilter[Op.lte] = new Date(query.endTime);
+      }
+      additionalWhere.updated_at = timeFilter;
+    }
+
     const pagination =
       await this.paginationService.paginateWithDto<ScaffoldDevice>(
         this.deviceRepo,
@@ -79,7 +98,7 @@ export class ScaffoldPullService implements DeviceFetchService {
       where: { device_id: rawSn },
     });
     if (!record) {
-      throw new BadRequestException(`Scaffold device ${deviceSn} not found`);
+      throw new NotFoundException(`Scaffold device ${deviceSn} not found`);
     }
 
     const [mapped] = await this.deviceMapper.toCreate(record);

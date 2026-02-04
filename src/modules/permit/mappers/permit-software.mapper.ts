@@ -120,7 +120,11 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
       category4S: CicSoftwareCategory.E_PERMIT,
       siteId,
       cicSiteId: mapping?.cicSiteId,
-      pushAt: new Date().toISOString(),
+      pushAt: permit.updated_at
+        ? new Date(permit.updated_at).toISOString()
+        : permit.created_at
+          ? new Date(permit.created_at).toISOString()
+          : new Date().toISOString(),
       epermitProperties,
     };
   }
