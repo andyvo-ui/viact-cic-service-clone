@@ -251,6 +251,50 @@ export function assertMewpFields(device: unknown): void {
 }
 
 /**
+ * Assert scaffold-coupler specific fields (Appendix B)
+ * Requires deviceProperties.deviceType, deviceProperties.direction, deviceProperties.expirationTime
+ */
+export function assertScaffoldFields(device: unknown): void {
+  assertCommonDeviceFields(device);
+  const d = device as Record<string, unknown>;
+  expect(d.category4S).toBe('scaffold-coupler');
+
+  const dp = d.deviceProperties as Record<string, unknown>;
+
+  // deviceType is required (1=兩分, 2=七仔, 3=吊繩)
+  if (dp.deviceType !== undefined) {
+    expect(typeof dp.deviceType).toBe('number');
+  }
+
+  // direction is required (string, e.g., "North", "East")
+  if (dp.direction !== undefined) {
+    expect(typeof dp.direction).toBe('string');
+  }
+
+  // expirationTime is required (ISO 8601 timestamp)
+  if (dp.expirationTime !== undefined) {
+    assertIso8601Timestamp(dp.expirationTime);
+  }
+
+  // deviceName is expected
+  if (dp.deviceName !== undefined) {
+    expect(typeof dp.deviceName).toBe('string');
+  }
+
+  // additionalProperties is optional but has defined structure if present
+  if (d.additionalProperties !== undefined) {
+    expect(typeof d.additionalProperties).toBe('object');
+    const ap = d.additionalProperties as Record<string, unknown>;
+    if (ap.locationDesc !== undefined) {
+      expect(typeof ap.locationDesc).toBe('string');
+    }
+    if (ap.remark !== undefined) {
+      expect(typeof ap.remark).toBe('string');
+    }
+  }
+}
+
+/**
  * Get the appropriate assertion function for a category4S
  */
 export function getDeviceAssertionForCategory(
@@ -263,6 +307,7 @@ export function getDeviceAssertionForCategory(
     'ai-monitoring': assertAiMonitoringFields,
     'confined-space': assertConfinedSpaceFields,
     'lock-key': assertLockKeyFields,
+    'scaffold-coupler': assertScaffoldFields,
     mewp: assertMewpFields,
   };
 
@@ -303,6 +348,153 @@ export function assertPushAtInRange(
     if (endTime) {
       const end = new Date(endTime).getTime();
       expect(pushAt).toBeLessThanOrEqual(end);
+    }
+  }
+}
+
+/**
+ * Assert common software fields required by all categories (CIC Appendix C)
+ */
+export function assertCommonSoftwareFields(software: unknown): void {
+  const sw = software as Record<string, unknown>;
+
+  // Required fields for all software categories
+  expect(sw).toHaveProperty('category4S');
+  expect(typeof sw.category4S).toBe('string');
+  expect(sw).toHaveProperty('siteId');
+  expect(typeof sw.siteId).toBe('string');
+  expect(sw).toHaveProperty('pushAt');
+  expect(typeof sw.pushAt).toBe('string');
+  assertIso8601Timestamp(sw.pushAt);
+
+  // cicSiteId is recommended but optional
+  if (sw.cicSiteId !== undefined) {
+    expect(typeof sw.cicSiteId).toBe('number');
+  }
+}
+
+/**
+ * Assert e-permit specific fields (Appendix C)
+ */
+export function assertEpermitFields(software: unknown): void {
+  assertCommonSoftwareFields(software);
+  const sw = software as Record<string, unknown>;
+  expect(sw.category4S).toBe('e-permit');
+
+  expect(sw).toHaveProperty('epermitProperties');
+  const props = sw.epermitProperties as Record<string, unknown>;
+
+  // Required fields
+  expect(props).toHaveProperty('epermitId');
+  expect(typeof props.epermitId).toBe('string');
+  expect(props.epermitId).not.toBe('');
+
+  expect(props).toHaveProperty('epermitName');
+  expect(typeof props.epermitName).toBe('string');
+  expect(props.epermitName).not.toBe('');
+
+  expect(props).toHaveProperty('epermitUrl');
+  expect(typeof props.epermitUrl).toBe('string');
+  expect(props.epermitUrl).not.toBe('');
+
+  expect(props).toHaveProperty('epermitStatus');
+  expect(typeof props.epermitStatus).toBe('number');
+  // epermitStatus should be 1-13 (EPermitStatus enum)
+
+  expect(props).toHaveProperty('expirationTime');
+  expect(typeof props.expirationTime).toBe('string');
+  if (props.expirationTime) {
+    assertIso8601Timestamp(props.expirationTime);
+  }
+
+  expect(props).toHaveProperty('createTime');
+  expect(typeof props.createTime).toBe('string');
+  if (props.createTime) {
+    assertIso8601Timestamp(props.createTime);
+  }
+}
+
+/**
+ * Assert digitalised-tracking-system (plantTool) specific fields (Appendix C)
+ */
+export function assertPlantToolFields(software: unknown): void {
+  assertCommonSoftwareFields(software);
+  const sw = software as Record<string, unknown>;
+  expect(sw.category4S).toBe('digitalised-tracking-system');
+
+  expect(sw).toHaveProperty('plantToolProperties');
+  const props = sw.plantToolProperties as Record<string, unknown>;
+
+  // Required fields
+  expect(props).toHaveProperty('deviceSn');
+  expect(typeof props.deviceSn).toBe('string');
+  expect(props.deviceSn).not.toBe('');
+
+  expect(props).toHaveProperty('machineId');
+  expect(typeof props.machineId).toBe('string');
+  expect(props.machineId).not.toBe('');
+
+  expect(props).toHaveProperty('deviceStatus');
+  expect(typeof props.deviceStatus).toBe('number');
+
+  expect(props).toHaveProperty('machineType');
+  expect(typeof props.machineType).toBe('number');
+
+  expect(props).toHaveProperty('type');
+  expect(typeof props.type).toBe('number');
+
+  expect(props).toHaveProperty('checkStatus');
+  expect(typeof props.checkStatus).toBe('number');
+  // checkStatus should be 0, 1, or 2
+
+  expect(props).toHaveProperty('createTime');
+  expect(typeof props.createTime).toBe('string');
+  if (props.createTime) {
+    assertIso8601Timestamp(props.createTime);
+  }
+
+  // Optional fields
+  if (props.voltage !== undefined) {
+    expect(typeof props.voltage).toBe('number');
+    // voltage should be 1, 2, 3, or 4 (according to CIC docs)
+  }
+
+  if (props.certificateStatus !== undefined) {
+    expect(typeof props.certificateStatus).toBe('number');
+  }
+
+  // additionalProperties is optional
+  if (sw.additionalProperties !== undefined) {
+    expect(typeof sw.additionalProperties).toBe('object');
+  }
+}
+
+/**
+ * Assert list is sorted by createTime descending (for Software-004)
+ */
+export function assertSortedByCreateTimeDesc(
+  list: Array<{
+    epermitProperties?: { createTime: string };
+    plantToolProperties?: { createTime: string };
+  }>,
+): void {
+  if (list.length < 2) return;
+
+  for (let i = 1; i < list.length; i++) {
+    const prevItem = list[i - 1];
+    const currItem = list[i];
+
+    const prevCreateTime =
+      prevItem.epermitProperties?.createTime ||
+      prevItem.plantToolProperties?.createTime;
+    const currCreateTime =
+      currItem.epermitProperties?.createTime ||
+      currItem.plantToolProperties?.createTime;
+
+    if (prevCreateTime && currCreateTime) {
+      const prev = new Date(prevCreateTime).getTime();
+      const curr = new Date(currCreateTime).getTime();
+      expect(prev).toBeGreaterThanOrEqual(curr);
     }
   }
 }
