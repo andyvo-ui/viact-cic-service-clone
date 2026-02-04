@@ -1,8 +1,40 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
-import { Expose, Type } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
 import { ApiResponse } from 'src/common/interceptors/transform.interceptor';
 import { IsOptional, IsString } from 'class-validator';
+import { formatTimestampWithTimezone } from '../../../common/utils/timestamp.util';
+import type { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
+
+/** Default machineProperties when not provided (CIC 4S) */
+export const DEFAULT_MACHINE_PROPERTIES: Record<string, unknown> = {
+  machineId: 'N/A',
+  machineType: 0,
+};
+
+/** Categories that require machineProperties (CIC 4S) */
+const MACHINE_PROPERTIES_CATEGORIES: Set<string> = new Set([
+  CicDeviceCategory.AI_MONITORING,
+  CicDeviceCategory.TOWER_CRANE,
+  CicDeviceCategory.MOBILE_PLANT_OPERATION,
+]);
+
+/**
+ * Ensure device has machineProperties for CIC API when category4S is ai-monitoring, tower-crane, or mobile-plant-operation.
+ */
+export function withDefaultMachineProperties(device: McpDevice): McpDevice {
+  if (!MACHINE_PROPERTIES_CATEGORIES.has(device.category4S)) {
+    return device;
+  }
+  const mp = device.machineProperties;
+  if (mp && typeof mp === 'object' && Object.keys(mp).length > 0) {
+    return { ...device, machineProperties: mp };
+  }
+  return {
+    ...device,
+    machineProperties: { ...DEFAULT_MACHINE_PROPERTIES },
+  };
+}
 
 export class DevicePropertiesDto {
   @ApiProperty({
@@ -222,16 +254,35 @@ export class DeviceDto {
   cicSiteId?: number;
 
   @ApiProperty({
-    description: 'Push timestamp in ISO 8601 format with timezone',
+    description: 'Push timestamp in ISO 8601 format with timezone (CIC spec)',
     example: '2025-01-06T14:40:16+08:00',
   })
   @Expose()
+  @Transform(({ value }: { value: string | Date | undefined }) => {
+    const formatted = formatTimestampWithTimezone(value ?? new Date());
+    return formatted ?? '';
+  })
   pushAt: string;
 
   @ApiProperty({ type: DevicePropertiesDto })
   @Expose()
   @Type(() => DevicePropertiesDto)
   deviceProperties: DevicePropertiesDto;
+
+  /** CIC 4S: machine properties object; default { machineId: 'N/A', machineType: 0 } when not provided */
+  @ApiProperty({
+    description:
+      'Machine properties object (CIC 4S). Defaults to { machineId: "N/A", machineType: 0 } when not set.',
+    example: { machineId: 'N/A', machineType: 0 },
+  })
+  @Expose()
+  @Transform(({ value }: { value: Record<string, unknown> | undefined }) => {
+    if (value && typeof value === 'object' && Object.keys(value).length > 0) {
+      return value;
+    }
+    return { machineId: 'N/A', machineType: 0 };
+  })
+  machineProperties?: Record<string, unknown>;
 
   @ApiProperty({ type: AdditionalPropertiesDto })
   @Expose()

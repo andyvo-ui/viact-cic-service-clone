@@ -105,7 +105,7 @@ export class AiCameraAlertMapper implements McpAlertMapper<
       siteId,
       cicSiteId,
       deviceSn,
-      pushAt: new Date().toISOString(),
+      pushAt: new Date(detection.updated_at).toISOString(),
       alertProperties: {
         alertId: detection.id,
         alertType,

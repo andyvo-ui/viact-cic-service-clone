@@ -29,10 +29,10 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
    */
   async toCreate(source: Permit[] | Permit): Promise<McpSoftware[]> {
     const permits = Array.isArray(source) ? source : [source];
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+
     const uniqueCompanyCodes = uniq(
       permits.map((permit) => permit.company_code),
-    ) as string[];
+    );
     const companyMapping =
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
         uniqueCompanyCodes,

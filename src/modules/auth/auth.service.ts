@@ -45,7 +45,9 @@ export class AuthService {
     const { data }: { data: unknown } = await firstValueFrom(
       this.httpService.post(
         url,
-        {},
+        {
+          access_token: accessToken,
+        },
         {
           headers: {
             authorization: `Bearer ${accessToken}`,

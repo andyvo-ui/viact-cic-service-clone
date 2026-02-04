@@ -12,6 +12,7 @@ import { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
 import type { PaginationResult } from '../../../common/services/pagination.service';
 import { AiCameraDeviceMapper } from '../mappers/ai-camera-device.mapper';
 import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
+import { decodeDeviceSn } from 'src/modules/device/device.utils';
 
 @Injectable()
 export class AiMonitoringPullService implements DeviceFetchService {
@@ -42,7 +43,8 @@ export class AiMonitoringPullService implements DeviceFetchService {
     }
 
     if (query.deviceSn) {
-      additionalWhere.id = query.deviceSn;
+      const decoded = decodeDeviceSn(query.deviceSn);
+      additionalWhere.id = decoded.deviceSn;
     }
 
     if (query.category4S === CicDeviceCategory.TOWER_CRANE) {

@@ -86,7 +86,7 @@ export class SmartLockDeviceMapper implements McpDeviceMapper<
       category4S: CicDeviceCategory.LOCK_KEY,
       siteId,
       cicSiteId: mapping?.cicSiteId,
-      pushAt: new Date().toISOString(),
+      pushAt: new Date(device.updated_at).toISOString(),
       deviceProperties: {
         deviceSn,
         deviceName: device.name ?? deviceSn,

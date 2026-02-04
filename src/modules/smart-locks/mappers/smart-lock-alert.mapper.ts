@@ -69,7 +69,7 @@ export class SmartLockAlertMapper implements McpAlertMapper<
       siteId,
       cicSiteId: mapping?.cicSiteId,
       deviceSn,
-      pushAt: new Date().toISOString(),
+      pushAt: new Date(event.datetime).toISOString(),
       alertProperties: {
         alertId: event.id,
         alertType,

@@ -40,7 +40,13 @@ export class GasSensorPullService implements DeviceFetchService {
     }
 
     if (query.deviceSn) {
-      additionalWhere.device_id = query.deviceSn;
+      const decoded = decodeDeviceSn(query.deviceSn);
+      if (decoded.category4S !== CicDeviceCategory.CONFINED_SPACE) {
+        throw new BadRequestException(
+          'Device does not belong to gas sensors (confined-space)',
+        );
+      }
+      additionalWhere.device_id = decoded.deviceSn;
     }
 
     // Custom pagination with includes for object_mapping relation

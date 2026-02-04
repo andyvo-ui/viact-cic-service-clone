@@ -90,7 +90,7 @@ export class SmartWatchDeviceMapper implements McpDeviceMapper<
       category4S: CicDeviceCategory.SMART_MONITORING_DEVICE,
       siteId,
       cicSiteId: mapping?.cicSiteId,
-      pushAt: new Date().toISOString(),
+      pushAt: new Date(device.updated_at).toISOString(),
       deviceProperties: {
         deviceSn,
         deviceName: device.name,

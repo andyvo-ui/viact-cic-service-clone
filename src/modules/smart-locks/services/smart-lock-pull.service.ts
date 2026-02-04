@@ -37,7 +37,11 @@ export class SmartLockPullService implements DeviceFetchService {
     }
 
     if (query.deviceSn) {
-      additionalWhere.id = query.deviceSn;
+      const decoded = decodeDeviceSn(query.deviceSn);
+      if (decoded.category4S !== CicDeviceCategory.LOCK_KEY) {
+        throw new BadRequestException('Device does not belong to smart-locks');
+      }
+      additionalWhere.id = decoded.deviceSn;
     }
 
     const pagination =

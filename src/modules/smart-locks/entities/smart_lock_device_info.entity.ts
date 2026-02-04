@@ -64,9 +64,9 @@ export class SmartLockDeviceInfo extends Model {
 
   @CreatedAt
   @Column
-  created_at?: Date;
+  created_at: Date;
 
   @UpdatedAt
   @Column
-  updated_at?: Date;
+  updated_at: Date;
 }

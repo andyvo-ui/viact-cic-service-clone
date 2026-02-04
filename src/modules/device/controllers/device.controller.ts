@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { BaseController } from '../../../common/controllers/base.controller';
 import { TransformerService } from '../../../common/services/transformer.service';
@@ -6,11 +6,14 @@ import { DeviceService } from '../services/device.service';
 import {
   DeviceDto,
   GetDeviceResponseDto,
+  withDefaultMachineProperties,
 } from '../dto/get-device-response.dto';
 import { QueryDevicesDto } from '../dto/device-query.dto';
 import { ListDeviceResponseDto } from '../dto/list-device-response.dto';
+import { UmsAuthGuard } from '../../auth/guards/ums-auth.guard';
 
 @ApiTags('Device Pull APIs')
+@UseGuards(UmsAuthGuard)
 @Controller('api/v1')
 export class DeviceController extends BaseController {
   constructor(
@@ -43,7 +46,11 @@ export class DeviceController extends BaseController {
   })
   async getDevices(@Query() query: QueryDevicesDto) {
     const result = await this.deviceService.getDevices(query);
-    return this.transformPaginationResponse(DeviceDto, result, 'success');
+    const normalized = {
+      ...result,
+      list: result.list.map((device) => withDefaultMachineProperties(device)),
+    };
+    return this.transformPaginationResponse(DeviceDto, normalized, 'success');
   }
 
   @Get('devices/:deviceSn')
@@ -61,6 +68,7 @@ export class DeviceController extends BaseController {
   })
   async getDevice(@Param('deviceSn') deviceSn: string) {
     const result = await this.deviceService.getDeviceBySn(deviceSn);
-    return this.transformResponse(DeviceDto, result, 'success');
+    const normalized = withDefaultMachineProperties(result);
+    return this.transformResponse(DeviceDto, normalized, 'success');
   }
 }

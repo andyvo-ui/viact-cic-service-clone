@@ -1,107 +1,136 @@
-# E2E Tests for Pull APIs
+# E2E Tests for CIC SSSS API Framework Pull APIs
 
-This directory contains end-to-end tests for the CIC SSSS API Framework Pull APIs (Device-004, Device-005, Software-004, Software-005).
+This directory contains end-to-end tests for the CIC SSSS API Framework Baseline v0.12 Pull APIs (Device-004, Device-005, Software-004, Software-005).
 
-## ⚠️ Important Notes
+## Overview
 
 **These are PULL APIs - READ-ONLY tests:**
+
 - Tests connect to the **PROVIDER database** (solution vendor), NOT CIC service database
 - Tests **ONLY query/read data** - never create, update, or delete
-- **DO NOT** truncate, modify, or delete any tables in provider database
-- Tests use **existing data** in provider database
+- Tests use **real UMS authentication** (OAuth client_credentials)
+- Tests verify API responses match CIC SSSS API Framework Baseline v0.12 spec
 
-## Setup Instructions
+## Test File Structure
 
-### 1. Database Configuration
-
-Before running tests, you need to configure the database connection to the **provider database**. The test helpers use placeholders that you need to replace with actual values from `.env.development`.
-
-**Option 1: Set Environment Variables**
-
-```bash
-export DATABASE_HOST="provider-db-host"
-export DATABASE_PORT="3306"
-export DATABASE_USERNAME="provider-db-username"
-export DATABASE_PASSWORD="provider-db-password"
-export DATABASE_SCHEMA="provider-database-name"
+```
+test/e2e/
+├── helpers/
+│   ├── ums-auth.helper.ts       # Real UMS OAuth token fetcher
+│   ├── cic-assertions.helper.ts # CIC spec validation helpers
+│   ├── test-app.helper.ts       # NestJS test app factory
+│   ├── database.helper.ts       # Database connection config
+│   ├── auth.helper.ts           # Mock auth guard (legacy)
+│   └── api.helper.ts            # Test app creation helpers (legacy)
+├── device-pull-common.e2e-spec.ts           # Common auth/validation/pagination tests
+├── device-pull-smart-monitoring-device.e2e-spec.ts
+├── device-pull-tower-crane.e2e-spec.ts
+├── device-pull-mobile-plant-operation.e2e-spec.ts
+├── device-pull-ai-monitoring.e2e-spec.ts
+├── device-pull-confined-space.e2e-spec.ts
+├── device-pull-lock-key.e2e-spec.ts
+├── device-pull-mewp.e2e-spec.ts
+└── software-digitalised-tracking-system.e2e-spec.ts
 ```
 
-**Option 2: Edit `test/e2e/helpers/database.helper.ts`**
+## Environment Configuration
 
-Replace the placeholders in `getTestDatabaseConfig()`:
-- `'enter db host'` → provider database host
-- `'enter db username'` → provider database username
-- `'enter db password'` → provider database password
-- `'enter db schema'` → provider database name
+Tests automatically load environment variables from `.env.development` using dotenv.
 
-### 2. Provider Database
+### Required Variables (in .env.development)
 
-- Tests connect to the **provider's database** (solution vendor)
-- Ensure you have **read-only access** to provider database
-- Tests will use **existing data** in provider database
-- **No migrations needed** - provider database structure is already set up
+```bash
+# UMS Authentication
+OAUTH_HOST=https://ums-ai-dev.viact.net/api/v1/clients/token
+E2E_UMS_CLIENT_ID=cic_sp1
+E2E_UMS_CLIENT_SECRET=your-client-secret
 
-### 3. Test Data
+# Database Connection
+DATABASE_HOST=provider-db-host
+DATABASE_PORT=3306
+DATABASE_USERNAME=provider-db-username
+DATABASE_PASSWORD=provider-db-password
+DATABASE_SCHEMA=provider-database-name
+```
 
-- Tests use **existing data** in provider database
-- No seed data needed - tests query real provider data
-- Ensure provider database has test data for:
-  - Devices (various categories: smart-gate, lock-key, scaffold, mewp, etc.)
-  - Software (e-permit, digitalised-tracking-system)
-  - Companies (for siteId/cicSiteId mapping)
+### Test Data Selectors (Optional - defaults shown)
 
-### 4. Authentication
-
-Authentication is **bypassed** in E2E tests using `MockAuthGuard`. No OAuth tokens are required.
+```bash
+E2E_DEVICE_SITE_ID=XPC
+E2E_DEVICE_CIC_SITE_ID=1001
+```
 
 ## Running Tests
 
 ```bash
 # Run all E2E tests
-npm run test:e2e
+pnpm test:e2e
 
-# Run specific test file
-npm run test:e2e -- device-pull.e2e-spec.ts
+# Run all Device Pull API tests
+pnpm test:e2e -- device-pull
 
-# Run with coverage
-npm run test:e2e -- --coverage
-```
+# Run specific category test
+pnpm test:e2e -- device-pull-lock-key.e2e-spec.ts
 
-## Test Structure
+# Run common validation tests only
+pnpm test:e2e -- device-pull-common.e2e-spec.ts
 
-```
-test/e2e/
-├── helpers/
-│   ├── database.helper.ts    # Database connection (read-only)
-│   ├── auth.helper.ts         # Mock auth guard (bypasses authentication)
-│   └── api.helper.ts          # Test app creation and HTTP requests
-└── *.e2e-spec.ts             # Test files
+# Run with verbose output
+pnpm test:e2e -- --verbose
+
+# Run specific test by name
+pnpm test:e2e -- -t "should return 401"
 ```
 
 ## Test Data Requirements
 
-Tests expect existing data in provider database:
+### Device Data (siteId=XPC required for all)
 
-### Device Data
-- Devices from various categories (smart-gate, lock-key, scaffold, mewp, etc.)
-- Different `company_code` values (for siteId filtering)
-- Different `pushAt` timestamps (for time range filtering)
-- Various device statuses
+Tests require device data for `siteId=XPC` in these CIC v0.12 IoT categories:
 
-### Software Data
-- E-Permit records (`permits` table)
-- Digitalized Tracking System records (`inventories` table)
-- Different `company_code` values
-- Different `createTime` timestamps (for sorting verification)
+- `smart-monitoring-device` - Wearables (smart watches, helmets)
+- `tower-crane` - Tower cranes with machineProperties
+- `mobile-plant-operation` - Mobile machinery with machineProperties
+- `ai-monitoring` - AI cameras with machineProperties
+- `confined-space` - Gas sensors with locationType
+- `lock-key` - Smart locks with lockType, blnState, locationType
+- `mewp` - Mobile Elevating Work Platforms
 
-### Company Data
-- Company records with `company_code` and `cicSiteId` mapping
+### Verify Data Exists
+
+```sql
+-- Check device counts per category for siteId XPC
+SELECT 'smart_watches' as category, COUNT(*) FROM smart_watches WHERE company_code = 'XPC'
+UNION SELECT 'monitors' as category, COUNT(*) FROM monitors WHERE company_code = 'XPC'
+UNION SELECT 'gas_sensors' as category, COUNT(*) FROM gas_sensors WHERE company_code = 'XPC'
+UNION SELECT 'smart_lock_device_info' as category, COUNT(*) FROM smart_lock_device_info WHERE company_code = 'XPC';
+```
+
+## CIC v0.12 Compliance Coverage
+
+### Device-004 (GET /api/v1/devices)
+
+- ✅ Authentication (401 for missing/invalid bearer)
+- ✅ Required params validation (category4S, siteId OR cicSiteId)
+- ✅ Invalid params validation (pageNum, pageSize, startTime, endTime)
+- ✅ Software category rejection (e-permit, digitalised-tracking-system, vr-training)
+- ✅ Pagination defaults (pageNum=1, pageSize=10, max 200)
+- ✅ Sorting by pushAt descending
+- ✅ Time range filtering (startTime, endTime)
+- ✅ deviceSn filtering
+- ✅ Per-category Appendix B field validation
+
+### Device-005 (GET /api/v1/devices/:deviceSn)
+
+- ✅ Authentication validation
+- ✅ deviceSn format validation (category prefix required)
+- ✅ Single device retrieval
+- ✅ Per-category Appendix B field validation
 
 ## Notes
 
 - Tests are **read-only** - no data modification
-- Tests use existing provider database data
-- Authentication is bypassed using `MockAuthGuard`
-- Each test should be independent
-- Tests verify API responses match CIC SSSS API Framework Baseline v0.12 spec
-
+- Tests use **real UMS authentication** tokens
+- RabbitMQ and ClickHouse are stubbed (not required for pull APIs)
+- Each test file is independent and can run in isolation
+- Test timeout is 30 seconds per test (configurable in jest-e2e.json)

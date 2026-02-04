@@ -143,8 +143,8 @@ export class GasSensorAlertMapper implements McpAlertMapper<
     const alertType = getAlertType(alertEvent.messages);
     const alertLevel = this.getAlertLevel(alertEvent.level);
     const alertMessage = getAlertMessage(alertType);
-    const alertTime = moment(alertEvent.created_at).toISOString();
-    const pushTime = moment(alertEvent.date_last_seen_utc).toISOString();
+    const alertTime = moment(alertEvent.date_last_seen_utc).toISOString();
+    const pushTime = moment(alertEvent.updated_at).toISOString();
 
     return {
       category4S: CicDeviceCategory.CONFINED_SPACE,

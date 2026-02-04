@@ -83,7 +83,7 @@ export class GasSensorDeviceMapper implements McpDeviceMapper<
       category4S: CicDeviceCategory.CONFINED_SPACE,
       siteId,
       cicSiteId: mapping?.cicSiteId,
-      pushAt: formatTimestampWithTimezone(new Date())!,
+      pushAt: formatTimestampWithTimezone(new Date(device.updated_at))!,
       deviceProperties: {
         deviceSn,
         deviceName: device.name?.trim() || device.device_id,

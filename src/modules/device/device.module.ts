@@ -10,9 +10,11 @@ import { SmartWatchesModule } from '../smart-watches/smart-watches.module';
 import { GasSensorsModule } from '../gas-sensors/gas-sensors.module';
 import { ScaffoldModule } from '../scaffold/scaffold.module';
 import { MewpModule } from '../mewp/mewp.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
+    AuthModule,
     CompanyModule,
     AiMonitoringModule,
     SmartGateModule,

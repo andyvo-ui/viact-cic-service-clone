@@ -23,6 +23,7 @@ export DATABASE_PORT="3306"  # Optional, default is 3306
 **Option B: Edit `test/e2e/helpers/database.helper.ts`**
 
 Replace placeholders:
+
 ```typescript
 host: process.env.DATABASE_HOST || 'enter db host',  // ← Replace this
 username: process.env.DATABASE_USERNAME || 'enter db username',  // ← Replace this
@@ -33,6 +34,7 @@ database: process.env.DATABASE_SCHEMA || 'enter db schema',  // ← Replace this
 ### Step 2: Update Test Data References
 
 Edit `test/e2e/software-digitalised-tracking-system.e2e-spec.ts` and replace:
+
 - `'XPC'` → your actual `siteId` from provider database (line ~40, ~50, etc.)
 - `123456789` → your actual `cicSiteId` from provider database (line ~50)
 
@@ -90,7 +92,8 @@ PASS  test/e2e/software-digitalised-tracking-system.e2e-spec.ts
 
 ### Error: Connection refused / Cannot connect to database
 
-**Solution**: 
+**Solution**:
+
 - Check database host, port, username, password are correct
 - Ensure provider database is accessible from your machine
 - Check firewall/network settings
@@ -99,6 +102,7 @@ PASS  test/e2e/software-digitalised-tracking-system.e2e-spec.ts
 ### Error: Empty results / No data found
 
 **Solution**:
+
 - Verify provider database has data for the `siteId` you're using
 - Check `inventories` table has records with matching `company_code`
 - Update `siteId` in test file to match actual data in provider database
@@ -109,7 +113,8 @@ PASS  test/e2e/software-digitalised-tracking-system.e2e-spec.ts
 
 ### Error: Authentication failed
 
-**Solution**: 
+**Solution**:
+
 - E2E tests use `MockAuthGuard` to bypass authentication
 - If you see auth errors, check that `MockAuthGuard` is properly configured in test setup
 - Verify `UmsAuthGuard` is being overridden correctly
@@ -117,6 +122,7 @@ PASS  test/e2e/software-digitalised-tracking-system.e2e-spec.ts
 ### Error: Module not found / Import errors
 
 **Solution**:
+
 - Run `npm install` to ensure all dependencies are installed
 - Check that `jest-e2e.json` config is correct
 - Verify TypeScript paths are configured correctly
@@ -124,6 +130,7 @@ PASS  test/e2e/software-digitalised-tracking-system.e2e-spec.ts
 ### Error: Test timeout
 
 **Solution**:
+
 - Increase timeout in `jest-e2e.json` if needed (currently 30 seconds)
 - Check database connection is fast
 - Verify provider database is not overloaded
@@ -133,6 +140,7 @@ PASS  test/e2e/software-digitalised-tracking-system.e2e-spec.ts
 Ensure provider database has:
 
 ### For Digitalised Tracking System:
+
 - `inventories` table with records
 - `company_code` matching your test `siteId` (e.g., 'XPC')
 - `equipmentId` values for Software-005 tests
@@ -165,6 +173,7 @@ SELECT equipmentId FROM inventories WHERE company_code = 'XPC' LIMIT 1;
 ## Next Steps
 
 After running tests successfully:
+
 1. Review test results and fix any failing tests
 2. Update `siteId` values if needed based on actual provider data
 3. Add more test cases as needed

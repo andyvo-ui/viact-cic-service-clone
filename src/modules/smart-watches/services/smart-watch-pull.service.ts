@@ -37,7 +37,13 @@ export class SmartWatchPullService implements DeviceFetchService {
     }
 
     if (query.deviceSn) {
-      additionalWhere.id = query.deviceSn;
+      const decoded = decodeDeviceSn(query.deviceSn);
+      if (decoded.category4S !== CicDeviceCategory.SMART_MONITORING_DEVICE) {
+        throw new BadRequestException(
+          'Device does not belong to smart-watches',
+        );
+      }
+      additionalWhere.id = decoded.deviceSn;
     }
 
     const pagination = await this.paginationService.paginateWithDto<SmartWatch>(
