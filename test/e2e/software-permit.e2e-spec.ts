@@ -411,28 +411,6 @@ describe('Software Pull APIs - E-Permit (E2E)', () => {
         }
       });
 
-      it('should return software with epermitProperties for e-permit', async () => {
-        const response = await request(app.getHttpServer())
-          .get(endpoint)
-          .query({
-            siteId: 'XPC',
-            pageSize: 1,
-          })
-          .expect(200);
-
-        if (response.body.data.list.length > 0) {
-          const software = response.body.data.list[0];
-          expect(software).toHaveProperty('category4S', category4S);
-          expect(software).toHaveProperty('epermitProperties');
-          expect(software.epermitProperties).toHaveProperty('epermitId');
-          expect(software.epermitProperties).toHaveProperty('epermitName');
-          expect(software.epermitProperties).toHaveProperty('epermitUrl');
-          expect(software.epermitProperties).toHaveProperty('epermitStatus');
-          expect(software.epermitProperties).toHaveProperty('expirationTime');
-          expect(software.epermitProperties).toHaveProperty('createTime');
-        }
-      });
-
       it('should return correct totalCount matching list length across pages', async () => {
         const page1Response = await request(app.getHttpServer())
           .get(endpoint)
@@ -555,45 +533,7 @@ describe('Software Pull APIs - E-Permit (E2E)', () => {
     });
 
     describe('Response Structure Validation', () => {
-      it('should return correct types for all fields', async () => {
-        const response = await request(app.getHttpServer())
-          .get(endpoint)
-          .query({
-            siteId: 'XPC',
-            pageSize: 10,
-          })
-          .expect(200);
-
-        if (response.body.data.list.length > 0) {
-          response.body.data.list.forEach((software: any) => {
-            // Top level fields
-            expect(typeof software.category4S).toBe('string');
-            expect(typeof software.siteId).toBe('string');
-            if (software.cicSiteId !== undefined) {
-              expect(typeof software.cicSiteId).toBe('number');
-            }
-            expect(typeof software.pushAt).toBe('string');
-
-            // epermitProperties
-            expect(typeof software.epermitProperties).toBe('object');
-            expect(Array.isArray(software.epermitProperties)).toBe(false);
-            expect(typeof software.epermitProperties.epermitId).toBe('string');
-            expect(typeof software.epermitProperties.epermitName).toBe(
-              'string',
-            );
-            expect(typeof software.epermitProperties.epermitUrl).toBe('string');
-            expect(typeof software.epermitProperties.epermitStatus).toBe(
-              'number',
-            );
-            expect(typeof software.epermitProperties.expirationTime).toBe(
-              'string',
-            );
-            expect(typeof software.epermitProperties.createTime).toBe('string');
-          });
-        }
-      });
-
-      it('should include all required fields in epermitProperties', async () => {
+      it('should include all required fields', async () => {
         const response = await request(app.getHttpServer())
           .get(endpoint)
           .query({
@@ -605,7 +545,7 @@ describe('Software Pull APIs - E-Permit (E2E)', () => {
         if (response.body.data.list.length > 0) {
           response.body.data.list.forEach((software: any) => {
             // Top level required fields
-            expect(software).toHaveProperty('category4S');
+            expect(software).toHaveProperty('category4S', category4S);
             expect(software).toHaveProperty('siteId');
             expect(software).toHaveProperty('pushAt');
             expect(software).toHaveProperty('epermitProperties');
@@ -621,7 +561,7 @@ describe('Software Pull APIs - E-Permit (E2E)', () => {
         }
       });
 
-      it('should return category4S as "e-permit" (according to CIC docs)', async () => {
+      it('should return correct types and ISO 8601 format for all fields', async () => {
         const response = await request(app.getHttpServer())
           .get(endpoint)
           .query({
@@ -631,40 +571,45 @@ describe('Software Pull APIs - E-Permit (E2E)', () => {
           .expect(200);
 
         if (response.body.data.list.length > 0) {
-          response.body.data.list.forEach((software: any) => {
-            expect(software.category4S).toBe(CicSoftwareCategory.E_PERMIT);
-          });
-        }
-      });
+          const iso8601Regex =
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/;
 
-      it('should return ISO 8601 format for pushAt, expirationTime, and createTime', async () => {
-        const response = await request(app.getHttpServer())
-          .get(endpoint)
-          .query({
-            siteId: 'XPC',
-            pageSize: 10,
-          })
-          .expect(200);
-
-        if (response.body.data.list.length > 0) {
           response.body.data.list.forEach((software: any) => {
+            // Type validation
+            expect(typeof software.category4S).toBe('string');
+            expect(typeof software.siteId).toBe('string');
+            if (software.cicSiteId !== undefined) {
+              expect(typeof software.cicSiteId).toBe('number');
+            }
+            expect(typeof software.pushAt).toBe('string');
+
+            // epermitProperties type validation
+            expect(typeof software.epermitProperties).toBe('object');
+            expect(Array.isArray(software.epermitProperties)).toBe(false);
+            expect(typeof software.epermitProperties.epermitId).toBe('string');
+            expect(typeof software.epermitProperties.epermitName).toBe(
+              'string',
+            );
+            expect(typeof software.epermitProperties.epermitUrl).toBe('string');
+            expect(typeof software.epermitProperties.epermitStatus).toBe(
+              'number',
+            );
+            expect(typeof software.epermitProperties.expirationTime).toBe(
+              'string',
+            );
+            expect(typeof software.epermitProperties.createTime).toBe('string');
+
+            // ISO 8601 format validation
             const pushAt = software.pushAt;
             const expirationTime = software.epermitProperties.expirationTime;
             const createTime = software.epermitProperties.createTime;
 
-            // ISO 8601 format: YYYY-MM-DDTHH:mm:ss[.SSS]Z or YYYY-MM-DDTHH:mm:ss[.SSS][+-]HH:mm
-            expect(pushAt).toMatch(
-              /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/,
-            );
+            expect(pushAt).toMatch(iso8601Regex);
             if (expirationTime) {
-              expect(expirationTime).toMatch(
-                /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/,
-              );
+              expect(expirationTime).toMatch(iso8601Regex);
             }
             if (createTime) {
-              expect(createTime).toMatch(
-                /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/,
-              );
+              expect(createTime).toMatch(iso8601Regex);
             }
           });
         }
@@ -769,37 +714,6 @@ describe('Software Pull APIs - E-Permit (E2E)', () => {
         }
       });
 
-      it('should return software with all required fields', async () => {
-        const listResponse = await request(app.getHttpServer())
-          .get(`/api/v1/software/${category4S}`)
-          .query({
-            siteId: 'XPC',
-            pageSize: 1,
-          })
-          .expect(200);
-
-        if (listResponse.body.data.list.length > 0) {
-          const epermitId =
-            listResponse.body.data.list[0].epermitProperties.epermitId;
-
-          const response = await request(app.getHttpServer())
-            .get(`/api/v1/software/${category4S}/${epermitId}`)
-            .expect(200);
-
-          const software = response.body.data;
-          expect(software).toHaveProperty('category4S');
-          expect(software).toHaveProperty('siteId');
-          expect(software).toHaveProperty('pushAt');
-          expect(software).toHaveProperty('epermitProperties');
-          expect(software.epermitProperties).toHaveProperty('epermitId');
-          expect(software.epermitProperties).toHaveProperty('epermitName');
-          expect(software.epermitProperties).toHaveProperty('epermitUrl');
-          expect(software.epermitProperties).toHaveProperty('epermitStatus');
-          expect(software.epermitProperties).toHaveProperty('expirationTime');
-          expect(software.epermitProperties).toHaveProperty('createTime');
-        }
-      });
-
       it('should return same data structure as Software-004 list item', async () => {
         const listResponse = await request(app.getHttpServer())
           .get(`/api/v1/software/${category4S}`)
@@ -849,47 +763,7 @@ describe('Software Pull APIs - E-Permit (E2E)', () => {
     });
 
     describe('Response Structure Validation', () => {
-      it('should return ISO 8601 format for timestamps', async () => {
-        const listResponse = await request(app.getHttpServer())
-          .get(`/api/v1/software/${category4S}`)
-          .query({
-            siteId: 'XPC',
-            pageSize: 1,
-          })
-          .expect(200);
-
-        if (listResponse.body.data.list.length > 0) {
-          const epermitId =
-            listResponse.body.data.list[0].epermitProperties.epermitId;
-
-          const response = await request(app.getHttpServer())
-            .get(`/api/v1/software/${category4S}/${epermitId}`)
-            .expect(200);
-
-          const software = response.body.data;
-          const pushAt = software.pushAt;
-          const expirationTime = software.epermitProperties.expirationTime;
-          const createTime = software.epermitProperties.createTime;
-
-          if (pushAt) {
-            expect(pushAt).toMatch(
-              /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/,
-            );
-          }
-          if (expirationTime) {
-            expect(expirationTime).toMatch(
-              /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/,
-            );
-          }
-          if (createTime) {
-            expect(createTime).toMatch(
-              /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/,
-            );
-          }
-        }
-      });
-
-      it('should return correct types for all fields (Software-005)', async () => {
+      it('should return correct types and ISO 8601 format for all fields', async () => {
         const listResponse = await request(app.getHttpServer())
           .get(`/api/v1/software/${category4S}`)
           .query({
@@ -926,6 +800,24 @@ describe('Software Pull APIs - E-Permit (E2E)', () => {
             'string',
           );
           expect(typeof software.epermitProperties.createTime).toBe('string');
+
+          // ISO 8601 format validation
+          const pushAt = software.pushAt;
+          const expirationTime = software.epermitProperties.expirationTime;
+          const createTime = software.epermitProperties.createTime;
+
+          const iso8601Regex =
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?(Z|[+-]\d{2}:\d{2})$/;
+
+          if (pushAt) {
+            expect(pushAt).toMatch(iso8601Regex);
+          }
+          if (expirationTime) {
+            expect(expirationTime).toMatch(iso8601Regex);
+          }
+          if (createTime) {
+            expect(createTime).toMatch(iso8601Regex);
+          }
         }
       });
     });
