@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { MissingParamException } from '../../../common/exceptions/missing-param.exception';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
 import { PaginationService } from '../../../common/services/pagination.service';
@@ -49,7 +55,8 @@ export class PermitPullService implements SoftwareFetchService {
         query.cicSiteId,
       );
     } else {
-      throw new BadRequestException('Either siteId or cicSiteId is required');
+      // CIC spec (Appendix K, Page 197): Missing parameters → 10002
+      throw new MissingParamException('missing parameters: siteId');
     }
 
     // Handle time range filtering on created_at
@@ -65,12 +72,13 @@ export class PermitPullService implements SoftwareFetchService {
     }
 
     // Use PaginationService for consistent pagination handling
+    // CIC spec: Sort by createTime DESC (mapped from created_at)
     const pagination = await this.paginationService.paginateWithDto<Permit>(
       this.permitRepo,
       query,
       additionalWhere,
-      ['updated_at', 'DESC'], // Order by most recently updated
-      'updated_at', // Cursor field for pagination
+      ['created_at', 'DESC'], // CIC spec: Sort by createTime DESC
+      'created_at', // Cursor field for pagination
     );
 
     // Transform Permit entities to McpSoftware format
@@ -100,7 +108,8 @@ export class PermitPullService implements SoftwareFetchService {
     });
 
     if (!permit) {
-      throw new BadRequestException(`Permit ${id} not found`);
+      // CIC spec: Not found → 40400
+      throw new NotFoundException(`Permit ${id} not found`);
     }
 
     // Transform to McpSoftware format
