@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { MissingParamException } from '../../../common/exceptions/missing-param.exception';
 import { InjectModel } from '@nestjs/sequelize';
 import { PaginationService } from '../../../common/services/pagination.service';
 import MewpDevice from '../entities/mewp-device.entity';
@@ -10,6 +16,7 @@ import type { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
 import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
 import { decodeDeviceSn } from '../../device/device.utils';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
+import { Op } from 'sequelize';
 
 @Injectable()
 export class MewpPullService implements DeviceFetchService {
@@ -33,12 +40,38 @@ export class MewpPullService implements DeviceFetchService {
         query.cicSiteId,
       );
     } else {
-      throw new BadRequestException('Either siteId or cicSiteId is required');
+      // CIC spec (Appendix K, Page 197): Missing parameters → 10002
+      throw new MissingParamException('missing parameters: siteId');
     }
 
     if (query.deviceSn) {
-      // For MEWP, deviceSn maps to device_id field
-      additionalWhere.device_id = query.deviceSn;
+      // deviceSn might be encoded (format: "shortCode.deviceSn") or raw device_id
+      // Try to decode first, if it fails, use as raw device_id
+      try {
+        const decoded = decodeDeviceSn(query.deviceSn);
+        if (decoded.category4S === CicDeviceCategory.MEWP) {
+          additionalWhere.device_id = decoded.deviceSn;
+        } else {
+          // If decoded category doesn't match, use as raw device_id
+          additionalWhere.device_id = query.deviceSn;
+        }
+      } catch {
+        // If decode fails, use as raw device_id
+        additionalWhere.device_id = query.deviceSn;
+      }
+    }
+
+    // Handle time range filtering on updated_at (maps to pushAt in response)
+    // According to CIC spec: startTime/endTime filter by pushAt range
+    if (query.startTime || query.endTime) {
+      const timeFilter: Record<string | symbol, unknown> = {};
+      if (query.startTime) {
+        timeFilter[Op.gte] = new Date(query.startTime);
+      }
+      if (query.endTime) {
+        timeFilter[Op.lte] = new Date(query.endTime);
+      }
+      additionalWhere.updated_at = timeFilter;
     }
 
     const pagination = await this.paginationService.paginateWithDto<MewpDevice>(
@@ -74,7 +107,8 @@ export class MewpPullService implements DeviceFetchService {
       where: { device_id: rawSn },
     });
     if (!record) {
-      throw new BadRequestException(`MEWP device ${deviceSn} not found`);
+      // CIC spec: Not found → 40400
+      throw new NotFoundException(`MEWP device ${deviceSn} not found`);
     }
 
     const [mapped] = await this.deviceMapper.toCreate(record);

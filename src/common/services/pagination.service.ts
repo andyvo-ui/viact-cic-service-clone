@@ -40,10 +40,7 @@ export class PaginationService {
     const timeFilter: Record<string | symbol, unknown> = {};
 
     if (startTime && endTime) {
-      timeFilter[Op.between] = [
-        new Date(startTime),
-        new Date(endTime),
-      ];
+      timeFilter[Op.between] = [new Date(startTime), new Date(endTime)];
     } else if (startTime) {
       timeFilter[Op.gte] = new Date(startTime);
     } else if (endTime) {

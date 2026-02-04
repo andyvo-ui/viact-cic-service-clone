@@ -95,7 +95,11 @@ export class MewpDeviceMapper implements McpDeviceMapper<
       siteId,
       cicSiteId: mapping?.cicSiteId,
       deviceSn,
-      pushAt: new Date().toISOString(),
+      pushAt: device.updated_at
+        ? new Date(device.updated_at).toISOString()
+        : device.created_at
+          ? new Date(device.created_at).toISOString()
+          : new Date().toISOString(),
       deviceProperties: {
         deviceSn,
         deviceName,
