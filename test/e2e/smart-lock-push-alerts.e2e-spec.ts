@@ -16,7 +16,11 @@ import { McpService } from '../../src/modules/mcp/services/mcp.service';
 import { CmpOAuthService } from '../../src/modules/mcp/services/cmp-oauth.service';
 import { CompanyService } from '../../src/modules/company/services/company.service';
 import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
-import { callCmpApi, CicResponseCode } from './helpers/cmp-auth.helper';
+import {
+  callCmpApi,
+  CicResponseCode,
+  initCmpAuthForSuite,
+} from './helpers/cmp-auth.helper';
 import {
   createAlertInput,
   createDeviceInput,
@@ -36,7 +40,8 @@ import {
 
 // Generate unique ID with test case prefix and timestamp to avoid CMP duplicate ID errors
 let testRunId: string;
-beforeAll(() => {
+beforeAll(async () => {
+  await initCmpAuthForSuite();
   testRunId = Date.now().toString(36);
 });
 

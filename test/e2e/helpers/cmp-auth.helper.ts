@@ -137,6 +137,15 @@ export async function getCmpAuthHeader(): Promise<string> {
 }
 
 /**
+ * Fetch and cache CMP token once at the start of the test suite.
+ * Call this in beforeAll() of e2e specs that use callCmpApi so the token
+ * is obtained once and reused for all tests in the suite.
+ */
+export async function initCmpAuthForSuite(): Promise<string> {
+  return getCmpAccessToken();
+}
+
+/**
  * CIC Response codes
  */
 export const CicResponseCode = {
@@ -151,15 +160,19 @@ export const CicResponseCode = {
 } as const;
 
 /**
- * Make a real HTTP call to CMP API
+ * Make a real HTTP call to CMP API.
+ * When authToken is provided (e.g. from beforeAll), it is used and UMS is not called.
  */
 export async function callCmpApi<T = unknown>(
   endpoint: string,
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' = 'GET',
   data?: unknown,
+  authToken?: string,
 ): Promise<{ status: number; data: T }> {
   const { domain } = getCmpConfig();
-  const authHeader = await getCmpAuthHeader();
+  const authHeader = authToken
+    ? `Bearer ${authToken}`
+    : await getCmpAuthHeader();
 
   const url = `${domain}${endpoint}`;
 

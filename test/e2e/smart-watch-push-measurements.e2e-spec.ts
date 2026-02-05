@@ -16,7 +16,11 @@ import { McpService } from '../../src/modules/mcp/services/mcp.service';
 import { CmpOAuthService } from '../../src/modules/mcp/services/cmp-oauth.service';
 import { CompanyService } from '../../src/modules/company/services/company.service';
 import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
-import { callCmpApi, CicResponseCode } from './helpers/cmp-auth.helper';
+import {
+  callCmpApi,
+  CicResponseCode,
+  initCmpAuthForSuite,
+} from './helpers/cmp-auth.helper';
 import {
   createMeasurementInput,
   createDeviceInput,
@@ -35,6 +39,10 @@ import {
 const SHARED_WATCH_SN = 'watch-e2e-shared';
 
 describe('Smart Watch Push Service - Measurements (E2E)', () => {
+  beforeAll(async () => {
+    await initCmpAuthForSuite();
+  });
+
   let service: SmartWatchPushService;
   let realCallApi: jest.Mock;
   let mockCompanyService: { findAndMapCompanyCodeWithCicSiteId: jest.Mock };

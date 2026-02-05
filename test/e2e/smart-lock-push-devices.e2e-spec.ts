@@ -20,6 +20,7 @@ import {
   callCmpApi,
   CicResponseCode,
   getCmpConfig,
+  initCmpAuthForSuite,
 } from './helpers/cmp-auth.helper';
 import {
   createDeviceInput,
@@ -39,8 +40,9 @@ import {
 
 // Generate unique ID with test case prefix and timestamp to avoid CMP duplicate ID errors
 let testRunId: string;
-beforeAll(() => {
-  testRunId = Date.now().toString(36);
+beforeAll(async () => {
+  await initCmpAuthForSuite();
+  testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 });
 
 function uniqueDeviceId(testCase: string): string {

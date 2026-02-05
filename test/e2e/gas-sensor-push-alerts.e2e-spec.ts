@@ -17,7 +17,11 @@ import { CmpOAuthService } from '../../src/modules/mcp/services/cmp-oauth.servic
 import { CompanyService } from '../../src/modules/company/services/company.service';
 import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
 import { ClickHouseService } from '../../src/modules/clickhouse/clickhouse.service';
-import { callCmpApi, CicResponseCode } from './helpers/cmp-auth.helper';
+import {
+  callCmpApi,
+  CicResponseCode,
+  initCmpAuthForSuite,
+} from './helpers/cmp-auth.helper';
 import {
   createAlertInput,
   createMessage,
@@ -38,7 +42,8 @@ import type { GasMeterEvent } from '../../src/modules/gas-sensors/entities/gas-m
 let testRunId: string;
 const GAS_SN_FOR_ALERTS = `gas-alerts-${Date.now().toString(36)}`;
 
-beforeAll(() => {
+beforeAll(async () => {
+  await initCmpAuthForSuite();
   testRunId = Date.now().toString(36);
 });
 
