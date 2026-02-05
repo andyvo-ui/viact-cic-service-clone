@@ -21,6 +21,8 @@ import {
   assertSuccessEnvelope,
   assertPlantToolFields,
   assertSortedByCreateTimeDesc,
+  assertErrorEnvelope,
+  CicResponseCode,
 } from './helpers/cic-assertions.helper';
 import { ResponseCode } from '../../src/common/constants/response-code.constant';
 import { CicSoftwareCategory } from '../../src/modules/mcp/enums/software-category.enum';
@@ -280,52 +282,84 @@ describe('Software Pull APIs - digitalised-tracking-system (E2E)', () => {
   describe(`Software-005: GET /api/v1/software/${category4S}/:id`, () => {
     let knownMachineId: string;
 
-    beforeAll(async () => {
-      const response = await request(app.getHttpServer())
-        .get(`/api/v1/software/${category4S}`)
-        .set('Authorization', authHeader)
-        .query({
-          siteId: testData.siteId,
-          pageSize: 1,
-        });
+    describe('Authentication (CIC §2.2, §3)', () => {
+      it('SW005-AUTH-001: should return 401 when Authorization header is missing', async () => {
+        const response = await request(app.getHttpServer()).get(
+          `/api/v1/software/${category4S}/test-id`,
+        );
 
-      expect(response.status).toBe(200);
-      expect(response.body.data.list.length).toBeGreaterThan(0);
+        expect(response.status).toBe(401);
+        assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
+      });
 
-      knownMachineId = response.body.data.list[0].plantToolProperties.machineId;
+      it('SW005-AUTH-002: should return 401 when Authorization header is malformed', async () => {
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/test-id`)
+          .set('Authorization', 'Basic invalid-token');
+
+        expect(response.status).toBe(401);
+        assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
+      });
+
+      it('SW005-AUTH-003: should return 401 when bearer token is invalid', async () => {
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/test-id`)
+          .set('Authorization', 'Bearer invalid-expired-token-12345');
+
+        expect(response.status).toBe(401);
+        assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
+      });
     });
 
-    it('should return single software by machineId', async () => {
-      const response = await request(app.getHttpServer())
-        .get(`/api/v1/software/${category4S}/${knownMachineId}`)
-        .set('Authorization', authHeader);
+    describe('Query by ID', () => {
+      it('should return single software by machineId', async () => {
+        // Get a known machineId first
+        if (!knownMachineId) {
+          const listResponse = await request(app.getHttpServer())
+            .get(`/api/v1/software/${category4S}`)
+            .set('Authorization', authHeader)
+            .query({
+              siteId: testData.siteId,
+              pageSize: 1,
+            });
 
-      expect(response.status).toBe(200);
-      assertSuccessEnvelope(response.body);
+          expect(listResponse.status).toBe(200);
+          expect(listResponse.body.data.list.length).toBeGreaterThan(0);
 
-      const software = response.body.data;
-      expect(software.plantToolProperties.machineId).toBe(knownMachineId);
-      expect(software.category4S).toBe(category4S);
-    });
+          knownMachineId =
+            listResponse.body.data.list[0].plantToolProperties.machineId;
+        }
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/${knownMachineId}`)
+          .set('Authorization', authHeader);
 
-    it('should return 404 when machineId does not exist (CIC spec)', async () => {
-      const response = await request(app.getHttpServer())
-        .get(`/api/v1/software/${category4S}/NON_EXISTENT_MACHINE_ID`)
-        .set('Authorization', authHeader);
+        expect(response.status).toBe(200);
+        assertSuccessEnvelope(response.body);
 
-      expect(response.status).toBe(404);
-      expect(response.body.code).toBe(ResponseCode.NOT_FOUND);
-    });
+        const software = response.body.data;
+        expect(software.plantToolProperties.machineId).toBe(knownMachineId);
+        expect(software.category4S).toBe(category4S);
+      });
 
-    it('should return correct types and ISO 8601 format for all fields', async () => {
-      const response = await request(app.getHttpServer())
-        .get(`/api/v1/software/${category4S}/${knownMachineId}`)
-        .set('Authorization', authHeader);
+      it('should return 404 when machineId does not exist (CIC spec)', async () => {
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/NON_EXISTENT_MACHINE_ID`)
+          .set('Authorization', authHeader);
 
-      expect(response.status).toBe(200);
+        expect(response.status).toBe(404);
+        expect(response.body.code).toBe(ResponseCode.NOT_FOUND);
+      });
 
-      const software = response.body.data;
-      assertPlantToolFields(software);
+      it('should return correct types and ISO 8601 format for all fields', async () => {
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/${knownMachineId}`)
+          .set('Authorization', authHeader);
+
+        expect(response.status).toBe(200);
+
+        const software = response.body.data;
+        assertPlantToolFields(software);
+      });
     });
   });
 });

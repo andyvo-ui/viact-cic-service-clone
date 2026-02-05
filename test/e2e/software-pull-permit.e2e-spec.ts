@@ -21,6 +21,8 @@ import {
   assertSuccessEnvelope,
   assertEpermitFields,
   assertSortedByCreateTimeDesc,
+  assertErrorEnvelope,
+  CicResponseCode,
 } from './helpers/cic-assertions.helper';
 import { ResponseCode } from '../../src/common/constants/response-code.constant';
 import { CicSoftwareCategory } from '../../src/modules/mcp/enums/software-category.enum';
@@ -222,6 +224,9 @@ describe('Software Pull APIs - e-permit (E2E)', () => {
     });
 
     it('should return epermitStatus enum values according to CIC docs (1-13 only)', async () => {
+      if (!authHeader) {
+        throw new Error('authHeader is not initialized');
+      }
       const response = await request(app.getHttpServer())
         .get(endpoint)
         .set('Authorization', authHeader)
@@ -263,52 +268,96 @@ describe('Software Pull APIs - e-permit (E2E)', () => {
   describe(`Software-005: GET /api/v1/software/${category4S}/:id`, () => {
     let knownEpermitId: string;
 
-    beforeAll(async () => {
-      const response = await request(app.getHttpServer())
-        .get(`/api/v1/software/${category4S}`)
-        .set('Authorization', authHeader)
-        .query({
-          siteId: testData.siteId,
-          pageSize: 1,
-        });
+    describe('Authentication (CIC §2.2, §3)', () => {
+      it('SW005-AUTH-001: should return 401 when Authorization header is missing', async () => {
+        const response = await request(app.getHttpServer()).get(
+          `/api/v1/software/${category4S}/test-id`,
+        );
 
-      expect(response.status).toBe(200);
-      expect(response.body.data.list.length).toBeGreaterThan(0);
+        expect(response.status).toBe(401);
+        assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
+      });
 
-      knownEpermitId = response.body.data.list[0].epermitProperties.epermitId;
+      it('SW005-AUTH-002: should return 401 when Authorization header is malformed', async () => {
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/test-id`)
+          .set('Authorization', 'Basic invalid-token');
+
+        expect(response.status).toBe(401);
+        assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
+      });
+
+      it('SW005-AUTH-003: should return 401 when bearer token is invalid', async () => {
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/test-id`)
+          .set('Authorization', 'Bearer invalid-expired-token-12345');
+
+        expect(response.status).toBe(401);
+        assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
+      });
     });
 
-    it('should return single software by epermitId', async () => {
-      const response = await request(app.getHttpServer())
-        .get(`/api/v1/software/${category4S}/${knownEpermitId}`)
-        .set('Authorization', authHeader);
+    describe('Query by ID', () => {
+      it('should return single software by epermitId', async () => {
+        if (!authHeader) {
+          throw new Error('authHeader is not initialized');
+        }
+        // Get a known epermitId first
+        if (!knownEpermitId) {
+          const listResponse = await request(app.getHttpServer())
+            .get(`/api/v1/software/${category4S}`)
+            .set('Authorization', authHeader)
+            .query({
+              siteId: testData.siteId,
+              pageSize: 1,
+            });
 
-      expect(response.status).toBe(200);
-      assertSuccessEnvelope(response.body);
+          expect(listResponse.status).toBe(200);
+          expect(listResponse.body.data.list.length).toBeGreaterThan(0);
 
-      const software = response.body.data;
-      expect(software.epermitProperties.epermitId).toBe(knownEpermitId);
-      expect(software.category4S).toBe(category4S);
-    });
+          knownEpermitId =
+            listResponse.body.data.list[0].epermitProperties.epermitId;
+        }
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/${knownEpermitId}`)
+          .set('Authorization', authHeader);
 
-    it('should return 404 when epermitId does not exist (CIC spec)', async () => {
-      const response = await request(app.getHttpServer())
-        .get(`/api/v1/software/${category4S}/NON_EXISTENT_EPERMIT_ID`)
-        .set('Authorization', authHeader);
+        expect(response.status).toBe(200);
+        assertSuccessEnvelope(response.body);
 
-      expect(response.status).toBe(404);
-      expect(response.body.code).toBe(ResponseCode.NOT_FOUND);
-    });
+        const software = response.body.data;
+        expect(software.epermitProperties.epermitId).toBe(knownEpermitId);
+        expect(software.category4S).toBe(category4S);
+      });
 
-    it('should return correct types and ISO 8601 format for all fields', async () => {
-      const response = await request(app.getHttpServer())
-        .get(`/api/v1/software/${category4S}/${knownEpermitId}`)
-        .set('Authorization', authHeader);
+      it('should return 404 when epermitId does not exist (CIC spec)', async () => {
+        if (!authHeader) {
+          throw new Error('authHeader is not initialized');
+        }
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/NON_EXISTENT_EPERMIT_ID`)
+          .set('Authorization', authHeader);
 
-      expect(response.status).toBe(200);
+        expect(response.status).toBe(404);
+        expect(response.body.code).toBe(ResponseCode.NOT_FOUND);
+      });
 
-      const software = response.body.data;
-      assertEpermitFields(software);
+      it('should return correct types and ISO 8601 format for all fields', async () => {
+        if (!authHeader) {
+          throw new Error('authHeader is not initialized');
+        }
+        if (!knownEpermitId) {
+          throw new Error('knownEpermitId is not initialized');
+        }
+        const response = await request(app.getHttpServer())
+          .get(`/api/v1/software/${category4S}/${knownEpermitId}`)
+          .set('Authorization', authHeader);
+
+        expect(response.status).toBe(200);
+
+        const software = response.body.data;
+        assertEpermitFields(software);
+      });
     });
   });
 });
