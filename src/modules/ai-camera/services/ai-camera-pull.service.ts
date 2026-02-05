@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { Op, WhereOptions } from 'sequelize';
+import { WhereOptions } from 'sequelize';
 import { Monitor } from '../entities/monitor.entity';
 import { InjectModel } from '@nestjs/sequelize';
 import { PaginationService } from '../../../common/services/pagination.service';
@@ -70,9 +70,9 @@ export class AiMonitoringPullService implements DeviceFetchService {
     };
   }
 
-  async getDeviceBySn(deviceSn: string): Promise<McpDevice> {
+  async getDeviceBySn(deviceSn: string, siteId: string): Promise<McpDevice> {
     const record = await this.monitorRepository.findOne({
-      where: { id: deviceSn },
+      where: { id: deviceSn, company_code: siteId },
     });
 
     if (!record) {

@@ -97,7 +97,7 @@ export class GasSensorPullService implements DeviceFetchService {
     };
   }
 
-  async getDeviceBySn(deviceSn: string): Promise<McpDevice> {
+  async getDeviceBySn(deviceSn: string, siteId: string): Promise<McpDevice> {
     let rawSn = deviceSn;
     try {
       const decoded = decodeDeviceSn(deviceSn);
@@ -114,7 +114,7 @@ export class GasSensorPullService implements DeviceFetchService {
     }
 
     const record = await this.deviceRepo.findOne({
-      where: { device_id: rawSn },
+      where: { device_id: rawSn, company_code: siteId },
       include: [
         {
           model: ObjectMapping,

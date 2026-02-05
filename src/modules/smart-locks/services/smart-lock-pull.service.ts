@@ -61,7 +61,7 @@ export class SmartLockPullService implements DeviceFetchService {
     };
   }
 
-  async getDeviceBySn(deviceSn: string): Promise<McpDevice> {
+  async getDeviceBySn(deviceSn: string, siteId: string): Promise<McpDevice> {
     let rawSn = deviceSn;
     try {
       const decoded = decodeDeviceSn(deviceSn);
@@ -75,7 +75,9 @@ export class SmartLockPullService implements DeviceFetchService {
       );
     }
 
-    const record = await this.deviceRepo.findOne({ where: { id: rawSn } });
+    const record = await this.deviceRepo.findOne({
+      where: { id: rawSn, company_code: siteId },
+    });
     if (!record) {
       throw new BadRequestException(`Smart lock device ${deviceSn} not found`);
     }

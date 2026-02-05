@@ -53,12 +53,15 @@ export class DeviceService {
     return fetcher.getDevices(query);
   }
 
-  async getDeviceBySn(deviceSnEncoded: string): Promise<McpDevice> {
+  async getDeviceBySn(
+    deviceSnEncoded: string,
+    siteId: string,
+  ): Promise<McpDevice> {
     const { category4S, deviceSn } = decodeDeviceSn(deviceSnEncoded);
     const fetcher = this.fetcherMap[category4S];
     if (!fetcher) {
       throw new BadRequestException(`Unsupported category4S: ${category4S}`);
     }
-    return fetcher.getDeviceBySn(deviceSn);
+    return fetcher.getDeviceBySn(deviceSn, siteId);
   }
 }

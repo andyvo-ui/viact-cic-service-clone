@@ -69,9 +69,9 @@ export class SmartGatePullService implements DeviceFetchService {
     };
   }
 
-  async getDeviceBySn(deviceSn: string): Promise<McpDevice> {
+  async getDeviceBySn(deviceSn: string, siteId: string): Promise<McpDevice> {
     const record = await this.smartGateDeviceRepository.findOne({
-      where: { imei: deviceSn },
+      where: { imei: deviceSn, company_code: siteId },
     });
 
     if (!record) {

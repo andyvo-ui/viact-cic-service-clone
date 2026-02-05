@@ -43,17 +43,7 @@ export class AuthService {
     const url = `${umsHost}/api/v1/clients/validate`;
 
     const { data }: { data: unknown } = await firstValueFrom(
-      this.httpService.post(
-        url,
-        {
-          access_token: accessToken,
-        },
-        {
-          headers: {
-            authorization: `Bearer ${accessToken}`,
-          },
-        },
-      ),
+      this.httpService.post(url, { access_token: accessToken }),
     );
 
     return data as McpClient | null;

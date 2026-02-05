@@ -71,6 +71,7 @@ import { AlertsModule } from './modules/alerts/alerts.module';
         };
       },
     }),
+    AuthModule,
     DatabaseModule,
     MCPModule,
     // UsersModule, // Comment out example module
@@ -82,7 +83,6 @@ import { AlertsModule } from './modules/alerts/alerts.module';
     GasSensorsModule,
     SmartGateModule,
     SoftwareModule,
-    AuthModule,
     DeviceModule,
     GeneralModule,
     DigitalizedTrackingSystemModule,

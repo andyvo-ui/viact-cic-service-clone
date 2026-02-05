@@ -90,7 +90,7 @@ export class MewpPullService implements DeviceFetchService {
     };
   }
 
-  async getDeviceBySn(deviceSn: string): Promise<McpDevice> {
+  async getDeviceBySn(deviceSn: string, siteId: string): Promise<McpDevice> {
     let rawSn = deviceSn;
     try {
       const decoded = decodeDeviceSn(deviceSn);
@@ -104,7 +104,7 @@ export class MewpPullService implements DeviceFetchService {
 
     // Query by device_id field
     const record = await this.deviceRepo.findOne({
-      where: { device_id: rawSn },
+      where: { device_id: rawSn, company_code: siteId },
     });
     if (!record) {
       // CIC spec: Not found → 40400

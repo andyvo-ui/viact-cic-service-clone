@@ -179,11 +179,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
       msg: errorMsg,
     };
 
-    this.logger.error(
-      `${request.method} ${request.url} - Status: ${status} - Code: ${code} - Error: ${errorMsg}`,
-      exception instanceof Error ? exception.stack : undefined,
-    );
-
     response.status(status).json(errorResponse);
   }
 }

@@ -5,5 +5,5 @@ import type { PaginationResult } from '../../../common/services/pagination.servi
 export interface DeviceFetchService {
   getDevices(query: QueryDevicesDto): Promise<PaginationResult<McpDevice>>;
 
-  getDeviceBySn(deviceSn: string): Promise<McpDevice>;
+  getDeviceBySn(deviceSn: string, siteId: string): Promise<McpDevice>;
 }

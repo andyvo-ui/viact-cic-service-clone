@@ -20,7 +20,7 @@ export class UmsAuthGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<Request>();
     const authHeader = request.headers['authorization'] as string | undefined;
     if (!authHeader || !authHeader.toLowerCase().startsWith('bearer ')) {
-      throw new UnauthorizedException('Missing bearer token');
+      throw new UnauthorizedException('Unauthorized');
     }
 
     const token = authHeader.slice(7);

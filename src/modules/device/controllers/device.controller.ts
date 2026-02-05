@@ -11,6 +11,9 @@ import {
 import { QueryDevicesDto } from '../dto/device-query.dto';
 import { ListDeviceResponseDto } from '../dto/list-device-response.dto';
 import { UmsAuthGuard } from '../../auth/guards/ums-auth.guard';
+import { Auth } from 'src/modules/auth/decorators/auth.decorator';
+import { GetMcpClient } from 'src/modules/auth/decorators/get-mcp-client.decorator';
+import type { McpClient } from 'src/modules/auth/decorators/get-mcp-client.decorator';
 
 @ApiTags('Device Pull APIs')
 @UseGuards(UmsAuthGuard)
@@ -23,6 +26,7 @@ export class DeviceController extends BaseController {
     super(transformerService);
   }
 
+  @Auth(['device:read'])
   @Get('devices')
   @ApiOperation({
     summary: 'Device-004: Query 4S IoT devices',
@@ -44,7 +48,11 @@ export class DeviceController extends BaseController {
     description: 'Device retrieved successfully',
     type: ListDeviceResponseDto,
   })
-  async getDevices(@Query() query: QueryDevicesDto) {
+  async getDevices(
+    @Query() query: QueryDevicesDto,
+    @GetMcpClient() mcpClient: McpClient,
+  ) {
+    this.checkQuerySitePermissionAndThrowException(query, mcpClient);
     const result = await this.deviceService.getDevices(query);
     const normalized = {
       ...result,
@@ -53,6 +61,7 @@ export class DeviceController extends BaseController {
     return this.transformPaginationResponse(DeviceDto, normalized, 'success');
   }
 
+  @Auth(['device:read'])
   @Get('devices/:deviceSn')
   @ApiOperation({
     summary: 'Device-005: Query 4S IoT device by SN',
@@ -66,8 +75,14 @@ export class DeviceController extends BaseController {
     status: 404,
     description: 'Device not found',
   })
-  async getDevice(@Param('deviceSn') deviceSn: string) {
-    const result = await this.deviceService.getDeviceBySn(deviceSn);
+  async getDevice(
+    @Param('deviceSn') deviceSn: string,
+    @GetMcpClient() mcpClient: McpClient,
+  ) {
+    const result = await this.deviceService.getDeviceBySn(
+      deviceSn,
+      mcpClient.siteId,
+    );
     const normalized = withDefaultMachineProperties(result);
     return this.transformResponse(DeviceDto, normalized, 'success');
   }

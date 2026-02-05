@@ -1,5 +1,8 @@
 import { ClassConstructor } from 'class-transformer';
 import { TransformerService } from '../services/transformer.service';
+import type { McpClient } from 'src/modules/auth/decorators/get-mcp-client.decorator';
+import { QueryWithSiteIdAndTimeAndPaginationDto } from '../dto/pagination-query.dto';
+import { ForbiddenException } from '@nestjs/common';
 
 /**
  * Base controller with common transformation utilities
@@ -77,5 +80,21 @@ export abstract class BaseController {
       msg: message || 'success',
       data: dtos,
     };
+  }
+
+  protected checkQuerySitePermissionAndThrowException(
+    query: QueryWithSiteIdAndTimeAndPaginationDto,
+    mcpClient: McpClient,
+  ) {
+    if (query.siteId && query.siteId !== mcpClient.siteId) {
+      throw new ForbiddenException(
+        'You are not authorized to access this siteId',
+      );
+    }
+    if (query.cicSiteId && query.cicSiteId !== mcpClient.cicSiteId) {
+      throw new ForbiddenException(
+        'You are not authorized to access this cicSiteId',
+      );
+    }
   }
 }

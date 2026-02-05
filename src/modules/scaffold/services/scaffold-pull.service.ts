@@ -89,7 +89,7 @@ export class ScaffoldPullService implements DeviceFetchService {
     };
   }
 
-  async getDeviceBySn(deviceSn: string): Promise<McpDevice> {
+  async getDeviceBySn(deviceSn: string, siteId: string): Promise<McpDevice> {
     let rawSn = deviceSn;
     try {
       const decoded = decodeDeviceSn(deviceSn);
@@ -107,7 +107,7 @@ export class ScaffoldPullService implements DeviceFetchService {
 
     // Query by device_id field
     const record = await this.deviceRepo.findOne({
-      where: { device_id: rawSn },
+      where: { device_id: rawSn, company_code: siteId },
     });
     if (!record) {
       throw new NotFoundException(`Scaffold device ${deviceSn} not found`);

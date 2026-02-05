@@ -3,7 +3,7 @@ import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 export interface McpClient {
   active: boolean;
   client_id: string;
-  cicSiteId: number;
+  cicSiteId?: number;
   siteId: string;
   scope: string;
 }
