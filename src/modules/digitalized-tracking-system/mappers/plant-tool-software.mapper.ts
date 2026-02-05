@@ -83,6 +83,22 @@ export class PlantToolSoftwareMapper implements McpSoftwareMapper<
         certificates[inventory.id] || [],
       );
       const { pushAt, ...rest } = software;
+
+      // CMP does not allow longitude and latitude in plantToolProperties for update
+      // Remove them from plantToolProperties if present
+      if (
+        rest.plantToolProperties &&
+        typeof rest.plantToolProperties === 'object'
+      ) {
+        const plantToolProps = rest.plantToolProperties as Record<
+          string,
+          unknown
+        >;
+        const { longitude, latitude, ...plantToolPropsWithoutCoords } =
+          plantToolProps;
+        rest.plantToolProperties = plantToolPropsWithoutCoords;
+      }
+
       return {
         ...rest,
         id: String(inventory.equipmentId),
