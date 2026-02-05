@@ -5,7 +5,6 @@ import type { IMessageQueueService } from '../../../common/interfaces/message-qu
 import { McpService } from '../../mcp/services/mcp.service';
 import { PermitSoftwareMapper } from '../mappers/permit-software.mapper';
 import { PermitAlertMapper } from '../mappers/permit-alert.mapper';
-import { Permit } from '../entities/permit.entity';
 import { McpPushService } from '../../../common/services/mcp-push.service';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 
@@ -63,8 +62,7 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
       const content = JSON.parse(message.content.toString());
 
       await this.mcpService.pushSoftware(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        new Permit(content),
+        content,
         this.softwareMapper,
         CicSoftwareCategory.E_PERMIT,
       );
@@ -92,8 +90,7 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
       const content = JSON.parse(message.content.toString());
 
       await this.mcpService.updateSoftware(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        new Permit(content),
+        content,
         this.softwareMapper,
         CicSoftwareCategory.E_PERMIT,
       );
@@ -121,8 +118,7 @@ export class PermitPushService extends McpPushService implements OnModuleInit {
       const content = JSON.parse(message.content.toString());
 
       await this.mcpService.deleteSoftware(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-        new Permit(content),
+        content,
         this.softwareMapper,
         CicSoftwareCategory.E_PERMIT,
       );

@@ -64,18 +64,18 @@ const ROUTING_KEYS = {
  * - additionalProperties.remark: Additional notes
  */
 const sampleDevice1 = {
-  id: 'mewp-device-001',
+  id: 'mewp-device-003',
   company_code: 'XPC',
-  device_id: 'MEWP-001',
-  name: 'MEWP Monitor 1',
+  device_id: 'MEWP-003',
+  name: 'MEWP Monitor 3',
   remark: 'In use',
 };
 
 const sampleDevice2 = {
-  id: 'mewp-device-002',
+  id: 'mewp-device-004',
   company_code: 'XPC',
-  device_id: 'MEWP-002',
-  name: 'MEWP Monitor 2.1',
+  device_id: 'MEWP-004',
+  name: 'MEWP Monitor 4',
   remark: 'Standby',
 };
 

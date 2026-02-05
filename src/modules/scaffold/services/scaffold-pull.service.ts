@@ -43,8 +43,20 @@ export class ScaffoldPullService implements DeviceFetchService {
     }
 
     if (query.deviceSn) {
-      // For scaffold, deviceSn maps to device_id field
-      additionalWhere.device_id = query.deviceSn;
+      // deviceSn might be encoded (format: "shortCode.deviceSn") or raw device_id
+      // Try to decode first, if it fails, use as raw device_id
+      try {
+        const decoded = decodeDeviceSn(query.deviceSn);
+        if (decoded.category4S === CicDeviceCategory.SCAFFOLD_COUPLER) {
+          additionalWhere.device_id = decoded.deviceSn;
+        } else {
+          // If decoded category doesn't match, use as raw device_id
+          additionalWhere.device_id = query.deviceSn;
+        }
+      } catch {
+        // If decode fails, use as raw device_id
+        additionalWhere.device_id = query.deviceSn;
+      }
     }
 
     // Handle time range filtering on updated_at (maps to pushAt in response)

@@ -97,8 +97,10 @@ export class MewpAlertMapper implements McpAlertMapper<
     device: MewpDevice,
     companyMapping: { [key: string]: { siteId: string; cicSiteId?: number } },
   ): McpAlert {
-    const siteId = alert.company_code || device.company_code;
-    const cicSiteId = companyMapping[siteId]?.cicSiteId;
+    const companyCode = alert.company_code || device.company_code;
+    const mapping = companyMapping[companyCode];
+    const siteId = mapping?.siteId || companyCode;
+    const cicSiteId = mapping?.cicSiteId;
     const deviceSn = encodeDeviceSn(
       CicDeviceCategory.MEWP,
       alert.device_id || device.device_id,

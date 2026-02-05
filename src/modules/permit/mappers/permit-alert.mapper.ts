@@ -76,10 +76,21 @@ export class PermitAlertMapper implements McpAlertMapper<
     log: PermitLog,
     mapping?: { siteId: string; cicSiteId?: number },
   ): Promise<McpAlert> {
-    let permit = log.permit!;
+    // Get permit from log.permit or query from database
+    let permit = log.permit;
 
+    if (!permit && log.permit_id) {
+      const dbPermit = await this.permitRepo.findByPk(log.permit_id);
+      if (dbPermit) {
+        permit = dbPermit;
+      }
+    }
+
+    // If still no permit, throw error
     if (!permit) {
-      permit = (await this.permitRepo.findByPk(log.permit_id)) as Permit;
+      throw new Error(
+        `Permit not found for PermitLog ${log.id} (permit_id: ${log.permit_id})`,
+      );
     }
 
     return {
@@ -142,12 +153,16 @@ export class PermitAlertMapper implements McpAlertMapper<
    * @returns McpAlertAdditionalProperties with permit data in description
    */
   private buildAdditionalProperties(permit: {
-    valid_end_time?: Date;
-    status: string;
+    valid_end_time?: Date | string;
+    status?: string;
   }): McpAlertAdditionalProperties {
     return {
       description: JSON.stringify({
-        expirationTime: permit.valid_end_time?.toISOString(),
+        expirationTime: permit.valid_end_time
+          ? typeof permit.valid_end_time === 'string'
+            ? permit.valid_end_time
+            : permit.valid_end_time.toISOString()
+          : undefined,
         permitStatus: permit.status,
       }),
     };

@@ -6,11 +6,27 @@ import {
   McpSoftwareUpdate,
   EPermitProperties,
 } from '../../mcp/interfaces/mcp-software.interface';
-import { Permit } from '../entities/permit.entity';
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 import { CompanyService } from '../../company/services/company.service';
 import { mapPermitStatusToEPermitStatus, getPermitPdfFile } from '../util';
 import { uniq } from 'lodash';
+import { PermitStatus } from '../entities/permit.entity';
+
+/**
+ * Plain object interface for Permit data (not Sequelize model)
+ * Used to avoid Sequelize initialization issues in E2E tests
+ */
+interface PermitPlainObject {
+  pId: string;
+  name?: string;
+  file_url?: string;
+  status?: PermitStatus;
+  is_draft?: boolean;
+  valid_end_time?: Date | string;
+  created_at?: Date | string;
+  updated_at?: Date | string;
+  company_code: string;
+}
 
 /**
  * Maps Permit entities to MCP Software format
@@ -18,7 +34,7 @@ import { uniq } from 'lodash';
  */
 @Injectable()
 export class PermitSoftwareMapper implements McpSoftwareMapper<
-  Permit[] | Permit
+  PermitPlainObject[] | PermitPlainObject
 > {
   constructor(private readonly companyService: CompanyService) {}
 
@@ -27,7 +43,9 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
    * @param source Single Permit or array of Permits
    * @returns Array of McpSoftware objects with epermitProperties
    */
-  async toCreate(source: Permit[] | Permit): Promise<McpSoftware[]> {
+  async toCreate(
+    source: PermitPlainObject[] | PermitPlainObject,
+  ): Promise<McpSoftware[]> {
     const permits = Array.isArray(source) ? source : [source];
 
     const uniqueCompanyCodes = uniq(
@@ -48,7 +66,9 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
    * @param source Single Permit or array of Permits
    * @returns Array of McpSoftwareUpdate objects with id field
    */
-  async toUpdate(source: Permit[] | Permit): Promise<McpSoftwareUpdate[]> {
+  async toUpdate(
+    source: PermitPlainObject[] | PermitPlainObject,
+  ): Promise<McpSoftwareUpdate[]> {
     const permits = Array.isArray(source) ? source : [source];
     const companyCodes = permits.map((permit) => permit.company_code);
     const companyMapping =
@@ -74,7 +94,9 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
    * @param source Single Permit or array of Permits
    * @returns Array of McpSoftwareDelete objects
    */
-  async toDelete(source: Permit[] | Permit): Promise<McpSoftwareDelete[]> {
+  async toDelete(
+    source: PermitPlainObject[] | PermitPlainObject,
+  ): Promise<McpSoftwareDelete[]> {
     const permits = Array.isArray(source) ? source : [source];
     const companyCodes = permits.map((permit) => permit.company_code);
     const companyMapping =
@@ -98,7 +120,7 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
    * @returns McpSoftware object with epermitProperties
    */
   private mapPermitToSoftware(
-    permit: Permit,
+    permit: PermitPlainObject,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpSoftware {
     const siteId = mapping?.siteId || permit.company_code;
@@ -112,8 +134,16 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
         permit.status,
         permit.is_draft,
       ),
-      expirationTime: permit?.valid_end_time?.toISOString() || '',
-      createTime: permit?.created_at?.toISOString() || '',
+      expirationTime: permit?.valid_end_time
+        ? typeof permit.valid_end_time === 'string'
+          ? permit.valid_end_time
+          : permit.valid_end_time.toISOString()
+        : '',
+      createTime: permit?.created_at
+        ? typeof permit.created_at === 'string'
+          ? permit.created_at
+          : permit.created_at.toISOString()
+        : '',
     };
 
     return {
@@ -121,16 +151,20 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
       siteId,
       cicSiteId: mapping?.cicSiteId,
       pushAt: permit.updated_at
-        ? new Date(permit.updated_at).toISOString()
+        ? typeof permit.updated_at === 'string'
+          ? permit.updated_at
+          : permit.updated_at.toISOString()
         : permit.created_at
-          ? new Date(permit.created_at).toISOString()
+          ? typeof permit.created_at === 'string'
+            ? permit.created_at
+            : permit.created_at.toISOString()
           : new Date().toISOString(),
       epermitProperties,
     };
   }
 
   private mapPermitToSoftwareUpdate(
-    permit: Permit,
+    permit: PermitPlainObject,
     mapping?: { siteId: string; cicSiteId?: number },
   ): McpSoftwareUpdate {
     const siteId = mapping?.siteId || permit.company_code;
@@ -143,8 +177,16 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
         permit.status,
         permit.is_draft,
       ),
-      expirationTime: permit?.valid_end_time?.toISOString() || '',
-      createTime: permit?.created_at?.toISOString() || '',
+      expirationTime: permit?.valid_end_time
+        ? typeof permit.valid_end_time === 'string'
+          ? permit.valid_end_time
+          : permit.valid_end_time.toISOString()
+        : '',
+      createTime: permit?.created_at
+        ? typeof permit.created_at === 'string'
+          ? permit.created_at
+          : permit.created_at.toISOString()
+        : '',
     };
 
     return {

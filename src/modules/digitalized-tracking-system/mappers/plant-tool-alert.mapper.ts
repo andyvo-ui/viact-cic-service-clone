@@ -106,8 +106,10 @@ export class PlantToolAlertMapper implements McpAlertMapper<
     companyMapping: { [key: string]: { siteId: string; cicSiteId?: number } },
   ): McpAlert {
     // Use company_code from alert if available, otherwise from inventory
-    const siteId = alert.company_code || inventory.company_code;
-    const cicSiteId = companyMapping[siteId]?.cicSiteId;
+    const companyCode = alert.company_code || inventory.company_code;
+    const mapping = companyMapping[companyCode];
+    const siteId = mapping?.siteId || companyCode;
+    const cicSiteId = mapping?.cicSiteId;
     // Software category for alerts
     const category4S = CicSoftwareCategory.DIGITALISED_TRACKING_SYSTEM;
     // Use equipmentId from alert if available, otherwise from inventory
