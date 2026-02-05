@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { BaseController } from '../../common/controllers/base.controller';
 import { TransformerService } from '../../common/services/transformer.service';
@@ -10,6 +10,7 @@ import {
 } from './dto/get-software-response.dto';
 import { ListSoftwareResponseDto } from './dto/list-software-response.dto';
 import { CicSoftwareCategory } from '../mcp/enums/software-category.enum';
+import { UmsAuthGuard } from '../auth/guards/ums-auth.guard';
 
 /**
  * Software Controller
@@ -17,6 +18,7 @@ import { CicSoftwareCategory } from '../mcp/enums/software-category.enum';
  * Handles Pull API for querying software data
  */
 @ApiTags('Software Pull APIs')
+@UseGuards(UmsAuthGuard)
 @Controller('api/v1/software')
 export class SoftwareController extends BaseController {
   constructor(

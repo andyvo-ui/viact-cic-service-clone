@@ -82,12 +82,14 @@ export function assertPaginationEnvelope(body: unknown): void {
 
 /**
  * Assert ISO 8601 timestamp format with timezone
+ * Supports optional milliseconds: YYYY-MM-DDTHH:mm:ss[.SSS]±HH:mm or Z
  */
 export function assertIso8601Timestamp(value: unknown): void {
   expect(typeof value).toBe('string');
-  // ISO 8601 with timezone: YYYY-MM-DDTHH:mm:ss±HH:mm or Z
+  // ISO 8601 with timezone: YYYY-MM-DDTHH:mm:ss[.SSS]±HH:mm or Z
+  // Milliseconds are optional (database may include them)
   const iso8601Regex =
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$/;
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?([+-]\d{2}:\d{2}|Z)$/;
   expect(value).toMatch(iso8601Regex);
 }
 
