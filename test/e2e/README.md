@@ -82,6 +82,33 @@ pnpm test:e2e -- --verbose
 pnpm test:e2e -- -t "should return 401"
 ```
 
+### Smart Gate Push Tests (Device-001/002/003, Alert-001/002)
+
+The Smart Gate push E2E suites validate the Smart Gate → CIC push flows for devices and alerts using a stubbed CMP client:
+
+- `test/e2e/smart-gate-push-devices.e2e-spec.ts`
+  - Covers `handleDeviceCreate`, `handleDeviceUpdate`, `handleDeviceDelete`
+  - Verifies CIC Device-001/002/003 payload structures for Smart Gate (projected as `category4S=others`)
+- `test/e2e/smart-gate-push-alerts.e2e-spec.ts`
+  - Covers `handleAlertCreate`, `handleAlertUpdate`
+  - Verifies CIC Alert-001/002 payload structures for Smart Gate (projected as `category4S=others`)
+
+These tests:
+
+- Use a dedicated Nest `TestingModule` factory in `test/e2e/support/push-test.module.ts`
+- Stub `CmpOAuthService.callApi` (no real CMP network calls; always returns HTTP 200 with `code=10000`)
+- Stub `IMessageQueueService` (no real RabbitMQ connection)
+- Use in-memory fixtures only (no database access required)
+
+Run them with:
+
+```bash
+pnpm test:e2e -- smart-gate-push-devices.e2e-spec.ts
+pnpm test:e2e -- smart-gate-push-alerts.e2e-spec.ts
+```
+
+They can also be run together with all other E2E tests via `pnpm test:e2e`.
+
 ## Test Data Requirements
 
 ### Device Data (siteId=XPC required for all)
