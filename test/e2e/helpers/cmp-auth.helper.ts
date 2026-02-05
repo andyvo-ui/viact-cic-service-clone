@@ -74,7 +74,7 @@ export function hasCmpCredentials(): boolean {
  */
 export async function getCmpAccessToken(): Promise<string> {
   // Return cached token if still valid (with 60s buffer)
-  if (cachedToken && Date.now() < tokenExpiresAt - 60000) {
+  if (cachedToken && Date.now() < tokenExpiresAt - 10000) {
     return cachedToken;
   }
 

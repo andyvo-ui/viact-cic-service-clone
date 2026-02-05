@@ -19,7 +19,7 @@ import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
 import {
   callCmpApi,
   CicResponseCode,
-  initCmpAuthForSuite,
+  getCmpAccessToken,
 } from './helpers/cmp-auth.helper';
 import {
   createMeasurementInput,
@@ -32,11 +32,17 @@ import {
   assertIso8601,
   DEFAULT_SITE_MAPPING,
   EMPTY_SITE_MAPPING,
+  createDeviceInput,
 } from './fixtures/smart-lock-push.fixtures';
 
 describe('Smart Lock Push Service - Measurements (E2E)', () => {
+  let suiteToken: string;
+
+  /** Device ids used in measurement tests that must exist on CMP. */
+  const MEASUREMENT_DEVICE_IDS = ['device-001', 'device-002', 'my-lock-123'];
+
   beforeAll(async () => {
-    await initCmpAuthForSuite();
+    suiteToken = await getCmpAccessToken();
   });
 
   let service: SmartLockPushService;
@@ -82,7 +88,7 @@ describe('Smart Lock Push Service - Measurements (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },
@@ -125,6 +131,18 @@ describe('Smart Lock Push Service - Measurements (E2E)', () => {
     }).compile();
 
     service = module.get<SmartLockPushService>(SmartLockPushService);
+
+    // Ensure devices exist on CMP before pushing measurements to avoid "device not found" errors.
+    const devices = MEASUREMENT_DEVICE_IDS.map((id) =>
+      createDeviceInput({
+        id,
+        company_code: 'XPC',
+      }),
+    );
+    await service.handleDeviceCreate(createMessage(devices));
+    // Clear mocks so individual tests only observe measurement calls.
+    realCallApi.mockClear();
+    lastCmpResponse = null;
   });
 
   afterEach(() => {

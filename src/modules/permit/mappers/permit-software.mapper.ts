@@ -128,11 +128,11 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
     // Build E-Permit specific properties
     const epermitProperties: EPermitProperties = {
       epermitId: permit.pId,
-      epermitName: permit.name,
+      epermitName: permit.name ?? '',
       epermitUrl: permit.file_url || getPermitPdfFile(permit.pId),
       epermitStatus: mapPermitStatusToEPermitStatus(
-        permit.status,
-        permit.is_draft,
+        permit.status ?? PermitStatus.OPEN,
+        permit.is_draft ?? false,
       ),
       expirationTime: permit?.valid_end_time
         ? typeof permit.valid_end_time === 'string'
@@ -171,11 +171,11 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
 
     // Build E-Permit specific properties
     const epermitProperties: EPermitProperties = {
-      epermitName: permit.name,
+      epermitName: permit.name ?? '',
       epermitUrl: permit.file_url || getPermitPdfFile(permit.pId),
       epermitStatus: mapPermitStatusToEPermitStatus(
-        permit.status,
-        permit.is_draft,
+        permit.status ?? PermitStatus.OPEN,
+        permit.is_draft ?? false,
       ),
       expirationTime: permit?.valid_end_time
         ? typeof permit.valid_end_time === 'string'

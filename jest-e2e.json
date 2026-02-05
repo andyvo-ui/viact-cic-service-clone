@@ -39,7 +39,7 @@
         ["jest-html-reporters", {
           "publicPath": "./reports",
           "filename": "e2e-report.html",
-          "pageTitle": "CIC Device Pull API E2E Test Report"
+          "pageTitle": "CIC SP E2E Test Report"
         }]
     ]
 }

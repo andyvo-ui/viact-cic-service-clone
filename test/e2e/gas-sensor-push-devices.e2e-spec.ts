@@ -20,7 +20,7 @@ import { ClickHouseService } from '../../src/modules/clickhouse/clickhouse.servi
 import {
   callCmpApi,
   CicResponseCode,
-  initCmpAuthForSuite,
+  getCmpAccessToken,
 } from './helpers/cmp-auth.helper';
 import {
   createDeviceInput,
@@ -34,9 +34,10 @@ import {
   EMPTY_SITE_MAPPING,
 } from './fixtures/gas-sensor-push.fixtures';
 
+let suiteToken: string;
 let testRunId: string;
 beforeAll(async () => {
-  await initCmpAuthForSuite();
+  suiteToken = await getCmpAccessToken();
   testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 });
 
@@ -89,7 +90,7 @@ describe('Gas Sensor Push Service - Devices (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },

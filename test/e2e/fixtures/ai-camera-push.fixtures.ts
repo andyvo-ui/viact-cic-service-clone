@@ -9,6 +9,7 @@
  */
 import { CicDeviceCategory } from '../../../src/modules/mcp/enums/device-category.enum';
 import { CATEGORY_SHORT_CODE_MAP } from '../../../src/modules/mcp/enums/device-category-short.enum';
+import moment from 'moment-timezone';
 
 /** Monitor-like plain object for JSON message (device create/update/delete) */
 export interface MonitorInput {
@@ -111,7 +112,7 @@ export function createDetectionInput(
   overrides: DetectionInputOverrides = {},
 ): DetectionInput {
   const companyCode = overrides.monitor?.company_code ?? 'XPC';
-  const monitorId = overrides.monitor_id ?? 'monitor-uuid-alerts';
+  const monitorId = overrides.monitor_id ?? moment().format('YYYYMMDDHHmmss');
   const base: DetectionInput = {
     id: overrides.id ?? 'detection-001',
     timestamp: overrides.timestamp ?? new Date('2025-01-15T10:00:00Z'),

@@ -8,6 +8,7 @@
  */
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
+import moment from 'moment-timezone';
 import { SmartLockPushService } from '../../src/modules/smart-locks/services/smart-lock-push.service';
 import { SmartLockDeviceMapper } from '../../src/modules/smart-locks/mappers/smart-lock-device.mapper';
 import { SmartLockAlertMapper } from '../../src/modules/smart-locks/mappers/smart-lock-alert.mapper';
@@ -19,7 +20,7 @@ import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
 import {
   callCmpApi,
   CicResponseCode,
-  initCmpAuthForSuite,
+  getCmpAccessToken,
 } from './helpers/cmp-auth.helper';
 import {
   createAlertInput,
@@ -39,15 +40,19 @@ import {
 } from './fixtures/smart-lock-push.fixtures';
 
 // Generate unique ID with test case prefix and timestamp to avoid CMP duplicate ID errors
+let suiteToken: string;
 let testRunId: string;
 beforeAll(async () => {
-  await initCmpAuthForSuite();
-  testRunId = Date.now().toString(36);
+  suiteToken = await getCmpAccessToken();
+  testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 });
 
 function uniqueAlertId(testCase: string): string {
   return `alert-${testCase}-${testRunId}`;
 }
+
+/** Shared device id created before tests; use for alerts so CMP has the device. */
+const SHARED_LOCK_DEVICE_ID = `lock-e2e-shared-${moment().format('YYYYMMDDHHmmssSSS')}`;
 
 describe('Smart Lock Push Service - Alerts (E2E)', () => {
   let service: SmartLockPushService;
@@ -93,7 +98,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },
@@ -136,6 +141,16 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
     }).compile();
 
     service = module.get<SmartLockPushService>(SmartLockPushService);
+
+    // Ensure a shared device exists on CMP before pushing alerts to avoid "device not found" errors.
+    const device = createDeviceInput({
+      id: SHARED_LOCK_DEVICE_ID,
+      company_code: 'XPC',
+    });
+    await service.handleDeviceCreate(createMessage([device]));
+    // Clear mocks so individual tests only observe alert calls, not device create.
+    realCallApi.mockClear();
+    lastCmpResponse = null;
   });
 
   afterEach(() => {
@@ -151,7 +166,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       it('SP-SL-AC-000: should complete successfully when CMP returns 200 status (success response)', async () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC000'),
-          asset_id: 'device-001',
+          asset_id: SHARED_LOCK_DEVICE_ID,
         });
         const message = createMessage([alert]);
 
@@ -176,7 +191,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       it('SP-SL-AC-001: should call CMP Alert-001 (POST /api/v1/alerts) with an array body when one valid alert event is received', async () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC001'),
-          asset_id: 'device-001',
+          asset_id: SHARED_LOCK_DEVICE_ID,
         });
         const message = createMessage([alert]);
 
@@ -198,15 +213,15 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
         const alerts = [
           createAlertInput({
             id: uniqueAlertId('AC002-1'),
-            asset_id: 'device-001',
+            asset_id: SHARED_LOCK_DEVICE_ID,
           }),
           createAlertInput({
             id: uniqueAlertId('AC002-2'),
-            asset_id: 'device-002',
+            asset_id: SHARED_LOCK_DEVICE_ID,
           }),
           createAlertInput({
             id: uniqueAlertId('AC002-3'),
-            asset_id: 'device-003',
+            asset_id: SHARED_LOCK_DEVICE_ID,
           }),
         ];
         const message = createMessage(alerts);
@@ -219,7 +234,10 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       });
 
       it('SP-SL-AC-003: should set category4S=lock-key for all created alerts', async () => {
-        const alert = createAlertInput({ id: uniqueAlertId('AC003') });
+        const alert = createAlertInput({
+          id: uniqueAlertId('AC003'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
+        });
         const message = createMessage([alert]);
 
         await service.handleAlertCreate(message);
@@ -234,7 +252,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       it('SP-SL-AC-004: should encode deviceSn as LK.{asset_id}', async () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC004'),
-          asset_id: 'my-lock-device',
+          asset_id: SHARED_LOCK_DEVICE_ID,
         });
         const message = createMessage([alert]);
 
@@ -244,13 +262,17 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
           string,
           unknown
         >[];
-        assertLockKeyDeviceSn(payload[0].deviceSn as string, 'my-lock-device');
+        assertLockKeyDeviceSn(
+          payload[0].deviceSn as string,
+          SHARED_LOCK_DEVICE_ID,
+        );
       });
 
       it('SP-SL-AC-005: should output pushAt in ISO 8601 with timezone', async () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC005'),
           datetime: new Date('2025-01-15T10:30:00Z'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
         });
         const message = createMessage([alert]);
 
@@ -267,6 +289,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC006'),
           datetime: new Date('2025-01-15T10:30:00Z'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
         });
         const message = createMessage([alert]);
 
@@ -281,7 +304,10 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       });
 
       it('SP-SL-AC-007: should set alertLevel within allowed range (0..2)', async () => {
-        const alert = createAlertInput({ id: uniqueAlertId('AC007') });
+        const alert = createAlertInput({
+          id: uniqueAlertId('AC007'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
+        });
         const message = createMessage([alert]);
 
         await service.handleAlertCreate(message);
@@ -295,7 +321,10 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       });
 
       it('SP-SL-AC-008: should set alertStatus within allowed range (0..2)', async () => {
-        const alert = createAlertInput({ id: uniqueAlertId('AC008') });
+        const alert = createAlertInput({
+          id: uniqueAlertId('AC008'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
+        });
         const message = createMessage([alert]);
 
         await service.handleAlertCreate(message);
@@ -315,6 +344,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
         async ({ alarm_type, expected, idx }) => {
           const alert = createAlertInput({
             id: uniqueAlertId(`AC-type-${idx}`),
+            asset_id: SHARED_LOCK_DEVICE_ID,
             alarm_type: alarm_type as number | null,
           });
           const message = createMessage([alert]);
@@ -335,6 +365,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       it('SP-SL-AC-030: should include alertMessage locales en-HK/zh-HK/zh-CN', async () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC030'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
           alarm_type: 45,
         }); // LOW_BATTERY
         const message = createMessage([alert]);
@@ -352,6 +383,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       it('SP-SL-AC-031: should default alertMessage to Others/其他 when alarm_type is unknown', async () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC031'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
           alarm_type: 999,
         }); // Unknown type
         const message = createMessage([alert]);
@@ -374,6 +406,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       it('SP-SL-AC-040: should map optional SmartLockAlertEvent fields into additionalProperties when provided', async () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC040'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
           gateway_id: 'gateway-123',
           longitude: 114.1694,
           latitude: 22.3193,
@@ -405,6 +438,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
       it('SP-SL-AC-041: should not coerce missing optional fields in additionalProperties', async () => {
         const alert = createAlertInput({
           id: uniqueAlertId('AC041'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
           gateway_id: null,
           longitude: null,
           latitude: null,
@@ -439,6 +473,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
         );
         const alert = createAlertInput({
           id: uniqueAlertId('AC-site-1'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
           company_code: 'XPC',
         });
         const message = createMessage([alert]);
@@ -459,6 +494,7 @@ describe('Smart Lock Push Service - Alerts (E2E)', () => {
         );
         const alert = createAlertInput({
           id: uniqueAlertId('AC-site-2'),
+          asset_id: SHARED_LOCK_DEVICE_ID,
           company_code: 'UNKNOWN_SITE',
         });
         const message = createMessage([alert]);

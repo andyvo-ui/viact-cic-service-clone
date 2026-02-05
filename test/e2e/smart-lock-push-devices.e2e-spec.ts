@@ -20,7 +20,7 @@ import {
   callCmpApi,
   CicResponseCode,
   getCmpConfig,
-  initCmpAuthForSuite,
+  getCmpAccessToken,
 } from './helpers/cmp-auth.helper';
 import {
   createDeviceInput,
@@ -39,9 +39,10 @@ import {
 } from './fixtures/smart-lock-push.fixtures';
 
 // Generate unique ID with test case prefix and timestamp to avoid CMP duplicate ID errors
+let suiteToken: string;
 let testRunId: string;
 beforeAll(async () => {
-  await initCmpAuthForSuite();
+  suiteToken = await getCmpAccessToken();
   testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 });
 
@@ -93,7 +94,7 @@ describe('Smart Lock Push Service - Devices (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
 
           // Return the response data (CmpOAuthService.callApi returns the data directly)

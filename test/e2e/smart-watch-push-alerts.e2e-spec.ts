@@ -19,7 +19,7 @@ import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
 import {
   callCmpApi,
   CicResponseCode,
-  initCmpAuthForSuite,
+  getCmpAccessToken,
 } from './helpers/cmp-auth.helper';
 import {
   createAlertInput,
@@ -38,11 +38,13 @@ import {
   DEFAULT_SITE_MAPPING,
   EMPTY_SITE_MAPPING,
 } from './fixtures/smart-watch-push.fixtures';
+import moment from 'moment-timezone';
 
+let suiteToken: string;
 let testRunId: string;
 beforeAll(async () => {
-  await initCmpAuthForSuite();
-  testRunId = Date.now().toString(36);
+  suiteToken = await getCmpAccessToken();
+  testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 });
 
 function uniqueAlertId(testCase: string): string {
@@ -50,7 +52,7 @@ function uniqueAlertId(testCase: string): string {
 }
 
 /** Shared device sn created in beforeEach; use for alerts so CMP has the device. */
-const SHARED_WATCH_SN = 'watch-e2e-shared';
+const SHARED_WATCH_SN = `watch-e2e-shared-${moment().format('YYYYMMDDHHmmssSSS')}`;
 
 describe('Smart Watch Push Service - Alerts (E2E)', () => {
   let service: SmartWatchPushService;
@@ -94,7 +96,7 @@ describe('Smart Watch Push Service - Alerts (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },

@@ -20,7 +20,7 @@ import { ClickHouseService } from '../../src/modules/clickhouse/clickhouse.servi
 import {
   callCmpApi,
   CicResponseCode,
-  initCmpAuthForSuite,
+  getCmpAccessToken,
 } from './helpers/cmp-auth.helper';
 import {
   createMeasurementInput,
@@ -35,10 +35,10 @@ import {
   EMPTY_SITE_MAPPING,
 } from './fixtures/gas-sensor-push.fixtures';
 
-const GAS_SN_MEASUREMENTS = `gas-measurements-${Date.now().toString(36)}`;
-const GAS_SN_MEASUREMENTS_2 = `gas-measurements-2-${Date.now().toString(36)}`;
-
 describe('Gas Sensor Push Service - Measurements (E2E)', () => {
+  let suiteToken: string;
+  let GAS_SN_MEASUREMENTS: string;
+  let GAS_SN_MEASUREMENTS_2: string;
   let service: GasSensorPushService;
   let realCallApi: jest.Mock;
   let mockCompanyService: { findAndMapCompanyCodeWithCicSiteId: jest.Mock };
@@ -73,13 +73,23 @@ describe('Gas Sensor Push Service - Measurements (E2E)', () => {
   };
 
   beforeAll(async () => {
-    await initCmpAuthForSuite();
+    suiteToken = await getCmpAccessToken();
+    const runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    GAS_SN_MEASUREMENTS = `gas-measurements-${runId}`;
+    GAS_SN_MEASUREMENTS_2 = `gas-measurements-2-${runId}`;
+    const callCmpApiWithToken = (
+      endpoint: string,
+      method: string,
+      data?: unknown,
+    ) =>
+      callCmpApi(
+        endpoint,
+        method as 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+        data,
+        suiteToken,
+      );
     await ensureDevicesOnCmp(
-      callCmpApi as (
-        endpoint: string,
-        method: string,
-        data?: unknown,
-      ) => Promise<{ status: number; data: unknown }>,
+      callCmpApiWithToken,
       [
         { snOrDeviceId: GAS_SN_MEASUREMENTS, companyCode: 'XPC' },
         { snOrDeviceId: GAS_SN_MEASUREMENTS_2, companyCode: 'XPC' },
@@ -99,7 +109,7 @@ describe('Gas Sensor Push Service - Measurements (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },

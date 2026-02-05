@@ -15,7 +15,11 @@ import { McpService } from '../../src/modules/mcp/services/mcp.service';
 import { CmpOAuthService } from '../../src/modules/mcp/services/cmp-oauth.service';
 import { CompanyService } from '../../src/modules/company/services/company.service';
 import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
-import { callCmpApi, CicResponseCode } from './helpers/cmp-auth.helper';
+import {
+  callCmpApi,
+  CicResponseCode,
+  getCmpAccessToken,
+} from './helpers/cmp-auth.helper';
 import {
   createMeasurementInput,
   createMessage,
@@ -30,6 +34,12 @@ import {
 } from './fixtures/scaffold-push.fixtures';
 
 describe('Scaffold Push Service - Measurements (E2E)', () => {
+  let suiteToken: string;
+
+  beforeAll(async () => {
+    suiteToken = await getCmpAccessToken();
+  });
+
   let service: ScaffoldPushService;
   let realCallApi: jest.Mock;
   let mockCompanyService: { findAndMapCompanyCodeWithCicSiteId: jest.Mock };
@@ -71,7 +81,7 @@ describe('Scaffold Push Service - Measurements (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },

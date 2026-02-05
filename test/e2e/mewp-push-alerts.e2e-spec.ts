@@ -16,7 +16,11 @@ import { McpService } from '../../src/modules/mcp/services/mcp.service';
 import { CmpOAuthService } from '../../src/modules/mcp/services/cmp-oauth.service';
 import { CompanyService } from '../../src/modules/company/services/company.service';
 import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
-import { callCmpApi, CicResponseCode } from './helpers/cmp-auth.helper';
+import {
+  callCmpApi,
+  CicResponseCode,
+  getCmpAccessToken,
+} from './helpers/cmp-auth.helper';
 import {
   createAlertInput,
   createDeviceInput,
@@ -40,9 +44,11 @@ import { MewpAlertLevel } from '../../src/modules/mewp/enums/mewp-alert-level.en
 import { MewpAlertStatus } from '../../src/modules/mewp/enums/mewp-alert-status.enum';
 
 // Generate unique ID with test case prefix and timestamp to avoid CMP duplicate ID errors
+let suiteToken: string;
 let testRunId: string;
-beforeAll(() => {
-  testRunId = Date.now().toString(36);
+beforeAll(async () => {
+  suiteToken = await getCmpAccessToken();
+  testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 });
 
 function uniqueAlertId(testCase: string): string {
@@ -97,7 +103,7 @@ describe('MEWP Push Service - Alerts (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },

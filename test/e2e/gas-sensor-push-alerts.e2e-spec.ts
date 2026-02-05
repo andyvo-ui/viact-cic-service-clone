@@ -20,7 +20,7 @@ import { ClickHouseService } from '../../src/modules/clickhouse/clickhouse.servi
 import {
   callCmpApi,
   CicResponseCode,
-  initCmpAuthForSuite,
+  getCmpAccessToken,
 } from './helpers/cmp-auth.helper';
 import {
   createAlertInput,
@@ -39,12 +39,14 @@ import {
 } from './fixtures/gas-sensor-push.fixtures';
 import type { GasMeterEvent } from '../../src/modules/gas-sensors/entities/gas-meter-event.interface';
 
+let suiteToken: string;
 let testRunId: string;
-const GAS_SN_FOR_ALERTS = `gas-alerts-${Date.now().toString(36)}`;
+let GAS_SN_FOR_ALERTS: string;
 
 beforeAll(async () => {
-  await initCmpAuthForSuite();
-  testRunId = Date.now().toString(36);
+  suiteToken = await getCmpAccessToken();
+  testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  GAS_SN_FOR_ALERTS = `gas-alerts-${testRunId}`;
 });
 
 function uniqueAlertId(testCase: string): string {
@@ -91,12 +93,19 @@ describe('Gas Sensor Push Service - Alerts (E2E)', () => {
   };
 
   beforeAll(async () => {
+    const callCmpApiWithToken = (
+      endpoint: string,
+      method: string,
+      data?: unknown,
+    ) =>
+      callCmpApi(
+        endpoint,
+        method as 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+        data,
+        suiteToken,
+      );
     await ensureDevicesOnCmp(
-      callCmpApi as (
-        endpoint: string,
-        method: string,
-        data?: unknown,
-      ) => Promise<{ status: number; data: unknown }>,
+      callCmpApiWithToken,
       [{ snOrDeviceId: GAS_SN_FOR_ALERTS, companyCode: 'XPC' }],
       DEFAULT_SITE_MAPPING,
     );
@@ -113,7 +122,7 @@ describe('Gas Sensor Push Service - Alerts (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },

@@ -15,7 +15,11 @@ import { McpService } from '../../src/modules/mcp/services/mcp.service';
 import { CmpOAuthService } from '../../src/modules/mcp/services/cmp-oauth.service';
 import { CompanyService } from '../../src/modules/company/services/company.service';
 import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
-import { callCmpApi, CicResponseCode } from './helpers/cmp-auth.helper';
+import {
+  callCmpApi,
+  CicResponseCode,
+  getCmpAccessToken,
+} from './helpers/cmp-auth.helper';
 import {
   createDeviceInput,
   createMessage,
@@ -30,9 +34,11 @@ import {
 } from './fixtures/scaffold-push.fixtures';
 
 // Generate unique ID with test case prefix and timestamp to avoid CMP duplicate ID errors
+let suiteToken: string;
 let testRunId: string;
-beforeAll(() => {
-  testRunId = Date.now().toString(36);
+beforeAll(async () => {
+  suiteToken = await getCmpAccessToken();
+  testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 });
 
 function uniqueDeviceId(testCase: string): string {
@@ -81,7 +87,7 @@ describe('Scaffold Push Service - Devices (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
 
           // Return the response data (CmpOAuthService.callApi returns the data directly)

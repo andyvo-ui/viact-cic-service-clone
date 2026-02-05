@@ -19,7 +19,7 @@ import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
 import {
   callCmpApi,
   CicResponseCode,
-  initCmpAuthForSuite,
+  getCmpAccessToken,
 } from './helpers/cmp-auth.helper';
 import {
   createMeasurementInput,
@@ -34,13 +34,16 @@ import {
   DEFAULT_SITE_MAPPING,
   EMPTY_SITE_MAPPING,
 } from './fixtures/smart-watch-push.fixtures';
+import moment from 'moment-timezone';
 
 /** Shared device sn created in beforeEach; use for measurements so CMP has the device. */
-const SHARED_WATCH_SN = 'watch-e2e-shared';
+const SHARED_WATCH_SN = `watch-e2e-shared-${moment().format('YYYYMMDDHHmmssSSS')}`;
 
 describe('Smart Watch Push Service - Measurements (E2E)', () => {
+  let suiteToken: string;
+
   beforeAll(async () => {
-    await initCmpAuthForSuite();
+    suiteToken = await getCmpAccessToken();
   });
 
   let service: SmartWatchPushService;
@@ -84,7 +87,7 @@ describe('Smart Watch Push Service - Measurements (E2E)', () => {
           method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
           data?: unknown,
         ) => {
-          const response = await callCmpApi(endpoint, method, data);
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
           lastCmpResponse = response;
           return response.data;
         },
