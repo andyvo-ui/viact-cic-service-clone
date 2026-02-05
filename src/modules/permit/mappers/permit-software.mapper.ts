@@ -128,7 +128,7 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
     // Build E-Permit specific properties
     const epermitProperties: EPermitProperties = {
       epermitId: permit.pId,
-      epermitName: permit.name ?? '',
+      epermitName: permit.name ?? 'N/A',
       epermitUrl: permit.file_url || getPermitPdfFile(permit.pId),
       epermitStatus: mapPermitStatusToEPermitStatus(
         permit.status ?? PermitStatus.OPEN,
@@ -138,12 +138,12 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
         ? typeof permit.valid_end_time === 'string'
           ? permit.valid_end_time
           : permit.valid_end_time.toISOString()
-        : '',
+        : '1970-01-01T00:00:00Z',
       createTime: permit?.created_at
         ? typeof permit.created_at === 'string'
           ? permit.created_at
           : permit.created_at.toISOString()
-        : '',
+        : '1970-01-01T00:00:00Z',
     };
 
     return {
@@ -171,7 +171,7 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
 
     // Build E-Permit specific properties
     const epermitProperties: EPermitProperties = {
-      epermitName: permit.name ?? '',
+      epermitName: permit.name ?? 'N/A',
       epermitUrl: permit.file_url || getPermitPdfFile(permit.pId),
       epermitStatus: mapPermitStatusToEPermitStatus(
         permit.status ?? PermitStatus.OPEN,
@@ -181,12 +181,12 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
         ? typeof permit.valid_end_time === 'string'
           ? permit.valid_end_time
           : permit.valid_end_time.toISOString()
-        : '',
+        : '1970-01-01T00:00:00Z',
       createTime: permit?.created_at
         ? typeof permit.created_at === 'string'
           ? permit.created_at
           : permit.created_at.toISOString()
-        : '',
+        : '1970-01-01T00:00:00Z',
     };
 
     return {
