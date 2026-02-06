@@ -18,8 +18,11 @@ export class GeneralService {
 
   async getOrgInfoList(
     query: QueryWithPaginationDto,
+    siteId: string,
   ): Promise<PaginationResult<OrgInfoDto>> {
-    const result = await this.companyService.findAllBasic(query);
+    const result = await this.companyService.findAllBasic(query, {
+      company_code: siteId,
+    });
     const companies: ICompany[] = result.list;
     const { totalCount, pageSize, pageNum } = result;
 

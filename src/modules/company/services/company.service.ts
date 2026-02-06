@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Company } from '../models/company';
 import { InjectModel } from '@nestjs/sequelize';
 import { ICompany } from '../interfaces/company.interface';
-import { Op } from 'sequelize';
+import { Op, WhereOptions } from 'sequelize';
 import { PaginationResponseDto } from '../../../common/dto/pagination-response.dto';
 import { QueryWithPaginationDto } from '../../../common/dto/pagination-query.dto';
 
@@ -40,9 +40,11 @@ export class CompanyService {
 
   async findAllBasic(
     query: QueryWithPaginationDto,
+    filter?: WhereOptions<Company>,
   ): Promise<PaginationResponseDto<ICompany>> {
     const { pageNum, pageSize } = query;
     const { rows, count } = await this.CompanyModel.findAndCountAll({
+      where: filter,
       limit: pageSize,
       offset: (pageNum - 1) * pageSize,
     });

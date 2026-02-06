@@ -9,7 +9,6 @@ import {
 import { CicSoftwareCategory } from '../../mcp/enums/software-category.enum';
 import { CompanyService } from '../../company/services/company.service';
 import { mapPermitStatusToEPermitStatus, getPermitPdfFile } from '../util';
-import { uniq } from 'lodash';
 import { PermitStatus } from '../entities/permit.entity';
 
 /**
@@ -48,9 +47,9 @@ export class PermitSoftwareMapper implements McpSoftwareMapper<
   ): Promise<McpSoftware[]> {
     const permits = Array.isArray(source) ? source : [source];
 
-    const uniqueCompanyCodes = uniq(
-      permits.map((permit) => permit.company_code),
-    );
+    const uniqueCompanyCodes = [
+      ...new Set(permits.map((permit) => permit.company_code)),
+    ];
     const companyMapping =
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
         uniqueCompanyCodes,

@@ -12,6 +12,7 @@ import {
   Category4SResponseDto,
   Category4SListDto,
 } from '../dto/category4s.dto';
+import { Auth } from 'src/modules/auth/decorators/auth.decorator';
 
 @ApiTags('Category 4S')
 @Controller('api/v1/category4s')
@@ -23,6 +24,7 @@ export class Category4SController extends BaseController {
     super(transformerService);
   }
 
+  @Auth(['device:read'])
   @Get()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
