@@ -80,7 +80,15 @@ pnpm test:e2e -- --verbose
 
 # Run specific test by name
 pnpm test:e2e -- -t "should return 401"
+
+# Run E2E with coverage (generates e2e report + coverage report)
+pnpm test:e2e:cov
 ```
+
+### Reports and coverage
+
+- **E2E test report (HTML):** `reports/e2e-report.html` — generated for every `test:e2e` / `test:e2e:cov` run.
+- **E2E coverage report:** When you run `pnpm test:e2e:cov`, coverage is written to `reports/coverage-e2e/` (open `reports/coverage-e2e/index.html` for the HTML report). Coverage is collected from `src/` only (spec files and `main.ts` excluded).
 
 ### Smart Gate Push Tests (Device-001/002/003, Alert-001/002)
 

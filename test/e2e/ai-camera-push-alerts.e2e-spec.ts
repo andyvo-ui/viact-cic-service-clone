@@ -4,7 +4,8 @@
  * Category: ai-monitoring (Appendix H)
  *
  * Tests handleAlertCreate (Alert-001 + optional Alert-003), handleAlertUpdate (Alert-002).
- * beforeAll creates devices on CMP so deviceSn (AM.{monitor_id}) exists when pushing alerts.
+ * beforeAll creates three monitors on CMP via handleDeviceCreate (ai-monitoring, tower-crane,
+ * mobile-plant-operation) so deviceSn AM/TC/MP.{monitor_id} exist in CMP before pushing alerts.
  */
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
@@ -22,10 +23,11 @@ import {
 } from './helpers/cmp-auth.helper';
 import {
   createDetectionInput,
+  createMonitorInput,
   createPushMessage,
   createInvalidJsonPushMessage,
-  ensureDevicesOnCmp,
   assertAiMonitoringAlertPayload,
+  assertAmDeviceSn,
   assertIso8601,
   assertValidAlertLevel,
   assertValidAlertStatus,
@@ -34,15 +36,18 @@ import {
   DEFAULT_SITE_MAPPING,
 } from './fixtures/ai-camera-push.fixtures';
 import { CicDeviceCategory } from '../../src/modules/mcp/enums/device-category.enum';
-import { CATEGORY_SHORT_CODE_MAP } from '../../src/modules/mcp/enums/device-category-short.enum';
 
 let suiteToken: string;
-let MONITOR_ID_ALERTS: string;
+let MONITOR_ID_AI_MONITORING: string;
+let MONITOR_ID_TOWER_CRANE: string;
+let MONITOR_ID_MOBILE_PLANT: string;
 let testRunId: string;
 beforeAll(async () => {
   suiteToken = await getCmpAccessToken();
   testRunId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  MONITOR_ID_ALERTS = `monitor-alerts-${testRunId}`;
+  MONITOR_ID_AI_MONITORING = `monitor-am-test-e2e`;
+  MONITOR_ID_TOWER_CRANE = `monitor-tc-${testRunId}`;
+  MONITOR_ID_MOBILE_PLANT = `monitor-mp-${testRunId}`;
 });
 
 function uniqueAlertId(testCase: string): string {
@@ -81,22 +86,73 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
   };
 
   beforeAll(async () => {
-    const callCmpApiWithToken = (
-      endpoint: string,
-      method: string,
-      data?: unknown,
-    ) =>
-      callCmpApi(
-        endpoint,
-        method as 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
-        data,
-        suiteToken,
+    const realCallApiForSetup = jest
+      .fn()
+      .mockImplementation(
+        async (
+          endpoint: string,
+          method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+          data?: unknown,
+        ) => {
+          const response = await callCmpApi(endpoint, method, data, suiteToken);
+          return response.data;
+        },
       );
-    await ensureDevicesOnCmp(
-      callCmpApiWithToken,
-      [{ monitorId: MONITOR_ID_ALERTS, companyCode: 'XPC' }],
-      DEFAULT_SITE_MAPPING,
+    const mockCompanyServiceForSetup = {
+      findAndMapCompanyCodeWithCicSiteId: jest
+        .fn()
+        .mockResolvedValue(DEFAULT_SITE_MAPPING),
+    };
+    const setupModule = await Test.createTestingModule({
+      providers: [
+        AiMonitoringPushService,
+        AiCameraDeviceMapper,
+        AiCameraAlertMapper,
+        McpService,
+        {
+          provide: 'IMessageQueueService',
+          useValue: mockMessageQueueService,
+        },
+        {
+          provide: ConfigService,
+          useValue: mockConfigService,
+        },
+        {
+          provide: CmpOAuthService,
+          useValue: { callApi: realCallApiForSetup },
+        },
+        {
+          provide: CompanyService,
+          useValue: mockCompanyServiceForSetup,
+        },
+        {
+          provide: McpLogService,
+          useValue: mockMcpLogService,
+        },
+      ],
+    }).compile();
+    const setupService = setupModule.get<AiMonitoringPushService>(
+      AiMonitoringPushService,
     );
+    const monitors = [
+      createMonitorInput({
+        id: MONITOR_ID_AI_MONITORING,
+        company_code: 'XPC',
+        engines: [],
+      }),
+      createMonitorInput({
+        id: MONITOR_ID_TOWER_CRANE,
+        company_code: 'XPC',
+        engines: ['danger-zone-tower-crane'],
+      }),
+      createMonitorInput({
+        id: MONITOR_ID_MOBILE_PLANT,
+        company_code: 'XPC',
+        engines: ['mobile-plant-intrusion'],
+      }),
+    ];
+    const message = createPushMessage(monitors);
+    await setupService.handleDeviceCreate(message);
   });
 
   beforeEach(async () => {
@@ -165,7 +221,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-000: should complete successfully when CMP returns 200 status (success response)', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC000'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
         });
         const message = createPushMessage([detection]);
@@ -182,7 +238,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-001: should call CMP Alert-001 (POST /api/v1/alerts) with array body when one valid Detection is received', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC001'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
         });
         const message = createPushMessage([detection]);
@@ -207,12 +263,12 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         const detections = [
           createDetectionInput({
             id: uniqueAlertId('AC002a'),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: MONITOR_ID_AI_MONITORING,
             monitor: { company_code: 'XPC' },
           }),
           createDetectionInput({
             id: uniqueAlertId('AC002b'),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: MONITOR_ID_AI_MONITORING,
             monitor: { company_code: 'XPC' },
           }),
         ];
@@ -228,10 +284,10 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         );
       });
 
-      it('SP-AM-AC-003: should set category4S and deviceSn (AM.{monitor_id})', async () => {
+      it('SP-AM-AC-003: should set category4S and deviceSn (AM.{monitor_id}) for ai-monitoring', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC003'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           engine: 'restricted-area',
         });
@@ -244,9 +300,64 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
           unknown
         >[];
         expect(payload[0].category4S).toBe(CicDeviceCategory.AI_MONITORING);
-        expect((payload[0].deviceSn as string).startsWith('AM.')).toBe(true);
-        expect(payload[0].deviceSn).toBe(
-          `${CATEGORY_SHORT_CODE_MAP[CicDeviceCategory.AI_MONITORING]}.${MONITOR_ID_ALERTS}`,
+        assertAmDeviceSn(
+          payload[0].deviceSn as string,
+          MONITOR_ID_AI_MONITORING,
+          'AM',
+        );
+        cmpResponses.forEach((r, i) =>
+          assertCmpSuccess(r, `CMP call ${i + 1}`),
+        );
+      });
+
+      it('SP-AM-AC-003-TC: should set category4S and deviceSn (TC.{monitor_id}) for tower-crane', async () => {
+        const detection = createDetectionInput({
+          id: uniqueAlertId('AC003-TC'),
+          monitor_id: MONITOR_ID_TOWER_CRANE,
+          monitor: { company_code: 'XPC' },
+          engine: 'danger-zone-tower-crane',
+        });
+        const message = createPushMessage([detection]);
+
+        await service.handleAlertCreate(message);
+
+        const payload = realCallApi.mock.calls[0][2] as Record<
+          string,
+          unknown
+        >[];
+        expect(payload[0].category4S).toBe(CicDeviceCategory.TOWER_CRANE);
+        assertAmDeviceSn(
+          payload[0].deviceSn as string,
+          MONITOR_ID_TOWER_CRANE,
+          'TC',
+        );
+        cmpResponses.forEach((r, i) =>
+          assertCmpSuccess(r, `CMP call ${i + 1}`),
+        );
+      });
+
+      it('SP-AM-AC-003-MP: should set category4S and deviceSn (MP.{monitor_id}) for mobile-plant-operation', async () => {
+        const detection = createDetectionInput({
+          id: uniqueAlertId('AC003-MP'),
+          monitor_id: MONITOR_ID_MOBILE_PLANT,
+          monitor: { company_code: 'XPC' },
+          engine: 'mobile-plant-intrusion',
+        });
+        const message = createPushMessage([detection]);
+
+        await service.handleAlertCreate(message);
+
+        const payload = realCallApi.mock.calls[0][2] as Record<
+          string,
+          unknown
+        >[];
+        expect(payload[0].category4S).toBe(
+          CicDeviceCategory.MOBILE_PLANT_OPERATION,
+        );
+        assertAmDeviceSn(
+          payload[0].deviceSn as string,
+          MONITOR_ID_MOBILE_PLANT,
+          'MP',
         );
         cmpResponses.forEach((r, i) =>
           assertCmpSuccess(r, `CMP call ${i + 1}`),
@@ -256,7 +367,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-004: should output pushAt and alertProperties.alertTime in ISO 8601', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC004'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           timestamp: new Date('2025-01-15T10:00:00Z'),
           updated_at: new Date('2025-01-15T10:30:00Z'),
@@ -280,7 +391,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-005: should set alertLevel=0 and alertStatus=0 (CIC default)', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC005'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
         });
         const message = createPushMessage([detection]);
@@ -304,7 +415,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-006: should include alertMessage with en-HK, zh-HK, zh-CN', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC006'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           engine: 'restricted-area',
         });
@@ -329,7 +440,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-007: should map additionalProperties.imageUrl and licensePlate', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC007'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           image_url: 'https://example.com/snapshot.jpg',
           license_plate: 'AB-1234',
@@ -354,7 +465,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         const id = uniqueAlertId('AC008');
         const detection = createDetectionInput({
           id,
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
         });
         const message = createPushMessage([detection]);
@@ -378,7 +489,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         const detections = Array.from({ length: 10 }, (_, i) =>
           createDetectionInput({
             id: uniqueAlertId(`batch-${i}`),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: MONITOR_ID_AI_MONITORING,
             monitor: { company_code: 'XPC' },
             engine: i % 2 === 0 ? 'restricted-area' : 'no-safety-helmet',
           }),
@@ -407,7 +518,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-051: should handle minimal detection input (required fields only)', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('minimal'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           engine: 'others',
           timestamp: new Date('2025-01-15T10:00:00Z'),
@@ -435,7 +546,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-052: should handle full detection input (image_url, license_plate, video_url)', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('full'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           engine: 'restricted-area',
           image_url: 'https://storage.example.com/snapshots/alert-123.jpg',
@@ -476,14 +587,14 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         const detections = [
           createDetectionInput({
             id: uniqueAlertId('mix-no-video'),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: MONITOR_ID_AI_MONITORING,
             monitor: { company_code: 'XPC' },
             engine: 'smoking',
             video_url: undefined,
           }),
           createDetectionInput({
             id: uniqueAlertId('mix-with-video'),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: MONITOR_ID_AI_MONITORING,
             monitor: { company_code: 'XPC' },
             engine: 'open-flame',
             video_url: 'https://example.com/flame.mp4',
@@ -513,7 +624,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-054: should preserve special characters in license_plate and image_url', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('special'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           image_url: 'https://example.com/圖片_alert.jpg',
           license_plate: '車牌-AB 123',
@@ -545,7 +656,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         const detections = engines.map((engine, i) =>
           createDetectionInput({
             id: uniqueAlertId(`multi-engine-${i}`),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: MONITOR_ID_AI_MONITORING,
             monitor: { company_code: 'XPC' },
             engine,
           }),
@@ -581,9 +692,15 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it.each(ENGINE_TO_ALERT_TYPE_CASES)(
         'SP-AM-AC: should map engine $engine to alertType=$expectedAlertType',
         async ({ engine, expectedAlertType }) => {
+          const monitorId =
+            engine === 'mobile-plant-intrusion'
+              ? MONITOR_ID_MOBILE_PLANT
+              : engine === 'danger-zone-tower-crane'
+                ? MONITOR_ID_TOWER_CRANE
+                : MONITOR_ID_AI_MONITORING;
           const detection = createDetectionInput({
             id: uniqueAlertId(`engine-${engine}`),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: monitorId,
             monitor: { company_code: 'XPC' },
             engine,
           });
@@ -608,7 +725,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-030: when Detection has video_url, should call Alert-001 then POST /api/v1/alerts/medias', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC030'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           video_url: 'https://example.com/video.mp4',
         });
@@ -643,7 +760,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       it('SP-AM-AC-031: when no Detection has video_url, should not call Alert-003', async () => {
         const detection = createDetectionInput({
           id: uniqueAlertId('AC031'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
           video_url: undefined,
         });
@@ -666,13 +783,13 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         const detections = [
           createDetectionInput({
             id: uniqueAlertId('AC032a'),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: MONITOR_ID_AI_MONITORING,
             monitor: { company_code: 'XPC' },
             video_url: 'https://example.com/v1.mp4',
           }),
           createDetectionInput({
             id: uniqueAlertId('AC032b'),
-            monitor_id: MONITOR_ID_ALERTS,
+            monitor_id: MONITOR_ID_AI_MONITORING,
             monitor: { company_code: 'XPC' },
             video_url: 'https://example.com/v2.mp4',
           }),
@@ -719,20 +836,24 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       const detections = [
         createDetectionInput({
           id: uniqueAlertId('AU002a'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
         }),
         createDetectionInput({
           id: uniqueAlertId('AU002b'),
-          monitor_id: MONITOR_ID_ALERTS,
+          monitor_id: MONITOR_ID_AI_MONITORING,
           monitor: { company_code: 'XPC' },
         }),
       ];
       const message = createPushMessage(detections);
 
+      // should create first, then update
+      await service.handleAlertCreate(message);
+
+      // then update
       await service.handleAlertUpdate(message);
 
-      expect(realCallApi).toHaveBeenCalledTimes(2);
+      expect(realCallApi).toHaveBeenCalledTimes(3);
       cmpResponses.forEach((r, i) => assertCmpSuccess(r, `CMP call ${i + 1}`));
     });
 
@@ -740,14 +861,18 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       const id = uniqueAlertId('AU003');
       const detection = createDetectionInput({
         id,
-        monitor_id: MONITOR_ID_ALERTS,
+        monitor_id: MONITOR_ID_AI_MONITORING,
         monitor: { company_code: 'XPC' },
       });
       const message = createPushMessage([detection]);
 
+      // should create first, then update
+      await service.handleAlertCreate(message);
+
+      // then update
       await service.handleAlertUpdate(message);
 
-      const payload = realCallApi.mock.calls[0][2] as Record<string, unknown>;
+      const payload = realCallApi.mock.calls[1][2] as Record<string, unknown>;
       expect(payload).toHaveProperty('category4S');
       expect(payload).toHaveProperty('siteId');
       expect(payload).toHaveProperty('deviceSn');

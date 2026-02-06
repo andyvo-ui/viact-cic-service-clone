@@ -41,5 +41,12 @@
           "filename": "e2e-report.html",
           "pageTitle": "CIC SP E2E Test Report"
         }]
-    ]
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.(t|j)s",
+      "!src/**/*.spec.(t|j)s",
+      "!src/main.ts"
+    ],
+    "coverageDirectory": "./reports/coverage-e2e",
+    "coverageReporters": ["text", "text-summary", "html", "lcov"]
 }

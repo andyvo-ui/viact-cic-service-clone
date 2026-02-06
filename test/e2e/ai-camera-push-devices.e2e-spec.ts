@@ -399,9 +399,10 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
           unknown
         >[];
         const dp = payload[0].deviceProperties as Record<string, unknown>;
+        const ap = payload[0].additionalProperties as Record<string, unknown>;
         expect(dp.deviceName).toBe('My AI Camera');
-        expect(dp.connectionUri).toBe('rtsp://host/stream1');
-        expect(dp.location).toBe('Building B');
+        expect(ap.streamUrl).toBe('rtsp://host/stream1');
+        expect(ap.locationDesc).toBe('Building B');
         cmpResponses.forEach((r, i) =>
           assertCmpSuccess(r, `CMP call ${i + 1}`),
         );
@@ -493,9 +494,10 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
           unknown
         >[];
         const dp = payload[0].deviceProperties as Record<string, unknown>;
+        const ap = payload[0].additionalProperties as Record<string, unknown>;
         expect(dp.deviceName).toBe('Gate A - AI Camera Full');
-        expect(dp.connectionUri).toBe('rtsp://192.168.1.100:554/stream1');
-        expect(dp.location).toBe('Building 1, Gate A, Floor 2');
+        expect(ap.streamUrl).toBe('rtsp://192.168.1.100:554/stream1');
+        expect(ap.locationDesc).toBe('Building 1, Gate A, Floor 2');
         cmpResponses.forEach((r, i) =>
           assertCmpSuccess(r, `CMP call ${i + 1}`),
         );
@@ -517,9 +519,10 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
           unknown
         >[];
         const dp = payload[0].deviceProperties as Record<string, unknown>;
+        const ap = payload[0].additionalProperties as Record<string, unknown>;
         expect(dp.deviceName).toBe('Camera 名稱 / Name (測試)');
-        expect(dp.location).toBe('地點: 1F-A區, "Zone"');
-        expect(dp.connectionUri).toBe('rtsp://host/path?key=value');
+        expect(ap.locationDesc).toBe('地點: 1F-A區, "Zone"');
+        expect(ap.streamUrl).toBe('rtsp://host/path?key=value');
         cmpResponses.forEach((r, i) =>
           assertCmpSuccess(r, `CMP call ${i + 1}`),
         );

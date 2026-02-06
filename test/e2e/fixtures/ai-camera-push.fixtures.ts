@@ -226,8 +226,15 @@ export function buildCicDevicePayloadForCmp(
     deviceProperties: {
       deviceSn,
       deviceName: monitorId,
-      connectionUri: 'rtsp://example.com/stream',
-      location: 'Gate A',
+    },
+    machineProperties: {
+      machineId: 'N/A',
+      machineType: 'unknown',
+    },
+    additionalProperties: {
+      remark: 'Test camera',
+      streamUrl: 'rtsp://example.com/stream',
+      locationDesc: 'Gate A',
     },
   };
 }
@@ -311,6 +318,8 @@ export function assertAiMonitoringDevicePayload(
   assertIso8601(device.pushAt, 'pushAt');
   expect(device).toHaveProperty('deviceProperties');
   const dp = device.deviceProperties as Record<string, unknown>;
+  const ap = device.additionalProperties as Record<string, unknown>;
+
   expect(dp).toHaveProperty('deviceSn');
   expect(typeof dp.deviceSn).toBe('string');
   const sn = dp.deviceSn as string;
@@ -320,8 +329,8 @@ export function assertAiMonitoringDevicePayload(
     MOBILE_PLANT_SHORT,
   ]).toContain(sn.split('.')[0]);
   expect(dp).toHaveProperty('deviceName');
-  expect(dp).toHaveProperty('connectionUri');
-  expect(dp).toHaveProperty('location');
+  expect(ap).toHaveProperty('streamUrl');
+  expect(ap).toHaveProperty('locationDesc');
 }
 
 export function assertAiMonitoringAlertPayload(

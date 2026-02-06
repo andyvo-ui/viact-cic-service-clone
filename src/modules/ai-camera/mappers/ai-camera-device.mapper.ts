@@ -74,13 +74,19 @@ export class AiCameraDeviceMapper implements McpDeviceMapper<
       category4S,
       siteId,
       cicSiteId,
-      deviceSn,
       pushAt: new Date(device.updated_at).toISOString(),
       deviceProperties: {
         deviceSn,
         deviceName: device.name,
-        connectionUri: device.connection_uri,
-        location: device.location,
+      },
+      machineProperties: {
+        machineId: 'N/A',
+        machineType: 'unknown',
+      },
+      additionalProperties: {
+        remark: device.description || 'N/A',
+        streamUrl: device.connection_uri,
+        locationDesc: device.location || 'N/A',
       },
     };
   }
