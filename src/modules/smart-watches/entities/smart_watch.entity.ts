@@ -23,36 +23,34 @@ export class SmartWatch extends Model<SmartWatch> {
   @Column({
     type: DataType.STRING,
   })
-  company_code: string;
+  declare company_code: string;
 
   @Column({
     type: DataType.DATE,
   })
-  timestamp?: Date | null;
+  declare timestamp?: Date | null;
 
   @Column({
     type: DataType.STRING,
   })
-  name?: string;
+  declare name?: string;
 
   @Column({
     type: DataType.STRING,
   })
-  description?: string;
+  declare description?: string;
 
   @CreatedAt
   @Column
-  created_at: Date;
+  declare created_at: Date;
 
   @UpdatedAt
   @Column
-  updated_at: Date;
+  declare updated_at: Date;
 
-  worker?: {
+  declare worker?: {
     id: string;
     name: string;
     phone: string;
   };
-
-  remark?: string;
 }

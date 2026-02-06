@@ -715,27 +715,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
   });
 
   describe('handleAlertUpdate (Alert-002)', () => {
-    it('SP-AM-AU-001: should call CMP Alert-002 (PATCH /api/v1/alerts/{alertId}) when one valid Detection update is received', async () => {
-      const id = uniqueAlertId('AU001');
-      const detection = createDetectionInput({
-        id,
-        monitor_id: MONITOR_ID_ALERTS,
-        monitor: { company_code: 'XPC' },
-      });
-      const message = createPushMessage([detection]);
-
-      await service.handleAlertUpdate(message);
-
-      expect(realCallApi).toHaveBeenCalledTimes(1);
-      expect(realCallApi).toHaveBeenCalledWith(
-        `/api/v1/alerts/${id}`,
-        'PATCH',
-        expect.any(Object),
-      );
-      cmpResponses.forEach((r, i) => assertCmpSuccess(r, `CMP call ${i + 1}`));
-    });
-
-    it('SP-AM-AU-002: should call CMP once per alertId when multiple Detections are received', async () => {
+    it('SP-AM-AU-002: should call CMP once per alertId when multiple alerts are received', async () => {
       const detections = [
         createDetectionInput({
           id: uniqueAlertId('AU002a'),

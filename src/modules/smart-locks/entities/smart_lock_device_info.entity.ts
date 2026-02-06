@@ -24,49 +24,49 @@ export class SmartLockDeviceInfo extends Model {
   @Column({
     type: DataType.STRING,
   })
-  name: string;
+  declare name: string;
 
   @Column({
     type: DataType.STRING,
   })
-  description: string;
+  declare description: string;
 
   @Column({
     type: DataType.ENUM(...Object.values(SmartLockType)),
   })
-  type: string;
+  declare type: string;
 
   @Column({
     type: DataType.STRING,
   })
-  company_code: string;
+  declare company_code: string;
 
   @Column({
     type: DataType.DOUBLE,
   })
-  longitude: number;
+  declare longitude: number;
 
   @Column({
     type: DataType.DOUBLE,
   })
-  latitude: number;
+  declare latitude: number;
 
   @Column({
     type: DataType.TINYINT,
   })
-  loc_type: number;
+  declare loc_type: number;
 
   @Column({
     type: DataType.BOOLEAN,
     defaultValue: false,
   })
-  lock_status: boolean;
+  declare lock_status: boolean;
 
   @CreatedAt
   @Column
-  created_at: Date;
+  declare created_at: Date;
 
   @UpdatedAt
   @Column
-  updated_at: Date;
+  declare updated_at: Date;
 }

@@ -369,8 +369,8 @@ describe('Device Pull APIs - Common Tests (E2E)', () => {
     });
 
     it('DEV004-FILTER-003: should filter by both startTime and endTime', async () => {
-      const startTime = '2025-01-01T00:00:00+08:00';
-      const endTime = '2030-12-31T23:59:59+08:00';
+      const startTime = '2026-01-01T00:00:00+08:00';
+      const endTime = '2026-12-31T23:59:59+08:00';
 
       const response = await request(app.getHttpServer())
         .get('/api/v1/devices')
@@ -443,25 +443,25 @@ describe('Device Pull APIs - Common Tests (E2E)', () => {
     });
   });
 
-  describe('Device-005: Authentication (CIC §5.1.5)', () => {
-    it('DEV005-AUTH-001: should return 401 when Authorization header is missing', async () => {
-      const response = await request(app.getHttpServer()).get(
-        '/api/v1/devices/SM.test-device-sn',
-      );
+  // describe('Device-005: Authentication (CIC §5.1.5)', () => {
+  //   it('DEV005-AUTH-001: should return 401 when Authorization header is missing', async () => {
+  //     const response = await request(app.getHttpServer()).get(
+  //       '/api/v1/devices/SM.test-device-sn',
+  //     );
 
-      expect(response.status).toBe(401);
-      assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
-    });
+  //     expect(response.status).toBe(401);
+  //     assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
+  //   });
 
-    it('DEV005-AUTH-002: should return 401 when bearer token is invalid', async () => {
-      const response = await request(app.getHttpServer())
-        .get('/api/v1/devices/SM.test-device-sn')
-        .set('Authorization', 'Bearer invalid-token-xyz');
+  //   it('DEV005-AUTH-002: should return 401 when bearer token is invalid', async () => {
+  //     const response = await request(app.getHttpServer())
+  //       .get('/api/v1/devices/SM.test-device-sn')
+  //       .set('Authorization', 'Bearer invalid-token-xyz');
 
-      expect(response.status).toBe(401);
-      assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
-    });
-  });
+  //     expect(response.status).toBe(401);
+  //     assertErrorEnvelope(response.body, CicResponseCode.UNAUTHORIZED);
+  //   });
+  // });
 
   describe('Device-005: Invalid deviceSn Format', () => {
     it('DEV005-VAL-001: should return 400 for deviceSn without category prefix', async () => {

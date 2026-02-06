@@ -61,6 +61,7 @@ export class SmartLockDeviceMapper implements McpDeviceMapper<
       await this.companyService.findAndMapCompanyCodeWithCicSiteId(
         companyCodes,
       );
+
     return devices.map((device) => ({
       category4S: CicDeviceCategory.LOCK_KEY,
       siteId:
@@ -95,7 +96,7 @@ export class SmartLockDeviceMapper implements McpDeviceMapper<
         locationType,
       },
       additionalProperties: {
-        remark: device.description,
+        remark: device.description || 'N/A',
         longitude: device.longitude ? String(device.longitude) : '0',
         latitude: device.latitude ? String(device.latitude) : '0',
       },

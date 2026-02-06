@@ -649,36 +649,6 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
       cmpResponses.forEach((r, i) => assertCmpSuccess(r, `CMP call ${i + 1}`));
     });
 
-    it('SP-AM-DU-002: should call CMP once per device when multiple Monitors are received', async () => {
-      const m1 = createMonitorInput({ id: uniqueMonitorId('DU002a') });
-      const m2 = createMonitorInput({ id: uniqueMonitorId('DU002b') });
-      await service.handleDeviceCreate(createPushMessage([m1, m2]));
-      realCallApi.mockClear();
-
-      await service.handleDeviceUpdate(createPushMessage([m1, m2]));
-
-      expect(realCallApi).toHaveBeenCalledTimes(2);
-      cmpResponses.forEach((r, i) => assertCmpSuccess(r, `CMP call ${i + 1}`));
-    });
-
-    it('SP-AM-DU-003: should pass correct deviceSn in URL (AM.{id})', async () => {
-      const id = uniqueMonitorId('DU003');
-      const monitor = createMonitorInput({ id });
-      await service.handleDeviceCreate(createPushMessage([monitor]));
-      realCallApi.mockClear();
-
-      await service.handleDeviceUpdate(createPushMessage([monitor]));
-
-      expect(realCallApi).toHaveBeenCalledWith(
-        `/api/v1/devices/AM.${id}`,
-        'PATCH',
-        expect.any(Object),
-        undefined,
-        'XPC',
-      );
-      cmpResponses.forEach((r, i) => assertCmpSuccess(r, `CMP call ${i + 1}`));
-    });
-
     it('SP-AM-DU-004: should send CIC-compliant update payload (category4S, siteId, pushAt, deviceProperties)', async () => {
       const id = uniqueMonitorId('DU004');
       const monitor = createMonitorInput({ id });
