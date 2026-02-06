@@ -9,6 +9,9 @@ WORKDIR /app
 # Copy package files
 COPY package.json pnpm-lock.yaml ./
 
+# Disable Husky (git hooks not needed in Docker)
+ENV HUSKY=0
+
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
@@ -29,8 +32,11 @@ WORKDIR /app
 # Copy package files
 COPY package.json pnpm-lock.yaml ./
 
+# Disable Husky; skip prepare script (husky is dev-only, not installed with --prod)
+ENV HUSKY=0
+
 # Install production dependencies only
-RUN pnpm install --frozen-lockfile --prod
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts
 
 # Copy built application from builder
 COPY --from=builder /app/dist ./dist
