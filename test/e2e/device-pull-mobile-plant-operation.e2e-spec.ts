@@ -12,6 +12,7 @@ import {
   validateE2eEnvironment,
 } from './helpers/test-app.helper';
 import { getAuthHeader, clearTokenCache } from './helpers/ums-auth.helper';
+import { AuthService } from '../../src/modules/auth/auth.service';
 import {
   assertPaginationEnvelope,
   assertSuccessEnvelope,
@@ -28,7 +29,7 @@ describe('Device Pull APIs - mobile-plant-operation (E2E)', () => {
   beforeAll(async () => {
     validateE2eEnvironment();
     app = await createTestApp();
-    authHeader = await getAuthHeader();
+    authHeader = await getAuthHeader(app.get(AuthService));
   }, 60000);
 
   afterAll(async () => {

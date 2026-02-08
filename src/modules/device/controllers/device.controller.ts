@@ -10,13 +10,11 @@ import {
 } from '../dto/get-device-response.dto';
 import { QueryDevicesDto } from '../dto/device-query.dto';
 import { ListDeviceResponseDto } from '../dto/list-device-response.dto';
-import { UmsAuthGuard } from '../../auth/guards/ums-auth.guard';
 import { Auth } from 'src/modules/auth/decorators/auth.decorator';
 import { GetMcpClient } from 'src/modules/auth/decorators/get-mcp-client.decorator';
 import type { McpClient } from 'src/modules/auth/decorators/get-mcp-client.decorator';
 
 @ApiTags('Device Pull APIs')
-@UseGuards(UmsAuthGuard)
 @Controller('api/v1')
 export class DeviceController extends BaseController {
   constructor(

@@ -62,6 +62,15 @@ const mockClickHouseService = {
  * and stubbed external services (RabbitMQ, ClickHouse)
  */
 export async function createTestApp(): Promise<INestApplication> {
+  // Ensure UMS host is set for AuthService.issueToken (derive from OAUTH_HOST if needed)
+  if (!process.env.UMS_HOST && process.env.OAUTH_HOST) {
+    try {
+      process.env.UMS_HOST = new URL(process.env.OAUTH_HOST).origin;
+    } catch {
+      // ignore invalid URL
+    }
+  }
+
   const moduleFixture: TestingModule = await Test.createTestingModule({
     imports: [AppModule],
   })

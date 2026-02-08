@@ -712,11 +712,11 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
             string,
             unknown
           >[];
-          const ap = payload[0].alertProperties as Record<string, unknown>;
-          expect(ap.alertType).toBe(expectedAlertType);
-          cmpResponses.forEach((r, i) =>
-            assertCmpSuccess(r, `CMP call ${i + 1}`),
-          );
+          cmpResponses.forEach((r, i) => {
+            const ap = payload[i].alertProperties as Record<string, unknown>;
+            expect(ap.alertType).toBe(expectedAlertType);
+            assertCmpSuccess(r, `CMP call ${i + 1}`);
+          });
         },
       );
     });

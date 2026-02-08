@@ -1,97 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="46" failures="0" errors="0" time="19.566">
-  <testsuite name="AI Camera Push Service - Alerts (E2E)" errors="0" failures="0" skipped="0" timestamp="2026-02-06T05:48:04" time="19.441" tests="46">
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-000: should complete successfully when CMP returns 200 status (success response)" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-000: should complete successfully when CMP returns 200 status (success response)" time="0.373">
+<testsuites name="jest tests" tests="9" failures="3" errors="0" time="3.348">
+  <testsuite name="Device Pull APIs - ai-monitoring (E2E)" errors="0" failures="3" skipped="0" timestamp="2026-02-08T01:38:28" time="3.229" tests="9">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should return devices for siteId=XPC" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should return devices for siteId=XPC" time="0.163">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: &quot;ai-monitoring&quot;
+Received: &quot;tower-crane&quot;
+    at assertAiMonitoringFields (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/helpers/cic-assertions.helper.ts:183:24)
+    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-ai-monitoring.e2e-spec.ts:61:33)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
     </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-001: should call CMP Alert-001 (POST /api/v1/alerts) with array body when one valid Detection is received" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-001: should call CMP Alert-001 (POST /api/v1/alerts) with array body when one valid Detection is received" time="0.366">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should return devices for cicSiteId=1001" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should return devices for cicSiteId=1001" time="0.119">
+      <failure>Error: expect(received).toBeGreaterThan(expected)
+
+Expected: &gt; 0
+Received:   0
+    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-ai-monitoring.e2e-spec.ts:79:27)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
     </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-002: should call CMP once with array body when multiple valid Detections are received" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-002: should call CMP once with array body when multiple valid Detections are received" time="0.365">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should validate Appendix B required fields for ai-monitoring" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should validate Appendix B required fields for ai-monitoring" time="0.095">
+      <failure>Error: expect(received).toHaveProperty(path, value)
+
+Expected path: &quot;category4S&quot;
+
+Expected value: &quot;ai-monitoring&quot;
+Received value: &quot;tower-crane&quot;
+    at Object.&lt;anonymous&gt; (/Users/william/Documents/github/Viact/viact-cic-service/test/e2e/device-pull-ai-monitoring.e2e-spec.ts:103:24)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
     </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-003: should set category4S and deviceSn (AM.{monitor_id}) for ai-monitoring" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-003: should set category4S and deviceSn (AM.{monitor_id}) for ai-monitoring" time="0.366">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by deviceSn when provided" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by deviceSn when provided" time="0.217">
     </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-003-TC: should set category4S and deviceSn (TC.{monitor_id}) for tower-crane" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-003-TC: should set category4S and deviceSn (TC.{monitor_id}) for tower-crane" time="0.608">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by startTime (CIC §5.1.4)" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by startTime (CIC §5.1.4)" time="0.098">
     </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-003-MP: should set category4S and deviceSn (MP.{monitor_id}) for mobile-plant-operation" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-003-MP: should set category4S and deviceSn (MP.{monitor_id}) for mobile-plant-operation" time="0.615">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by endTime (CIC §5.1.4)" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by endTime (CIC §5.1.4)" time="0.107">
     </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-004: should output pushAt and alertProperties.alertTime in ISO 8601" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-004: should output pushAt and alertProperties.alertTime in ISO 8601" time="0.369">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by both startTime and endTime (CIC §5.1.4)" name="Device Pull APIs - ai-monitoring (E2E) Device-004: GET /api/v1/devices?category4S=ai-monitoring should filter by both startTime and endTime (CIC §5.1.4)" time="0.108">
     </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-005: should set alertLevel=0 and alertStatus=0 (CIC default)" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-005: should set alertLevel=0 and alertStatus=0 (CIC default)" time="0.366">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" name="Device Pull APIs - ai-monitoring (E2E) Device-005: GET /api/v1/devices/:deviceSn should return single device by deviceSn" time="0.099">
     </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-006: should include alertMessage with en-HK, zh-HK, zh-CN" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-006: should include alertMessage with en-HK, zh-HK, zh-CN" time="0.368">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-007: should map additionalProperties.imageUrl and licensePlate" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-007: should map additionalProperties.imageUrl and licensePlate" time="0.361">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-008: should map alertProperties.alertId from Detection.id" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) CMP API Contract SP-AM-AC-008: should map alertProperties.alertId from Detection.id" time="0.366">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-050: should send one CMP POST with array of 10 alerts when 10 Detections are received" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-050: should send one CMP POST with array of 10 alerts when 10 Detections are received" time="0.397">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-051: should handle minimal detection input (required fields only)" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-051: should handle minimal detection input (required fields only)" time="0.366">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-052: should handle full detection input (image_url, license_plate, video_url)" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-052: should handle full detection input (image_url, license_plate, video_url)" time="0.401">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-053: should handle mixed batch (some with video_url, some without)" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-053: should handle mixed batch (some with video_url, some without)" time="0.366">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-054: should preserve special characters in license_plate and image_url" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-054: should preserve special characters in license_plate and image_url" time="0.364">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-055: should handle multiple different engine types in one batch" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Real-world input variety (handleAlertCreate) SP-AM-AC-055: should handle multiple different engine types in one batch" time="0.378">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine driver-fatigue to alertType=fatigued-driving" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine driver-fatigue to alertType=fatigued-driving" time="0.363">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine drowsiness to alertType=fatigued-driving" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine drowsiness to alertType=fatigued-driving" time="0.368">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine no-driver to alertType=no-driver" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine no-driver to alertType=no-driver" time="0.362">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine making-or-receiving-phone-calls to alertType=receiving-phone-calls" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine making-or-receiving-phone-calls to alertType=receiving-phone-calls" time="0.363">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine smoking to alertType=smoking-behaviour" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine smoking to alertType=smoking-behaviour" time="0.363">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine driver-distraction to alertType=distracted-driving" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine driver-distraction to alertType=distracted-driving" time="0.374">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine no-safety-helmet to alertType=not-wearing-safety-helmet" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine no-safety-helmet to alertType=not-wearing-safety-helmet" time="0.368">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine no-reflective-vest to alertType=not-wearing-reflective-vest" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine no-reflective-vest to alertType=not-wearing-reflective-vest" time="0.361">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine open-flame to alertType=open-flame" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine open-flame to alertType=open-flame" time="0.372">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine open-smoke to alertType=open-smoke" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine open-smoke to alertType=open-smoke" time="0.362">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine danger-zone-tower-crane to alertType=people-in-lifting-range" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine danger-zone-tower-crane to alertType=people-in-lifting-range" time="0.598">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine restricted-area to alertType=restricted-area" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine restricted-area to alertType=restricted-area" time="0.366">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine danger-zone to alertType=restricted-area" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine danger-zone to alertType=restricted-area" time="0.375">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine mechanical-approach to alertType=mechanical-approach" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine mechanical-approach to alertType=mechanical-approach" time="0.372">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine edge-dangerous-area to alertType=edge-dangerous-area" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine edge-dangerous-area to alertType=edge-dangerous-area" time="0.382">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine lifting-area to alertType=lifting-area" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine lifting-area to alertType=lifting-area" time="0.369">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine machinery-speeding to alertType=machinery-speeding" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine machinery-speeding to alertType=machinery-speeding" time="0.386">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine no-safety-belt to alertType=not-wearing-safety-belt" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine no-safety-belt to alertType=not-wearing-safety-belt" time="0.368">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine mobile-plant-intrusion to alertType=too-close-distance" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine mobile-plant-intrusion to alertType=too-close-distance" time="0.595">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine others to alertType=others" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine others to alertType=others" time="0.374">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine unknown-engine-xyz to alertType=others" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Engine → alertType (Appendix H) SP-AM-AC: should map engine unknown-engine-xyz to alertType=others" time="0.369">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Alert-003 (video media) SP-AM-AC-030: when Detection has video_url, should call Alert-001 then POST /api/v1/alerts/medias" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Alert-003 (video media) SP-AM-AC-030: when Detection has video_url, should call Alert-001 then POST /api/v1/alerts/medias" time="0.364">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Alert-003 (video media) SP-AM-AC-031: when no Detection has video_url, should not call Alert-003" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Alert-003 (video media) SP-AM-AC-031: when no Detection has video_url, should not call Alert-003" time="0.36">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Alert-003 (video media) SP-AM-AC-032: when multiple Detections have video_url, should send one Alert-003 with array of all media" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Alert-003 (video media) SP-AM-AC-032: when multiple Detections have video_url, should send one Alert-003 with array of all media" time="0.36">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge cases SP-AM-AC-040: should no-op when input array is empty" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge cases SP-AM-AC-040: should no-op when input array is empty" time="0.001">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge cases SP-AM-AC-041: should not call CMP when input JSON is invalid" name="AI Camera Push Service - Alerts (E2E) handleAlertCreate (Alert-001) Edge cases SP-AM-AC-041: should not call CMP when input JSON is invalid" time="0.002">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-AM-AU-002: should call CMP once per alertId when multiple alerts are received" name="AI Camera Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-AM-AU-002: should call CMP once per alertId when multiple alerts are received" time="0.972">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-AM-AU-003: should send CIC-compliant update payload (category4S, siteId, deviceSn, alertProperties)" name="AI Camera Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-AM-AU-003: should send CIC-compliant update payload (category4S, siteId, deviceSn, alertProperties)" time="0.596">
-    </testcase>
-    <testcase classname="AI Camera Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-AM-AU-010: should no-op when input array is empty" name="AI Camera Push Service - Alerts (E2E) handleAlertUpdate (Alert-002) SP-AM-AU-010: should no-op when input array is empty" time="0.003">
+    <testcase classname="Device Pull APIs - ai-monitoring (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate machineProperties for single ai-monitoring device" name="Device Pull APIs - ai-monitoring (E2E) Device-005: GET /api/v1/devices/:deviceSn should validate machineProperties for single ai-monitoring device" time="0.091">
     </testcase>
   </testsuite>
 </testsuites>
