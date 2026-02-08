@@ -14,6 +14,9 @@ import { AiCameraAlertMapper } from '../../src/modules/ai-camera/mappers/ai-came
 import { McpService } from '../../src/modules/mcp/services/mcp.service';
 import { CmpOAuthService } from '../../src/modules/mcp/services/cmp-oauth.service';
 import { CompanyService } from '../../src/modules/company/services/company.service';
+import { CompanyModule } from '../../src/modules/company/company.module';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { getTestDatabaseConfig } from './helpers/database.helper';
 import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
 import {
   assertCmpSuccess,
@@ -100,7 +103,22 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
         .mockResolvedValue(DEFAULT_SITE_MAPPING),
     };
 
+    const dbConfig = getTestDatabaseConfig();
     const module: TestingModule = await Test.createTestingModule({
+      imports: [
+        SequelizeModule.forRoot({
+          dialect: 'mysql',
+          host: dbConfig.host,
+          port: dbConfig.port,
+          username: dbConfig.username,
+          password: dbConfig.password,
+          database: dbConfig.database,
+          logging: dbConfig.logging ?? false,
+          autoLoadModels: true,
+          synchronize: false,
+        }),
+        CompanyModule,
+      ],
       providers: [
         AiMonitoringPushService,
         AiCameraDeviceMapper,
@@ -119,15 +137,14 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
           useValue: { callApi: realCallApi },
         },
         {
-          provide: CompanyService,
-          useValue: mockCompanyService,
-        },
-        {
           provide: McpLogService,
           useValue: mockMcpLogService,
         },
       ],
-    }).compile();
+    })
+      .overrideProvider(CompanyService)
+      .useValue(mockCompanyService)
+      .compile();
 
     service = module.get<AiMonitoringPushService>(AiMonitoringPushService);
   });
@@ -261,6 +278,7 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
         const monitor = createMonitorInput({
           id: uniqueMonitorId('DC006'),
           engines: ['danger-zone-tower-crane'],
+          company_code: 'XPC',
         });
         const message = createPushMessage([monitor]);
 
@@ -276,10 +294,10 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
         );
       });
 
-      it('SP-AM-DC-007: should set category4S=mobile-plant-operation when engines includes mobile-plant-intrusion', async () => {
+      it('SP-AM-DC-007: should set category4S=mobile-plant-operation when engines includes danger-zone-dl', async () => {
         const monitor = createMonitorInput({
           id: uniqueMonitorId('DC007'),
-          engines: ['mobile-plant-intrusion'],
+          engines: ['danger-zone-dl'],
         });
         const message = createPushMessage([monitor]);
 
@@ -347,7 +365,7 @@ describe('AI Camera Push Service - Devices (E2E)', () => {
         const id = uniqueMonitorId('DC010');
         const monitor = createMonitorInput({
           id,
-          engines: ['mobile-plant-intrusion'],
+          engines: ['danger-zone-dl'],
         });
         const message = createPushMessage([monitor]);
 

@@ -131,6 +131,16 @@ Tests require device data for `siteId=XPC` in these CIC v0.12 IoT categories:
 - `lock-key` - Smart locks with lockType, blnState, locationType
 - `mewp` - Mobile Elevating Work Platforms
 
+### Company settings for ai-monitoring / tower-crane / mobile-plant-operation
+
+Device pull for `ai-monitoring`, `tower-crane`, and `mobile-plant-operation` uses the same Monitor data and classifies by `company_settings`:
+
+- Ensure the test company (e.g. XPC) exists in `companies` and has a row in `company_settings` for:
+  - key `danger-zone-tower-crane_sub_engines`, value a JSON array of engine names (e.g. `["danger-zone-tower-crane"]`)
+  - key `danger-zone-dl_sub_engines`, value a JSON array of engine names (e.g. `["danger-zone-dl"]`)
+- `company_settings.company_id` must match the company’s primary key (e.g. `companies.id`).
+- For `ai-monitoring` to return devices, at least one monitor for that site must have `engines` empty or with no overlap to either sub_engines list.
+
 ### Verify Data Exists
 
 ```sql

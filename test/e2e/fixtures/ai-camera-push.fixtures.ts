@@ -83,7 +83,7 @@ export function createMonitorInput(
     created_at: overrides.created_at ?? new Date('2025-01-01T00:00:00Z'),
     updated_at: overrides.updated_at ?? new Date('2025-01-15T10:30:00Z'),
   };
-  return { ...base, ...overrides };
+  return { ...base, ...overrides } as MonitorInput;
 }
 
 // =============================================================================

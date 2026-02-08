@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { WhereOptions } from 'sequelize';
+import { literal, Op, WhereOptions } from 'sequelize';
 import { Monitor } from '../entities/monitor.entity';
 import { InjectModel } from '@nestjs/sequelize';
 import { PaginationService } from '../../../common/services/pagination.service';
@@ -13,6 +13,7 @@ import type { PaginationResult } from '../../../common/services/pagination.servi
 import { AiCameraDeviceMapper } from '../mappers/ai-camera-device.mapper';
 import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 import { decodeDeviceSn } from 'src/modules/device/device.utils';
+import { CompanySettingService } from '../../company/services/company-setting.service';
 
 @Injectable()
 export class AiMonitoringPullService implements DeviceFetchService {
@@ -26,18 +27,21 @@ export class AiMonitoringPullService implements DeviceFetchService {
     private readonly paginationService: PaginationService,
     private readonly aiCameraAlertMapper: AiCameraAlertMapper,
     private readonly aiCameraDeviceMapper: AiCameraDeviceMapper,
+    private readonly companySettingService: CompanySettingService,
   ) {}
 
   async getDevices(
     query: QueryDevicesDto,
   ): Promise<PaginationResult<McpDevice>> {
     const additionalWhere: WhereOptions = {};
+    let companyCode: string;
+
     if (query.siteId) {
-      additionalWhere.company_code = query.siteId;
+      companyCode = query.siteId;
+      additionalWhere.company_code = companyCode;
     } else if (query.cicSiteId) {
-      additionalWhere.company_code = numberToStringBidirectional(
-        query.cicSiteId,
-      );
+      companyCode = numberToStringBidirectional(query.cicSiteId);
+      additionalWhere.company_code = companyCode;
     } else {
       throw new BadRequestException('Either siteId or cicSiteId is required');
     }
@@ -47,16 +51,29 @@ export class AiMonitoringPullService implements DeviceFetchService {
       additionalWhere.id = decoded.deviceSn;
     }
 
-    if (query.category4S === CicDeviceCategory.TOWER_CRANE) {
-      additionalWhere.engines = '["danger-zone-tower-crane"]';
-    } else if (query.category4S === CicDeviceCategory.MOBILE_PLANT_OPERATION) {
-      additionalWhere.engines = '["danger-zone-dl"]';
-    }
+    const towerCraneSubEngines =
+      await this.companySettingService.getCameraAISubEngines(
+        companyCode,
+        'danger-zone-tower-crane',
+      );
+    const dlSubEngines = await this.companySettingService.getCameraAISubEngines(
+      companyCode,
+      'danger-zone-dl',
+    );
+
+    const enginesCondition = this.buildEnginesWhereForCategory(
+      query.category4S,
+      towerCraneSubEngines,
+      dlSubEngines,
+    );
+    const finalWhere: WhereOptions = enginesCondition
+      ? { ...additionalWhere, [Op.and]: [enginesCondition] }
+      : additionalWhere;
 
     const pagination = await this.paginationService.paginateWithDto<Monitor>(
       this.monitorRepository,
       query,
-      additionalWhere,
+      finalWhere,
       ['updated_at', 'DESC'],
       'updated_at',
     );
@@ -68,6 +85,46 @@ export class AiMonitoringPullService implements DeviceFetchService {
       ...pagination,
       list,
     };
+  }
+
+  /**
+   * Build WHERE condition on monitors.engines (JSON) for the requested category.
+   * Uses company_settings sub_engines; empty monitor engines => ai-monitoring.
+   */
+  private buildEnginesWhereForCategory(
+    category4S: CicDeviceCategory,
+    towerCraneSubEngines: string[],
+    dlSubEngines: string[],
+  ): ReturnType<typeof literal> | null {
+    const escapeJsonForSql = (s: string) => s.replace(/'/g, "''");
+    if (category4S === CicDeviceCategory.TOWER_CRANE) {
+      if (towerCraneSubEngines.length === 0) {
+        return literal('0 = 1');
+      }
+      const json = escapeJsonForSql(JSON.stringify(towerCraneSubEngines));
+      return literal(`JSON_OVERLAPS(engines, '${json}')`);
+    }
+    if (category4S === CicDeviceCategory.MOBILE_PLANT_OPERATION) {
+      if (dlSubEngines.length === 0) {
+        return literal('0 = 1');
+      }
+      const json = escapeJsonForSql(JSON.stringify(dlSubEngines));
+      return literal(`JSON_OVERLAPS(engines, '${json}')`);
+    }
+    if (category4S === CicDeviceCategory.AI_MONITORING) {
+      const towerJson =
+        towerCraneSubEngines.length > 0
+          ? escapeJsonForSql(JSON.stringify(towerCraneSubEngines))
+          : '[]';
+      const dlJson =
+        dlSubEngines.length > 0
+          ? escapeJsonForSql(JSON.stringify(dlSubEngines))
+          : '[]';
+      return literal(
+        `(JSON_LENGTH(engines) = 0 OR engines = '[]' OR NOT JSON_OVERLAPS(engines, '${towerJson}')) AND (NOT JSON_OVERLAPS(engines, '${dlJson}'))`,
+      );
+    }
+    return null;
   }
 
   async getDeviceBySn(deviceSn: string, siteId: string): Promise<McpDevice> {

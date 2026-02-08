@@ -15,6 +15,9 @@ import { AiCameraAlertMapper } from '../../src/modules/ai-camera/mappers/ai-came
 import { McpService } from '../../src/modules/mcp/services/mcp.service';
 import { CmpOAuthService } from '../../src/modules/mcp/services/cmp-oauth.service';
 import { CompanyService } from '../../src/modules/company/services/company.service';
+import { CompanyModule } from '../../src/modules/company/company.module';
+import { SequelizeModule } from '@nestjs/sequelize';
+import { getTestDatabaseConfig } from './helpers/database.helper';
 import { McpLogService } from '../../src/modules/mcp/services/mcp-log.service';
 import {
   assertCmpSuccess,
@@ -103,7 +106,22 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         .fn()
         .mockResolvedValue(DEFAULT_SITE_MAPPING),
     };
+    const dbConfig = getTestDatabaseConfig();
     const setupModule = await Test.createTestingModule({
+      imports: [
+        SequelizeModule.forRoot({
+          dialect: 'mysql',
+          host: dbConfig.host,
+          port: dbConfig.port,
+          username: dbConfig.username,
+          password: dbConfig.password,
+          database: dbConfig.database,
+          logging: dbConfig.logging ?? false,
+          autoLoadModels: true,
+          synchronize: false,
+        }),
+        CompanyModule,
+      ],
       providers: [
         AiMonitoringPushService,
         AiCameraDeviceMapper,
@@ -122,15 +140,14 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
           useValue: { callApi: realCallApiForSetup },
         },
         {
-          provide: CompanyService,
-          useValue: mockCompanyServiceForSetup,
-        },
-        {
           provide: McpLogService,
           useValue: mockMcpLogService,
         },
       ],
-    }).compile();
+    })
+      .overrideProvider(CompanyService)
+      .useValue(mockCompanyServiceForSetup)
+      .compile();
     const setupService = setupModule.get<AiMonitoringPushService>(
       AiMonitoringPushService,
     );
@@ -148,7 +165,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
       createMonitorInput({
         id: MONITOR_ID_MOBILE_PLANT,
         company_code: 'XPC',
-        engines: ['mobile-plant-intrusion'],
+        engines: ['danger-zone-dl'],
       }),
     ];
     const message = createPushMessage(monitors);
@@ -180,7 +197,22 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         .mockResolvedValue(DEFAULT_SITE_MAPPING),
     };
 
+    const dbConfig = getTestDatabaseConfig();
     const module: TestingModule = await Test.createTestingModule({
+      imports: [
+        SequelizeModule.forRoot({
+          dialect: 'mysql',
+          host: dbConfig.host,
+          port: dbConfig.port,
+          username: dbConfig.username,
+          password: dbConfig.password,
+          database: dbConfig.database,
+          logging: dbConfig.logging ?? false,
+          autoLoadModels: true,
+          synchronize: false,
+        }),
+        CompanyModule,
+      ],
       providers: [
         AiMonitoringPushService,
         AiCameraDeviceMapper,
@@ -199,15 +231,14 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
           useValue: { callApi: realCallApi },
         },
         {
-          provide: CompanyService,
-          useValue: mockCompanyService,
-        },
-        {
           provide: McpLogService,
           useValue: mockMcpLogService,
         },
       ],
-    }).compile();
+    })
+      .overrideProvider(CompanyService)
+      .useValue(mockCompanyService)
+      .compile();
 
     service = module.get<AiMonitoringPushService>(AiMonitoringPushService);
   });
@@ -341,7 +372,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
           id: uniqueAlertId('AC003-MP'),
           monitor_id: MONITOR_ID_MOBILE_PLANT,
           monitor: { company_code: 'XPC' },
-          engine: 'mobile-plant-intrusion',
+          engine: 'danger-zone-dl',
         });
         const message = createPushMessage([detection]);
 
@@ -693,7 +724,7 @@ describe('AI Camera Push Service - Alerts (E2E)', () => {
         'SP-AM-AC: should map engine $engine to alertType=$expectedAlertType',
         async ({ engine, expectedAlertType }) => {
           const monitorId =
-            engine === 'mobile-plant-intrusion'
+            engine === 'danger-zone-dl'
               ? MONITOR_ID_MOBILE_PLANT
               : engine === 'danger-zone-tower-crane'
                 ? MONITOR_ID_TOWER_CRANE

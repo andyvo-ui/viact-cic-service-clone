@@ -270,3 +270,27 @@ export function getAiMonitorCategory4SFromEngine(
   }
   return category4S;
 }
+
+/**
+ * Classify monitor category from its engines using company_settings sub_engines.
+ * A monitor with empty engines is ai-monitoring.
+ */
+export function getCategory4SFromEnginesWithSubEngines(
+  monitorEngines: string[] | null | undefined,
+  towerCraneSubEngines: string[],
+  dlSubEngines: string[],
+): CicDeviceCategory {
+  const engines = Array.isArray(monitorEngines) ? monitorEngines : [];
+  if (engines.length === 0) {
+    return CicDeviceCategory.AI_MONITORING;
+  }
+  const hasTowerCrane = engines.some((e) => towerCraneSubEngines.includes(e));
+  if (hasTowerCrane) {
+    return CicDeviceCategory.TOWER_CRANE;
+  }
+  const hasDl = engines.some((e) => dlSubEngines.includes(e));
+  if (hasDl) {
+    return CicDeviceCategory.MOBILE_PLANT_OPERATION;
+  }
+  return CicDeviceCategory.AI_MONITORING;
+}
