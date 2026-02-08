@@ -13,6 +13,7 @@ import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { ObjectMapping } from '../../../database/models/object-mapping.model';
 import { GasDeviceWithMapping } from '../entities/gas-device.interface';
 import { WhereOptions } from 'sequelize';
+import { CompanyService } from 'src/modules/company/services/company.service';
 
 @Injectable()
 export class GasSensorPullService implements DeviceFetchService {
@@ -23,6 +24,7 @@ export class GasSensorPullService implements DeviceFetchService {
     private readonly deviceRepo: typeof GasSensor,
     private readonly paginationService: PaginationService,
     private readonly deviceMapper: GasSensorDeviceMapper,
+    private readonly companyService: CompanyService,
   ) {}
 
   async getDevices(
@@ -32,9 +34,13 @@ export class GasSensorPullService implements DeviceFetchService {
     if (query.siteId) {
       additionalWhere.company_code = query.siteId;
     } else if (query.cicSiteId) {
-      additionalWhere.company_code = numberToStringBidirectional(
+      const company = await this.companyService.findByCicSiteId(
         query.cicSiteId,
       );
+      if (!company) {
+        throw new BadRequestException('Company not found');
+      }
+      additionalWhere.company_code = company.company_code;
     } else {
       throw new BadRequestException('Either siteId or cicSiteId is required');
     }

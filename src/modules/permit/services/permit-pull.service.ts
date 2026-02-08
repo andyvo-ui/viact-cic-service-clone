@@ -14,6 +14,7 @@ import { QuerySoftwareDto } from '../../software/dto/query-software.dto';
 import { SoftwareFetchService } from '../../software/software-fetch.service';
 import type { McpSoftware } from '../../mcp/interfaces/mcp-software.interface';
 import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
+import { CompanyService } from 'src/modules/company/services/company.service';
 
 /**
  * Service for pulling permit data through the Software API
@@ -29,6 +30,7 @@ export class PermitPullService implements SoftwareFetchService {
     private readonly permitRepo: typeof Permit,
     private readonly paginationService: PaginationService,
     private readonly permitSoftwareMapper: PermitSoftwareMapper,
+    private readonly companyService: CompanyService,
   ) {}
 
   /**
@@ -51,9 +53,13 @@ export class PermitPullService implements SoftwareFetchService {
       additionalWhere.company_code = query.siteId;
     } else if (query.cicSiteId) {
       // Convert cicSiteId to company_code using bidirectional hash
-      additionalWhere.company_code = numberToStringBidirectional(
+      const company = await this.companyService.findByCicSiteId(
         query.cicSiteId,
       );
+      if (!company) {
+        throw new BadRequestException('Company not found');
+      }
+      additionalWhere.company_code = company.company_code;
     } else {
       // CIC spec (Appendix K, Page 197): Missing parameters → 10002
       throw new MissingParamException('missing parameters: siteId');

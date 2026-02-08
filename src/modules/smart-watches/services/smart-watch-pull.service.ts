@@ -10,6 +10,7 @@ import type { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
 import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
 import { decodeDeviceSn } from '../../device/device.utils';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
+import { CompanyService } from 'src/modules/company/services/company.service';
 
 @Injectable()
 export class SmartWatchPullService implements DeviceFetchService {
@@ -20,6 +21,7 @@ export class SmartWatchPullService implements DeviceFetchService {
     private readonly deviceRepo: typeof SmartWatch,
     private readonly paginationService: PaginationService,
     private readonly deviceMapper: SmartWatchDeviceMapper,
+    private readonly companyService: CompanyService,
   ) {}
 
   async getDevices(
@@ -29,9 +31,13 @@ export class SmartWatchPullService implements DeviceFetchService {
     if (query.siteId) {
       additionalWhere.company_code = query.siteId;
     } else if (query.cicSiteId) {
-      additionalWhere.company_code = numberToStringBidirectional(
+      const company = await this.companyService.findByCicSiteId(
         query.cicSiteId,
       );
+      if (!company) {
+        throw new BadRequestException('Company not found');
+      }
+      additionalWhere.company_code = company.company_code;
     } else {
       throw new BadRequestException('Either siteId or cicSiteId is required');
     }

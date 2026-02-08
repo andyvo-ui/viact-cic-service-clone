@@ -12,11 +12,10 @@ import { SmartGateEventLog } from '../entities/smart-gate-event-log.entity';
 import { SmartGateDevice } from '../entities/smart-gate-device.entity';
 import { SmartGateDeviceMapper } from '../mappers/smart-gate-device.mapper';
 import { DeviceFetchService } from '../../device/services/device-fetch.service';
-import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { QueryDevicesDto } from '../../device/dto/device-query.dto';
 import { McpDevice } from '../../mcp/interfaces/mcp-device.interface';
 import type { PaginationResult } from '../../../common/services/pagination.service';
-import { numberToStringBidirectional } from '../../../common/utils/string-hash.util';
+import { CompanyService } from 'src/modules/company/services/company.service';
 
 @Injectable()
 export class SmartGatePullService implements DeviceFetchService {
@@ -30,6 +29,7 @@ export class SmartGatePullService implements DeviceFetchService {
     private readonly paginationService: PaginationService,
     private readonly smartGateAlertMapper: SmartGateAlertMapper,
     private readonly smartGateDeviceMapper: SmartGateDeviceMapper,
+    private readonly companyService: CompanyService,
   ) {}
 
   async getDevices(
@@ -39,9 +39,13 @@ export class SmartGatePullService implements DeviceFetchService {
     if (query.siteId) {
       additionalWhere.company_code = query.siteId;
     } else if (query.cicSiteId) {
-      additionalWhere.company_code = numberToStringBidirectional(
+      const company = await this.companyService.findByCicSiteId(
         query.cicSiteId,
       );
+      if (!company) {
+        throw new BadRequestException('Company not found');
+      }
+      additionalWhere.company_code = company.company_code;
     } else {
       throw new BadRequestException('Either siteId or cicSiteId is required');
     }

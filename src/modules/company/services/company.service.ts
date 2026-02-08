@@ -56,4 +56,12 @@ export class CompanyService {
       pageNum,
     };
   }
+
+  async findByCicSiteId(cicSiteId: number): Promise<ICompany | null> {
+    return this.CompanyModel.findOne({
+      where: { cic_site_id: cicSiteId },
+      raw: true,
+      attributes: ['company_code', 'name', 'cic_site_id'],
+    });
+  }
 }

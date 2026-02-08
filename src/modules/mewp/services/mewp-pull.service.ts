@@ -17,6 +17,7 @@ import { numberToStringBidirectional } from '../../../common/utils/string-hash.u
 import { decodeDeviceSn } from '../../device/device.utils';
 import { CicDeviceCategory } from '../../mcp/enums/device-category.enum';
 import { Op } from 'sequelize';
+import { CompanyService } from 'src/modules/company/services/company.service';
 
 @Injectable()
 export class MewpPullService implements DeviceFetchService {
@@ -27,6 +28,7 @@ export class MewpPullService implements DeviceFetchService {
     private readonly deviceRepo: typeof MewpDevice,
     private readonly paginationService: PaginationService,
     private readonly deviceMapper: MewpDeviceMapper,
+    private readonly companyService: CompanyService,
   ) {}
 
   async getDevices(
@@ -36,9 +38,13 @@ export class MewpPullService implements DeviceFetchService {
     if (query.siteId) {
       additionalWhere.company_code = query.siteId;
     } else if (query.cicSiteId) {
-      additionalWhere.company_code = numberToStringBidirectional(
+      const company = await this.companyService.findByCicSiteId(
         query.cicSiteId,
       );
+      if (!company) {
+        throw new BadRequestException('Company not found');
+      }
+      additionalWhere.company_code = company.company_code;
     } else {
       // CIC spec (Appendix K, Page 197): Missing parameters → 10002
       throw new MissingParamException('missing parameters: siteId');

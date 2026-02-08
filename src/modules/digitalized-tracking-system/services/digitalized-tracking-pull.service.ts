@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { WhereOptions } from 'sequelize';
 import Inventory from '../entities/inventory.entity';
 import { InjectModel } from '@nestjs/sequelize';
@@ -9,6 +14,7 @@ import { McpSoftware } from '../../mcp/interfaces/mcp-software.interface';
 import { PlantToolSoftwareMapper } from '../mappers/plant-tool-software.mapper';
 import { SoftwareFetchService } from '../../software/software-fetch.service';
 import { MissingParamException } from '../../../common/exceptions/missing-param.exception';
+import { CompanyService } from 'src/modules/company/services/company.service';
 
 /**
  * Pull service for Digitalized Tracking System (Software-based)
@@ -23,6 +29,7 @@ export class DigitalizedTrackingPullService implements SoftwareFetchService {
     private readonly inventoryRepository: typeof Inventory,
     private readonly paginationService: PaginationService,
     private readonly plantToolSoftwareMapper: PlantToolSoftwareMapper,
+    private readonly companyService: CompanyService,
   ) {}
 
   /**
@@ -42,9 +49,13 @@ export class DigitalizedTrackingPullService implements SoftwareFetchService {
     if (query.siteId) {
       additionalWhere.company_code = query.siteId;
     } else if (query.cicSiteId) {
-      additionalWhere.company_code = numberToStringBidirectional(
+      const company = await this.companyService.findByCicSiteId(
         query.cicSiteId,
       );
+      if (!company) {
+        throw new BadRequestException('Company not found');
+      }
+      additionalWhere.company_code = company.company_code;
     } else {
       // CIC spec (Appendix K, Page 197): Missing parameters → 10002
       throw new MissingParamException('missing parameters: siteId');

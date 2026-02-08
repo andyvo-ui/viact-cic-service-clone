@@ -47,10 +47,10 @@ export class PaginationService {
       timeFilter[Op.lte] = new Date(endTime);
     }
 
-    if (Object.keys(timeFilter).length > 0) {
+    // Op.between / Op.gte / Op.lte are Symbols; Object.keys() only returns string keys
+    if (Reflect.ownKeys(timeFilter).length > 0) {
       return { [timeField]: timeFilter };
     }
-
     return undefined;
   }
 

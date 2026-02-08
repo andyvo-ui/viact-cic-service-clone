@@ -14,6 +14,7 @@ import { AiCameraDeviceMapper } from '../mappers/ai-camera-device.mapper';
 import { CicDeviceCategory } from 'src/modules/mcp/enums/device-category.enum';
 import { decodeDeviceSn } from 'src/modules/device/device.utils';
 import { CompanySettingService } from '../../company/services/company-setting.service';
+import { CompanyService } from 'src/modules/company/services/company.service';
 
 @Injectable()
 export class AiMonitoringPullService implements DeviceFetchService {
@@ -27,6 +28,7 @@ export class AiMonitoringPullService implements DeviceFetchService {
     private readonly paginationService: PaginationService,
     private readonly aiCameraAlertMapper: AiCameraAlertMapper,
     private readonly aiCameraDeviceMapper: AiCameraDeviceMapper,
+    private readonly companyService: CompanyService,
     private readonly companySettingService: CompanySettingService,
   ) {}
 
@@ -40,7 +42,13 @@ export class AiMonitoringPullService implements DeviceFetchService {
       companyCode = query.siteId;
       additionalWhere.company_code = companyCode;
     } else if (query.cicSiteId) {
-      companyCode = numberToStringBidirectional(query.cicSiteId);
+      const company = await this.companyService.findByCicSiteId(
+        query.cicSiteId,
+      );
+      if (!company) {
+        throw new BadRequestException('Company not found');
+      }
+      companyCode = company?.company_code;
       additionalWhere.company_code = companyCode;
     } else {
       throw new BadRequestException('Either siteId or cicSiteId is required');
