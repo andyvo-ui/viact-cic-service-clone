@@ -70,8 +70,9 @@ export function createSmartGateAlertEvent(
   overrides: SmartGateAlertOverrides = {},
 ): ISmartGateEventLog {
   const deviceId = overrides.device_id ?? 'smart-gate-device-001';
+  const alertId = overrides.id ?? `alert-${moment().unix()}`;
   const base: ISmartGateEventLog = {
-    id: overrides.id ?? 'event-log-001',
+    id: alertId,
     company_code: overrides.company_code ?? 'XPC',
     imei: overrides.imei ?? 'smart-gate-imei-001',
     device_id: deviceId,

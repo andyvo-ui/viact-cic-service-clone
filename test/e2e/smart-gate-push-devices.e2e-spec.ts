@@ -160,9 +160,13 @@ describe('Smart Gate Push Service - Devices (E2E)', () => {
           string,
           unknown
         >;
+        const additionalProperties = payload[0].additionalProperties as Record<
+          string,
+          unknown
+        >;
         expect(deviceProperties.locationType).toBe(1);
-        expect(deviceProperties.longitude).toBe('114.16941');
-        expect(deviceProperties.latitude).toBe('22.31931');
+        expect(additionalProperties.longitude).toBe('114.16941');
+        expect(additionalProperties.latitude).toBe('22.31931');
         expect(lastCmpResponse).not.toBeNull();
         expect(lastCmpResponse!.status).toBe(200);
         {

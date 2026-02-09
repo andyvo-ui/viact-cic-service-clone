@@ -80,12 +80,13 @@ export class SmartGateDeviceMapper implements McpDeviceMapper<
       category4S: CicDeviceCategory.OTHERS,
       siteId,
       cicSiteId,
-      deviceSn,
       pushAt: new Date().toISOString(),
       deviceProperties: {
         deviceSn,
         deviceName: device.name,
         locationType,
+      },
+      additionalProperties: {
         longitude,
         latitude,
       },
