@@ -154,7 +154,9 @@ describe('Software Pull APIs - e-permit (E2E)', () => {
         .get(endpoint)
         .set('Authorization', authHeader)
         .query({
-          siteId: 'NON_EXISTENT_SITE',
+          siteId: 'XPC',
+          startTime: '2030-01-01T00:00:00+08:00',
+          endTime: '2030-01-02T00:00:00+08:00',
         });
 
       expect(response.status).toBe(200);
@@ -186,6 +188,19 @@ describe('Software Pull APIs - e-permit (E2E)', () => {
 
       expect(response.status).toBe(400);
       expect(response.body.code).toBe(ResponseCode.INVALID_PARAM);
+    });
+
+    it('should return 403 (40300) when siteId and cicSiteId do not match mcpClient', async () => {
+      const response = await request(app.getHttpServer())
+        .get(endpoint)
+        .set('Authorization', authHeader)
+        .query({
+          siteId: testData.siteId,
+          cicSiteId: testData.cicSiteId + 1,
+        });
+
+      expect(response.status).toBe(403);
+      assertErrorEnvelope(response.body, CicResponseCode.FORBIDDEN);
     });
 
     it('should include all required fields', async () => {

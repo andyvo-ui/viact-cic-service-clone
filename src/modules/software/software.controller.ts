@@ -1,4 +1,11 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  ForbiddenException,
+  Get,
+  Param,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { BaseController } from '../../common/controllers/base.controller';
 import { TransformerService } from '../../common/services/transformer.service';
@@ -11,6 +18,8 @@ import {
 import { ListSoftwareResponseDto } from './dto/list-software-response.dto';
 import { CicSoftwareCategory } from '../mcp/enums/software-category.enum';
 import { UmsAuthGuard } from '../auth/guards/ums-auth.guard';
+import { GetMcpClient } from '../auth/decorators/get-mcp-client.decorator';
+import type { McpClient } from 'src/modules/auth/decorators/get-mcp-client.decorator';
 
 /**
  * Software Controller
@@ -58,7 +67,9 @@ export class SoftwareController extends BaseController {
   async getSoftwares(
     @Param('category4S') category4S: string,
     @Query() query: QuerySoftwareDto,
+    @GetMcpClient() mcpClient: McpClient,
   ) {
+    this.checkQuerySitePermissionAndThrowException(query, mcpClient);
     const result = await this.softwareService.getSoftwares(
       category4S as CicSoftwareCategory,
       query,

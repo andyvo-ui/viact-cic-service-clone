@@ -221,6 +221,22 @@ describe('Device Pull APIs - Common Tests (E2E)', () => {
     });
   });
 
+  describe('Device-004: Site Permission Validation (mcpClient)', () => {
+    it('DEV004-VAL-011: should return 403 (40300) when siteId and cicSiteId do not match mcpClient', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/api/v1/devices')
+        .set('Authorization', authHeader)
+        .query({
+          category4S: 'smart-monitoring-device',
+          siteId: testData.siteId,
+          cicSiteId: testData.cicSiteId + 1,
+        });
+
+      expect(response.status).toBe(403);
+      assertErrorEnvelope(response.body, CicResponseCode.FORBIDDEN);
+    });
+  });
+
   describe('Device-004: Software Categories Rejection (CIC Appendix A)', () => {
     // Software categories are NOT valid for Device-004 (IoT device API)
     it.each(CicSoftwareCategories)(

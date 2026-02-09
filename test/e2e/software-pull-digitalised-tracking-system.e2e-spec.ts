@@ -187,6 +187,19 @@ describe('Software Pull APIs - digitalised-tracking-system (E2E)', () => {
       expect(response.body.code).toBe(ResponseCode.INVALID_PARAM);
     });
 
+    it('should return 403 (40300) when siteId and cicSiteId do not match mcpClient', async () => {
+      const response = await request(app.getHttpServer())
+        .get(endpoint)
+        .set('Authorization', authHeader)
+        .query({
+          siteId: testData.siteId,
+          cicSiteId: testData.cicSiteId + 1,
+        });
+
+      expect(response.status).toBe(403);
+      assertErrorEnvelope(response.body, CicResponseCode.FORBIDDEN);
+    });
+
     it('should include all required fields in plantToolProperties', async () => {
       const response = await request(app.getHttpServer())
         .get(endpoint)
