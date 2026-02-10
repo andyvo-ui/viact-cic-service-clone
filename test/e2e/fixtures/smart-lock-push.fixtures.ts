@@ -445,7 +445,7 @@ export const ALERT_TYPE_CASES = [
   },
   {
     alarm_type: 43,
-    expected: 'failed-to-unlock',
+    expected: 'unlock-fail',
     description: 'Failed to unlock',
   },
   {

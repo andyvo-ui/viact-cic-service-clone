@@ -41,7 +41,7 @@ This document lists all **Alert Type** and **Measurement Metric** mappings imple
 | 40                       | Rope cut                | `lock-damaged`        |
 | 41                       | Vibration               | `motor-abnormality`   |
 | 42                       | Unlock for too long     | `unlock-for-long-time`|
-| 43                       | Wrong password 5×       | `failed-to-unlock`   |
+| 43                       | Wrong password 5×       | `unlock-fail`   |
 | 44                       | Invalid card            | `others`              |
 | 45                       | Low battery             | `low-battery`         |
 | 46                       | Back cover open         | `open-main-unit`      |

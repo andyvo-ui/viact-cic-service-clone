@@ -235,7 +235,7 @@ describe('SmartLockAlertMapper', () => {
       { alarm_type: 40, expectedAlertType: 'lock-damaged' },
       { alarm_type: 41, expectedAlertType: 'motor-abnormality' },
       { alarm_type: 42, expectedAlertType: 'unlock-for-long-time' },
-      { alarm_type: 43, expectedAlertType: 'failed-to-unlock' },
+      { alarm_type: 43, expectedAlertType: 'unlock-fail' },
       { alarm_type: 44, expectedAlertType: 'others' },
       { alarm_type: 45, expectedAlertType: 'low-battery' },
       { alarm_type: 46, expectedAlertType: 'open-main-unit' },
