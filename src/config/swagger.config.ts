@@ -35,6 +35,15 @@ export function setupSwagger(app: INestApplication, port?: number): void {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
+
+  // Exclude /api/v1.0.0 routes from Swagger docs (they remain callable; only omitted from api-docs)
+  const excludedPathPrefix = '/api/v1.0.0';
+  for (const path of Object.keys(document.paths)) {
+    if (path.startsWith(excludedPathPrefix)) {
+      delete document.paths[path];
+    }
+  }
+
   SwaggerModule.setup('api-docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
