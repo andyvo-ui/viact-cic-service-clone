@@ -92,7 +92,7 @@ export class PaginationService {
     dto: QueryWithPaginationDto & { startTime?: string; endTime?: string },
     additionalWhere?: WhereOptions,
     orderBy: [string, 'ASC' | 'DESC'] = ['created_at', 'DESC'],
-    timeField: string = 'created_at',
+    timeField: string = 'updated_at',
   ): PaginationOptions {
     return {
       pageNum: dto.pageNum ?? 1,
