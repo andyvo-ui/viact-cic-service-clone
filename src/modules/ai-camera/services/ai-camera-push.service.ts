@@ -147,7 +147,7 @@ export class AiMonitoringPushService
       this.logger.error(
         `Error handleDeviceUpdate: ${
           error instanceof Error ? error.message : 'Unknown error'
-        }`,
+        } with content ${JSON.stringify(error)}`,
       );
     }
   }

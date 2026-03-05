@@ -122,7 +122,7 @@ export class AiCameraDeviceMapper implements McpDeviceMapper<
       category4S,
       siteId,
       cicSiteId,
-      pushAt: new Date(device.updated_at).toISOString(),
+      pushAt: new Date(device.updated_at ?? new Date()).toISOString(),
       deviceProperties: {
         deviceSn,
         deviceName: device.name,
