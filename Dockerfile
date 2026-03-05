@@ -22,7 +22,7 @@ COPY . .
 RUN pnpm run build
 
 # Production stage
-FROM node:22-alpine
+FROM node:22-alpine AS production
 
 # Enable Corepack for pnpm
 RUN corepack enable && corepack prepare pnpm@latest --activate
